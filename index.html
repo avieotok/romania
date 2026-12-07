@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מחשבון מטבעות לרומניה</title>
+<meta name="claude:search" content="מחשבון המרת מטבעות לטיול ברומניה: מקלידים סכום, בוחרים לאו, יורו, דולר או שקל, ורואים מיד כמה זה בשאר המטבעות. כולל טבלת סכומים נפוצים בלאו ואפשרות לעדכן שערים. עיצוב בצבעי דגל רומניה, כחול צהוב ואדום, בעברית.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful travel gift for a wife going to Romania
+   IDEA: a travel wallet / exchange-booth board in Romanian flag colours
+   PICTURE: the live result board, big numbers for the 3 other currencies
+   COLOUR and TYPE: Romanian blue field, yellow accent, red for the active pick; Rubik
+   LAYOUT: greeting, amount + currency chips, result board, quick lei table, rates */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0b1430);--card:light-dark(#fff,#13204a);--ink:light-dark(#0f1b3d,#eef2ff);--mute:light-dark(#5a6788,#a9b4d6);--blue:#002b7f;--yel:#fcd116;--red:#ce1126;--line:light-dark(#dfe4f0,#26346a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 40px}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--blue);color:#fff;padding:22px 16px 64px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto 0 0 0;height:8px;background:linear-gradient(90deg,var(--blue) 0 33.3%,var(--yel) 33.3% 66.6%,var(--red) 66.6%)}
+.top .in{max-width:560px;margin:0 auto}
+.top h1{margin:0;font-size:34px;line-height:1.05;font-weight:800;text-wrap:balance}
+.top p{margin:8px 0 0;color:#d6defa;font-size:16px}
+.heart{color:var(--yel)}
+</style>
+<header class="top"><div class="in">
+<h1>נסיעה טובה לרומניה <span class="heart">♥</span></h1>
+<p>מחשבון קטן בשבילך: כותבים סכום, בוחרים מטבע, ורואים כמה זה בכל השאר.</p>
+</div></header>
+
+<style>
+.box{background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgb(0 20 80/.12);padding:18px;margin-top:-44px;position:relative}
+label.l{display:block;font-weight:500;color:var(--mute);font-size:15px;margin-bottom:6px}
+.amt{width:100%;font-size:40px;font-weight:800;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);text-align:center;direction:ltr}
+.amt:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgb(252 209 22/.6)}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.chip{min-height:56px;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;cursor:pointer;padding:4px;line-height:1.15}
+.chip b{display:block;font-size:20px}.chip small{font-size:13px;color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.chip[aria-pressed=true] small{color:#ffe1e4}
+.chip:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.res{margin-top:16px;display:grid;gap:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:14px;background:light-dark(#eef2fc,#0e1a40)}
+.row .n{font-size:15px;color:var(--mute)}
+.row .v{font-size:30px;font-weight:800;white-space:nowrap;direction:ltr}
+.row.ron{background:var(--yel);color:#1b1b1b}.row.ron .n{color:#4a3d00}
+.hint{font-size:14px;color:var(--mute);margin:12px 2px 0}
+</style>
+<section class="box" aria-label="מחשבון">
+<label class="l" for="amt">כמה כתוב על המחיר / כמה שילמת?</label>
+<input id="amt" class="amt" type="text" inputmode="decimal" autocomplete="off" value="100">
+<div class="chips" id="chips" role="group" aria-label="באיזה מטבע"></div>
+<p class="hint" id="hint"></p>
+<div class="res" id="res" aria-live="polite"></div>
+</section>
+
+<style>
+h2{font-size:22px;margin:30px 0 4px;line-height:1.2}
+.sub{color:var(--mute);font-size:15px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:14px;color:var(--mute);font-weight:500}
+td{font-weight:500;direction:ltr;text-align:right}
+td:first-child{font-weight:800;color:var(--blue)}
+:root[data-theme=dark] td:first-child{color:var(--yel)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) td:first-child{color:var(--yel)}}
+tr:last-child td{border-bottom:0}
+</style>
+<div class="wrap">
+<h2>טבלה מהירה לחנות</h2>
+<p class="sub">מחירים נפוצים בלאו, וכמה הם שווים.</p>
+<table><thead><tr><th>לאו</th><th>שקל</th><th>יורו</th><th>דולר</th></tr></thead><tbody id="tbl"></tbody></table>
+
+<style>
+details{margin-top:28px;background:var(--card);border-radius:16px;padding:4px 16px}
+summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+.rate{display:flex;align-items:center;gap:10px;margin:10px 0}
+.rate span{flex:1}
+.rate input{width:110px;font-size:17px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);text-align:center;direction:ltr}
+.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;margin:6px 0 14px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.note{font-size:14px;color:var(--mute);margin:0 0 10px}
+</style>
+<details>
+<summary>שערי המטבע (אפשר לעדכן)</summary>
+<p class="note">השערים מעודכנים בערך ל-7 בדצמבר 2026. בצ'יינג' או באשראי השער יהיה קצת פחות טוב. אם השער השתנה, מעדכנים כאן והכול מתחשב מחדש.</p>
+<div id="rates"></div>
+<button class="btn" id="save" type="button">שמור שערים</button>
+<button class="btn alt" id="reset" type="button">חזרה לשערים המקוריים</button>
+</details>
+</div>
+
+<script>
+{
+const CUR=[
+ {k:'RON',name:'לאו רומני',sym:'lei',flag:'🇷🇴'},
+ {k:'EUR',name:'יורו',sym:'€'},
+ {k:'USD',name:'דולר',sym:'$'},
+ {k:'ILS',name:'שקל',sym:'₪'}
+];
+// how many lei for 1 unit
+const DEF={RON:1,EUR:5.24,USD:4.57,ILS:1.50};
+let R={...DEF};
+let cur='RON';
+try{const s=JSON.parse(localStorage.getItem('ro-rates')||'null');if(s&&s.EUR)R={...DEF,...s};const c=localStorage.getItem('ro-cur');if(c&&DEF[c])cur=c;}catch(e){}
+
+const $=id=>document.getElementById(id);
+const fmt=(n,k)=>{const d=n>=100?0:2;const t=n.toLocaleString('he-IL',{minimumFractionDigits:0,maximumFractionDigits:d});return k==='RON'?t+' lei':(CUR.find(c=>c.k===k).sym+t)};
+const conv=(v,from,to)=>v*R[from]/R[to];
+const num=()=>{const v=parseFloat(($('amt').value||'').replace(',','.'));return isFinite(v)?v:0};
+
+function chips(){
+ $('chips').innerHTML=CUR.map(c=>`<button class="chip" type="button" data-k="${c.k}" aria-pressed="${c.k===cur}"><b>${c.sym}</b><small>${c.name}</small></button>`).join('');
+}
+function render(){
+ const v=num();
+ const others=CUR.filter(c=>c.k!==cur);
+ $('res').innerHTML=others.map(c=>`<div class="row ${c.k==='RON'?'ron':''}"><span class="n">${c.name}</span><span class="v">${fmt(conv(v,cur,c.k),c.k)}</span></div>`).join('');
+ const me=CUR.find(c=>c.k===cur);
+ $('hint').textContent=v?`${fmt(v,cur)} (${me.name}) שווים בערך:`:'הקלידי סכום למעלה';
+}
+function table(){
+ const L=[5,10,20,50,100,200,500];
+ $('tbl').innerHTML=L.map(l=>`<tr><td>${l}</td><td>${fmt(conv(l,'RON','ILS'),'ILS')}</td><td>${fmt(conv(l,'RON','EUR'),'EUR')}</td><td>${fmt(conv(l,'RON','USD'),'USD')}</td></tr>`).join('');
+}
+function rates(){
+ $('rates').innerHTML=CUR.filter(c=>c.k!=='RON').map(c=>`<label class="rate"><span>1 ${c.name} =</span><input type="text" inputmode="decimal" id="r-${c.k}" value="${R[c.k]}"><span>לאו</span></label>`).join('');
+}
+function all(){chips();render();table();}
+
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.k;try{localStorage.setItem('ro-cur',cur)}catch(x){}chips();render();});
+$('amt').addEventListener('input',render);
+$('amt').addEventListener('focus',e=>e.target.select());
+$('save').addEventListener('click',()=>{
+ for(const c of CUR){if(c.k==='RON')continue;const v=parseFloat($('r-'+c.k).value.replace(',','.'));if(isFinite(v)&&v>0)R[c.k]=v;}
+ try{localStorage.setItem('ro-rates',JSON.stringify(R))}catch(x){}
+ rates();all();$('save').textContent='נשמר ✓';setTimeout(()=>$('save').textContent='שמור שערים',1500);
+});
+$('reset').addEventListener('click',()=>{R={...DEF};try{localStorage.removeItem('ro-rates')}catch(x){}rates();all();});
+
+rates();all();
+}
+</script>
+</body>
+</html>
