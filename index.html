@@ -95,7 +95,21 @@ td:first-child{font-weight:800;color:var(--blue)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) td:first-child{color:var(--yel)}}
 tr:last-child td{border-bottom:0}
 </style>
+<style>
+.wa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:20px}
+.wa a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:12px 8px;border-radius:16px;text-decoration:none;font-weight:700;font-size:16px;text-align:center;line-height:1.2}
+.wa a span{font-size:28px}
+.wa .msg{background:#25d366;color:#06301a}
+.wa .pic{background:var(--red);color:#fff}
+.wa a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wa-note{font-size:13px;color:var(--mute);text-align:center;margin:8px 0 0}
+</style>
 <div class="wrap">
+<div class="wa">
+<a class="msg" href="https://wa.me/972525524228?text=%D7%94%D7%99%D7%99%20%D7%90%D7%91%D7%99%D7%93%D7%9F%20%E2%9D%A4%EF%B8%8F" target="_blank" rel="noopener"><span>💬</span>שלחי לי הודעה</a>
+<a class="pic" href="https://wa.me/972525524228?text=%D7%AA%D7%A8%D7%90%D7%94%20%D7%9E%D7%94%20%D7%A7%D7%A0%D7%99%D7%AA%D7%99%20%D7%9C%D7%9A%20%F0%9F%98%89%F0%9F%93%B7" target="_blank" rel="noopener"><span>📷</span>תראי לי מה קנית לי</a>
+</div>
+<p class="wa-note">נפתח בוואטסאפ · 052-5524228</p>
 <h2>טבלה מהירה לחנות</h2>
 <p class="sub">מחירים נפוצים בלאו, וכמה הם שווים.</p>
 <table><thead><tr><th>לאו</th><th>שקל</th><th>יורו</th><th>דולר</th></tr></thead><tbody id="tbl"></tbody></table>
