@@ -189,6 +189,10 @@ h3.h{font-size:16px;margin:0 0 6px}
 .pt{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:800}
 .pt b{direction:ltr}
 </style>
+<style>.dbr{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dbr div{border-radius:14px;padding:8px;text-align:center;background:var(--soft)}.dbr small{display:block;font-size:12px;color:var(--mute)}.dbr b{display:block;font-size:20px;font-weight:800;direction:ltr}.dbr i{font-style:normal;font-size:12px;color:var(--mute);direction:ltr;display:block}.dbr .ok{background:var(--teal)}.dbr .bad{background:var(--red)}.dbr .ok *,.dbr .bad *{color:#fff!important}</style>
+<div class="card" style="margin-top:10px" id="dbW" hidden><h3 class="h">📅 תקציב יומי</h3><div id="dbB"></div>
+<details id="dbF"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;font-size:14px">⚙️ הגדרת תקציב יומי</summary>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding-bottom:8px"><input class="in" id="dbA" type="text" inputmode="decimal" placeholder="סכום ליום" style="direction:ltr"><select class="in" id="dbK" style="width:auto"><option value="ILS">₪ שקל</option><option value="USD">$ דולר</option><option value="VND">₫ דונג</option></select><button class="btn" id="dbS" type="button">שמור</button></div></details></div>
 <div class="card" style="margin-top:10px"><h3 class="h">🇮🇱 הוצאות לפני הטיול (שולם בארץ)</h3>
 <div class="pl" id="preL"></div>
 <div class="pt" id="preT"></div>
@@ -285,7 +289,6 @@ h3.h{font-size:16px;margin:0 0 8px}
 <input class="in" id="hA" type="text" placeholder="או: כתובת המלון (מהאישור של ההזמנה)" maxlength="140">
 <button class="btn" id="hSave" type="button">שמור</button>
 </div></details></div>
-<div class="taxi" id="taxi" role="dialog" aria-modal="true"><small id="txL">Please take me to</small><div class="tn" id="txN"></div><div class="ta" id="txA"></div><button type="button" id="txX">סגור</button></div>
 <div class="card" id="emC" style="margin-top:10px"><h3 class="h">🚨 חירום מקומי – <span id="emCn"></span></h3><div class="em" id="em"></div><p class="src" id="emN"></p></div>
 <div class="card" style="margin-top:10px"><h3 class="h">📞 טלפונים חיוניים</h3><div id="phL"></div>
 <details style="margin-top:6px"><summary style="cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center">➕ הוסף טלפון</summary>
@@ -294,7 +297,69 @@ h3.h{font-size:16px;margin:0 0 8px}
 </div>
 <p class="src">הטלפונים נשמרים בטלפון הזה. כדאי לשמור אותם גם באנשי הקשר.</p>
 </section>
-<section id="v-t" hidden></section>
+<section id="v-t" hidden>
+<style>
+.vh{display:grid;gap:10px}
+.cd{background:linear-gradient(150deg,#da251d,#ff8a1f);color:#fff;border-radius:20px;padding:16px;text-align:center;box-shadow:0 8px 24px rgb(218 37 29/.25)}
+.cd small{display:block;font-size:14px;opacity:.95}.cd b{display:block;font-size:44px;font-weight:800;line-height:1.1;margin:4px 0}
+.clk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.clk div{background:var(--card);border-radius:16px;padding:10px;text-align:center;box-shadow:0 4px 14px rgb(0 40 120/.07)}
+.clk small{display:block;color:var(--mute);font-size:13px}.clk b{display:block;font-size:30px;font-weight:800;direction:ltr}
+.clkx{text-align:center;font-size:13px;color:var(--mute);margin-top:-2px}
+.vc{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 4px 14px rgb(0 40 120/.07)}
+.vc>h3{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:6px}
+.fl{border:2px solid var(--line);border-radius:14px;padding:10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;margin-top:8px}
+.fl.nx{border-color:var(--org);background:light-dark(#fff7ee,#2e2108)}
+.fl .fr{text-align:center}.fl .fr b{display:block;font-size:22px;font-weight:800;direction:ltr}.fl .fr span{font-size:12px;color:var(--mute)}
+.fl .fm{text-align:center;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center}.fl .fm i{font-style:normal;font-size:20px;color:var(--sky);transform:scaleX(-1)}
+.fl .fd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;border-top:1px dashed var(--line);padding-top:6px}
+.ci{background:var(--org);color:#fff;border-radius:14px;padding:10px 12px;font-weight:700;display:flex;flex-direction:column;gap:6px}
+.ci a{color:#fff;text-decoration:underline}
+.lnk{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.lnk a{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:999px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.ckh{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.ck{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.ck:last-child{border:0}.ck input{width:22px;height:22px;accent-color:var(--teal);flex:none}
+.ck .ci{background:none;padding:0;font-size:20px;color:inherit;display:inline}.ck .ct2{flex:1;font-size:15px}.ck.on .ct2{text-decoration:line-through;color:var(--mute)}
+.ckadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.pd{border:1px solid var(--line);border-radius:12px;margin-top:6px;padding:0 10px}
+.pd summary{cursor:pointer;min-height:46px;display:flex;align-items:center;gap:6px;font-size:15px;flex-wrap:wrap}
+.pd summary em{font-style:normal;background:var(--org);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
+.pd .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);display:inline-block}
+.pd.today{border:2px solid var(--org)}.pd textarea{margin-bottom:10px;resize:vertical;font-size:15px}
+.phr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.phr:last-child{border:0}.phr .pi{font-size:22px}.phr .pt2{flex:1}.phr .pt2 b{display:block;font-size:15px}.phr .vi{display:block;direction:ltr;text-align:right;font-weight:800;color:#da251d;font-size:17px}
+.phr small{color:var(--mute);font-size:13px}
+.shw{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:18px;flex:none}
+.doc{display:flex;gap:8px;align-items:center;margin-top:6px}
+.dop{flex:1;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--soft);text-align:right;padding:0 12px;font-weight:700}
+.docadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.iv{position:fixed;inset:0;z-index:31;background:#000;display:none;flex-direction:column}
+.iv.on{display:flex}.iv .ih{display:flex;align-items:center;justify-content:space-between;color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
+.iv .ih b{font-size:17px}.iv img{flex:1;min-height:0;object-fit:contain;width:100%}
+.iv .x{background:rgb(255 255 255/.2);color:#fff}
+</style>
+<div class="vh" id="vnHub" hidden>
+<div class="cd"><small>🇻🇳 הטיול לווייטנאם · 8–20 במרץ 2027</small><b id="cdB">—</b><small id="cdS"></small></div>
+<div class="clk"><div><small>🇮🇱 ישראל · <span id="clkILd"></span></small><b id="clkIL">--:--</b></div><div><small>🇻🇳 האנוי · <span id="clkHNd"></span></small><b id="clkHN">--:--</b></div></div>
+<p class="clkx"><span id="clkDf"></span> · <span id="clkHint"></span></p>
+<div class="ci" id="ciB" hidden><span id="ciT"></span><a href="https://booking.elal.com/manage/login?lang=he" target="_blank" rel="noopener">לניהול ההזמנה וצ׳ק-אין באתר אל על ←</a></div>
+<div class="vc"><h3>✈️ הטיסות שלנו · XCY4RG</h3><div id="flL"></div>
+<div class="lnk"><a href="https://booking.elal.com/manage/login?lang=he" target="_blank" rel="noopener">🎫 ניהול הזמנה / צ׳ק-אין</a></div>
+<p class="src" style="text-align:right">מזוודה אחת לנוסע · בדקו באתר אל על מתי נפתח הצ׳ק-אין</p></div>
+<div class="vc"><h3>✅ צ'קליסט לפני היציאה</h3><div class="ckh"><span id="ckP"></span></div><div class="meter"><span id="ckBar" style="width:0"></span></div><div id="ckL"></div>
+<div class="ckadd"><input class="in" id="ckN" type="text" placeholder="להוסיף משהו לרשימה…" maxlength="60"><button class="btn" id="ckAdd" type="button">הוסף</button></div></div>
+<div class="vc"><h3>🗓️ התוכנית היומית</h3><p class="src" style="text-align:right;margin:0 0 4px">לחץ על יום ורשום מה מתוכנן – נשמר לבד</p><div id="plL"></div></div>
+<div class="vc"><h3>🗣️ מילון קטן – וייטנאמית</h3><p class="src" style="text-align:right;margin:0 0 4px">🔊 משמיע בווייטנאמית · 📱 מציג בגדול כדי להראות לאנשים · ההגייה בעברית בקירוב</p><div id="phrL"></div></div>
+<div class="vc"><h3>📄 מסמכים חשובים</h3><div id="docL"></div>
+<div class="docadd"><input class="in" id="docN" type="text" placeholder="שם, למשל: דרכון אבידן" maxlength="40"><button class="btn org" id="docAdd" type="button">📷 הוסף</button></div>
+<input type="file" id="docF" accept="image/*" multiple hidden>
+<p class="src" style="text-align:right">התמונות נשמרות רק בטלפון הזה, בלי אינטרנט</p></div>
+</div>
+<div id="tipsB" style="margin-top:10px"></div>
+</section>
+<div class="iv" id="iv" role="dialog" aria-modal="true"><div class="ih"><b id="ivT"></b><button class="x" id="ivX" type="button" aria-label="סגור">×</button></div><img id="ivImg" alt=""></div>
+<input type="file" id="rcF" accept="image/*" capture="environment" hidden>
+
 </main>
 
 <style>
@@ -496,6 +561,7 @@ h3.h{font-size:16px;margin:0 0 8px}
 <input class="in" id="pN" type="text" placeholder="פירוט (לא חובה), למשל: טיסה הלוך-חזור להאנוי" maxlength="60">
 <button class="btn org" id="pSave" type="button" style="min-height:56px">שמור הוצאה</button>
 </div></div>
+<div class="taxi" id="taxi" role="dialog" aria-modal="true"><small id="txL">Please take me to</small><div class="tn" id="txN"></div><div class="ta" id="txA"></div><button type="button" id="txX">סגור</button></div>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo" type="button">בטל</button></div>
 
 <script>
@@ -697,7 +763,7 @@ function expV(){
   if(arr==='BR')return `<div class="mv"><span class="ic">➕</span><div class="t">הוספתי לארנק<small>${dt(x.ts||x.id)}</small></div><div class="am plus">+${esc(fmt(x.a,x.k))}</div>${del(arr,x.id)}</div>`;
   if(arr==='XC')return `<div class="mv"><span class="ic">💱</span><div class="t">המרה<small>${dt(x.ts)} · עמלה ≈ ${esc(fmt(Math.max(0,x.loss),'ILS'))}</small></div><div class="am">−${esc(fmt(x.fa,x.fk))}<small class="plus" style="color:var(--teal)">+${esc(fmt(x.ta,x.tk))}</small></div>${del(arr,x.id)}</div>`;
   const c=catOf(x.c);
-  const pd=x.pk&&x.pk!==x.k?' · שולם מה'+cnOf(x.pk):'';const loc=x.place||x.addr?'📍 '+(x.place||x.addr):(x.lat?'📍 מיקום נשמר':'');return `<div class="mv det" data-id="${x.id}"><span class="ic">${c[1]}</span><div class="t">${esc(x.n||c[2])}<small>${dt(x.ts)}${(x.p||'cash')==='card'?' · 💳 אשראי':''}${esc(pd)}</small>${loc?`<small class="lc">${esc(loc)}</small>`:''}</div><div class="am">−${esc(fmt(x.a,x.k))}<small>${x.pk&&x.pk!==x.k?'−'+esc(fmt(x.pa,x.pk)):esc(fmt(x.ils,'ILS'))}</small></div>${del(arr,x.id)}</div>`;}).join(''):'<p class="empty">עוד לא רשמת כלום</p>';
+  const pd=x.pk&&x.pk!==x.k?' · שולם מה'+cnOf(x.pk):'';const loc=(x.rc?'🧾 ':'')+(x.place||x.addr?'📍 '+(x.place||x.addr):(x.lat?'📍 מיקום נשמר':''));return `<div class="mv det" data-id="${x.id}"><span class="ic">${c[1]}</span><div class="t">${esc(x.n||c[2])}<small>${dt(x.ts)}${(x.p||'cash')==='card'?' · 💳 אשראי':''}${esc(pd)}</small>${loc?`<small class="lc">${esc(loc)}</small>`:''}</div><div class="am">−${esc(fmt(x.a,x.k))}<small>${x.pk&&x.pk!==x.k?'−'+esc(fmt(x.pa,x.pk)):esc(fmt(x.ils,'ILS'))}</small></div>${del(arr,x.id)}</div>`;}).join(''):'<p class="empty">עוד לא רשמת כלום</p>';
  const by=allCats().map(c=>[c,EX.filter(e=>e.c===c[0]).reduce((a,e)=>a+e.ils,0)]);by.push([['fee','💱','עמלות המרה'],t.fees]);
  const bs=by.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),mx=bs.length?bs[0][1]:1;
  $('cats').innerHTML=bs.length?bs.map(([c,v])=>`<div class="r"><span>${c[1]} ${c[2]}</span><div class="bar"><span style="width:${v/mx*100}%"></span></div><b>${esc(fmt(v,'ILS'))}</b></div>`).join(''):'<p class="empty">עוד אין הוצאות</p>';
@@ -708,7 +774,7 @@ const closeAll=()=>{for(const id of ['sIn','sXc','qa','ov','sDet','sPre'])$(id).
 function tipsV(){const t=T[ctry.n],ul=a=>'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';let h='';
  if(t){const [m,f,e]=t.map(x=>x.split('|'));
   h+=`<div class="tcard t-m"><h3>💰 כסף והמרה ב${esc(ctry.n)}</h3>${ul(m)}</div><div class="tcard t-f"><h3>🍽️ מה לאכול</h3><div class="foods">${f.map(x=>'<span>'+esc(x)+'</span>').join('')}</div></div><div class="tcard t-e"><h3>🤝 כללי התנהגות</h3>${ul(e)}</div>`;}
- h+=`<div class="tcard t-g"><h3>✈️ טיפים לכל טיול</h3>${ul(GEN)}</div><p class="src">המלצות כלליות – כדאי לבדוק עדכונים לפני הנסיעה</p>`;$('v-t').innerHTML=h;}
+ h+=`<div class="tcard t-g"><h3>✈️ טיפים לכל טיול</h3>${ul(GEN)}</div><p class="src">המלצות כלליות – כדאי לבדוק עדכונים לפני הנסיעה</p>`;$('tipsB').innerHTML=h;}
 
 /* ---------- rates ---------- */
 let cvK=null,cvV=100;
@@ -843,7 +909,8 @@ function detV(id){const x=EX.find(e=>String(e.id)===String(id));if(!x)return;con
  else if(x.lat){h+=`<div class="dr"><span class="i">📍</span><div><small>מיקום${x.acc?' (דיוק ~'+x.acc+' מ\')':''}</small><b>${esc(x.place||x.addr||'נשמרו נקודות GPS')}</b>${x.place&&x.addr?`<small>${esc(x.addr)}</small>`:''}<small style="direction:ltr;text-align:right">${x.lat}, ${x.lon}</small></div></div>
   <a class="mapb" href="${mapUrl(x)}" target="_blank" rel="noopener">🗺️ פתח במפות</a>`;}
  else h+=`<div class="dr"><span class="i">📍</span><div><small>מיקום</small><b>לא נשמר מיקום</b><small>אם אתה עדיין במקום – אפשר לשמור עכשיו</small></div></div><button class="btn" type="button" id="locNow" style="min-height:52px">📍 שמור את המיקום הנוכחי</button>`;
- $('detB').innerHTML=h+'</div>';const ln=$('locNow');if(ln)ln.onclick=()=>{ln.textContent='⏳ מאתר מיקום…';attachLoc(x,false);};}
+ if(isVN()&&!x.pre)h+=x.rc?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" type="button" id="rcView" style="min-height:52px">🧾 הצג קבלה</button><button class="btn alt" type="button" id="rcAdd" style="min-height:52px">📸 החלף</button></div>`:`<button class="btn alt" type="button" id="rcAdd" style="min-height:52px">📸 צרף צילום קבלה</button>`;
+ $('detB').innerHTML=h+'</div>';{const ra=$('rcAdd');if(ra)ra.onclick=()=>{$('rcF').dataset.id=x.id;$('rcF').click();};const rv=$('rcView');if(rv)rv.onclick=()=>showImg('rc:'+x.id,'קבלה – '+(x.n||catOf(x.c)[2]));}const ln=$('locNow');if(ln)ln.onclick=()=>{ln.textContent='⏳ מאתר מיקום…';attachLoc(x,false);};}
 $('mvL').addEventListener('click',e=>{if(e.target.closest('.del'))return;const r=e.target.closest('.mv.det');if(!r)return;detV(r.dataset.id);$('sDet').classList.add('on');});
 $('sDet').addEventListener('click',e=>{if(e.target===$('sDet')||e.target.closest('[data-close]'))$('sDet').classList.remove('on');});
 
@@ -944,9 +1011,122 @@ $('hHere').onclick=()=>{if(!navigator.geolocation){toast('אין GPS בדפדפ�
 $('hSave').onclick=()=>{const n=$('hN').value.trim(),a=$('hA').value.trim();if(!n&&!a&&!HT.lat){toast('רשום שם או כתובת');return;}
  HT=Object.assign({},HT,{n:n||HT.n,addrTyped:a});if(a){HT.addr=a;HT.addrLocal=a;}S('tr-hotel',HT);$('htD').open=false;htV();toast('🏨 נשמר ✓');};
 
+/* ================= VIETNAM TRIP HUB (shown only when the country is Vietnam) ================= */
+const isVN=()=>ctry.n==='וייטנאם';
+/* ---- tiny IndexedDB store for photos (documents + receipts) ---- */
+const IDB={db:null,
+ open(){return new Promise((ok,no)=>{if(this.db)return ok(this.db);if(!window.indexedDB)return no('no idb');const r=indexedDB.open('travel-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>{this.db=r.result;ok(this.db);};r.onerror=()=>no(r.error);});},
+ async put(k,v){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>no(t.error);});},
+ async get(k){const d=await this.open();return new Promise((ok,no)=>{const r=d.transaction('f').objectStore('f').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});},
+ async del(k){const d=await this.open();return new Promise(ok=>{const t=d.transaction('f','readwrite');t.objectStore('f').delete(k);t.oncomplete=()=>ok();t.onerror=()=>ok();});}};
+function shrink(file,max=1600){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);
+ img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no('blob'),'image/jpeg',.82);};
+ img.onerror=()=>{URL.revokeObjectURL(u);no('img');};img.src=u;});}
+let viewUrl=null;
+async function showImg(key,title){try{const b=await IDB.get(key);if(!b){toast('התמונה לא נמצאה בטלפון הזה');return;}if(viewUrl)URL.revokeObjectURL(viewUrl);viewUrl=URL.createObjectURL(b);
+ $('ivImg').src=viewUrl;$('ivT').textContent=title||'';$('iv').classList.add('on');}catch(e){toast('לא הצלחתי לפתוח את התמונה');}}
+$('ivX').onclick=()=>$('iv').classList.remove('on');
+function showBig(small,big,sub){$('txL').textContent=small||'';$('txN').textContent=big||'';$('txA').textContent=sub||'';$('taxi').classList.add('on');}
+
+/* ---- flights ---- */
+const FL=[
+ {no:'LY83',fr:'תל אביב',fc:'TLV',to:'בנגקוק',tc:'BKK',dep:'2027-03-07T21:40:00+02:00',dl:'ראשון 7.3 · 21:40',al:'שני 8.3 · 13:50',seat:'34K · 34J',op:'אל על',dur:'11:10'},
+ {no:'LY8385',fr:'בנגקוק',fc:'BKK',to:'האנוי',tc:'HAN',dep:'2027-03-08T17:30:00+07:00',dl:'שני 8.3 · 17:30',al:'שני 8.3 · 19:20 · טרמינל 2',seat:'',op:'Thai Airways',dur:'1:50'},
+ {no:'LY8384',fr:'האנוי',fc:'HAN',to:'בנגקוק',tc:'BKK',dep:'2027-03-20T20:25:00+07:00',dl:'שבת 20.3 · 20:25 · טרמינל 2',al:'שבת 20.3 · 22:15',seat:'',op:'Thai Airways',dur:'1:50'},
+ {no:'LY82',fr:'בנגקוק',fc:'BKK',to:'תל אביב',tc:'TLV',dep:'2027-03-20T23:55:00+07:00',dl:'שבת 20.3 · 23:55',al:'ראשון 21.3 · 06:20',seat:'33F · 33G',op:'אל על',dur:'11:25'}];
+const TRIP0=new Date(FL[0].dep).getTime(),TRIP_HAN=new Date('2027-03-08T19:20:00+07:00').getTime(),TRIP_END=new Date('2027-03-21T06:20:00+02:00').getTime();
+function countdown(){const now=Date.now();
+ if(now<TRIP0){const ms=TRIP0-now,d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return {big:d>0?d+' ימים':h+' שעות',small:d>0?'ו-'+h+' שעות עד ההמראה ✈️':'עד ההמראה ✈️'};}
+ if(now<TRIP_END){const day=Math.floor((now-TRIP_HAN)/864e5)+1;return now<TRIP_HAN?{big:'בדרך! ✈️',small:'נחיתה בהאנוי ב-8.3 בשעה 19:20'}:{big:'יום '+Math.max(1,day),small:'בטיול – תהנו! 🇻🇳'};}
+ return {big:'ברוכים השבים 🏠',small:'הטיול הסתיים'};}
+function nextFlight(){const now=Date.now();return FL.find(f=>new Date(f.dep).getTime()>now-36e5);}
+
+/* ---- clocks ---- */
+const tf=(tz)=>new Intl.DateTimeFormat('he-IL',{timeZone:tz,hour:'2-digit',minute:'2-digit'}).format(new Date());
+const dayf=(tz)=>new Intl.DateTimeFormat('he-IL',{timeZone:tz,weekday:'short',day:'numeric',month:'numeric'}).format(new Date());
+function tzOff(tz){const d=new Date(),p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d).reduce((o,x)=>(o[x.type]=x.value,o),{});
+ return (Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute)-Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes()))/36e5;}
+function clocksV(){if(!$('clkIL'))return;$('clkIL').textContent=tf('Asia/Jerusalem');$('clkHN').textContent=tf('Asia/Ho_Chi_Minh');$('clkILd').textContent=dayf('Asia/Jerusalem');$('clkHNd').textContent=dayf('Asia/Ho_Chi_Minh');
+ const df=tzOff('Asia/Ho_Chi_Minh')-tzOff('Asia/Jerusalem');$('clkDf').textContent='האנוי מקדימה ב-'+df+' שעות';
+ const h=+new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',hour:'numeric',hour12:false}).format(new Date());$('clkHint').textContent=h>=22||h<7?'😴 בישראל עכשיו לילה – אולי לא כדאי להתקשר':'📞 שעה טובה להתקשר הביתה';}
+setInterval(()=>{if(isVN()&&view==='t'){clocksV();const c=countdown();if($('cdB')){$('cdB').textContent=c.big;$('cdS').textContent=c.small;}}},30000);
+
+/* ---- checklist ---- */
+const CHK=[['pass','🛂','דרכון בתוקף לפחות חצי שנה – אבידן'],['pass2','🛂','דרכון בתוקף לפחות חצי שנה – אסתר'],['visa','📄','ויזה אלקטרונית לווייטנאם – אבידן'],['visa2','📄','ויזה אלקטרונית לווייטנאם – אסתר'],
+ ['ins','🛡️','ביטוח נסיעות (PassportCard) – לשניים'],['tix','✈️','אישורי הטיסה XCY4RG שמורים בטלפון'],['usd','💵','דולרים במזומן – שטרות חדשים ושלמים'],['bank','🏦','להודיע לבנק/לחברת האשראי על הנסיעה'],
+ ['sim','📱','סים/eSIM עם אינטרנט לווייטנאם'],['plug','🔌','מתאם חשמל + מטען נייד'],['med','💊','תרופות קבועות + תרופות בסיסיות'],['bug','🦟','דוחה יתושים וקרם הגנה'],
+ ['travil','🇮🇱','אפליקציית TravIL של משרד החוץ'],['copy','📸','צילום דרכון/ויזה/ביטוח (בלשונית מסמכים כאן)'],['hotel','🏨','כתובת המלון הראשון בהאנוי'],['app','📲','להעלות את האפליקציה לגיטהאב ולשמור במסך הבית']];
+let CK=G('tr-chk')||{},CKC=G('tr-chkc')||[];
+function chkV(){const all=[...CHK,...CKC.map(c=>[c.id,'📌',c.t,1])],done=all.filter(c=>CK[c[0]]).length;
+ $('ckP').textContent=done+' מתוך '+all.length+' מוכנים';$('ckBar').style.width=(all.length?done/all.length*100:0)+'%';
+ $('ckL').innerHTML=all.map(c=>`<label class="ck ${CK[c[0]]?'on':''}"><input type="checkbox" data-ck="${esc(c[0])}" ${CK[c[0]]?'checked':''}><span class="ci">${c[1]}</span><span class="ct2">${esc(c[2])}</span>${c[3]?`<button class="del" type="button" data-ckd="${esc(c[0])}" aria-label="מחק">✕</button>`:''}</label>`).join('');}
+
+/* ---- daily budget ---- */
+let DB=G('tr-dbud');
+function todaySpend(){const t=new Date().toDateString();return EX.filter(e=>!e.pre&&new Date(e.ts).toDateString()===t).reduce((a,e)=>a+e.ils,0);}
+function dbV(){const box=$('dbB');if(!box)return;const sp=todaySpend();
+ if(!DB){box.innerHTML=`<p class="src" style="text-align:right;margin:0 0 8px">הגדר כמה מותר להוציא ביום, ותראה ירוק/אדום.</p>`;$('dbF').open=true;return;}
+ const lim=conv(DB.a,DB.k,'ILS'),left=lim-sp,pc=Math.min(100,lim?sp/lim*100:0),over=left<0;
+ box.innerHTML=`<div class="dbr"><div><small>הוצאתי היום</small><b>${esc(fmt(conv(sp,'ILS',ctry.k),ctry.k))}</b><i>${esc(fmt(sp,'ILS'))}</i></div><div class="${over?'bad':'ok'}"><small>${over?'חריגה של':'נשאר להיום'}</small><b>${esc(fmt(conv(Math.abs(left),'ILS',ctry.k),ctry.k))}</b><i>${esc(fmt(Math.abs(left),'ILS'))}</i></div></div>
+ <div class="meter"><span style="width:${pc}%;background:${over?'var(--red)':pc>80?'var(--org)':'var(--teal)'}"></span></div><p class="src" style="margin:2px 0 0">תקציב יומי: ${esc(fmt(DB.a,DB.k))}${over?' · ⚠️ עברת את התקציב היום':''}</p>`;}
+
+/* ---- daily plan ---- */
+let PLAN=G('tr-plan')||{};
+const PLAN_DAYS=(()=>{const a=[];for(let d=new Date(2027,2,8);d<=new Date(2027,2,20);d.setDate(d.getDate()+1))a.push(new Date(d));return a;})();
+function planV(){const today=new Date().toDateString();
+ $('plL').innerHTML=PLAN_DAYS.map((d,i)=>{const k=d.toISOString().slice(0,10),isT=d.toDateString()===today;
+  return `<details class="pd ${isT?'today':''}" ${isT?'open':''}><summary><b>יום ${i+1}</b> · ${esc(d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'numeric'}))}${isT?' <em>היום</em>':''}${PLAN[k]?'<span class="dot"></span>':''}${i===0?' · נחיתה 19:20':''}${i===PLAN_DAYS.length-1?' · טיסה 20:25':''}</summary><textarea class="in" data-pk="${k}" rows="3" placeholder="מה עושים היום? (לפי התוכנית של המארגן)">${esc(PLAN[k]||'')}</textarea></details>`;}).join('');}
+
+/* ---- phrasebook ---- */
+const PHR=[['👋','שלום','Xin chào','סִין צָ׳או'],['🙏','תודה','Cảm ơn','קָאם אֶן'],['✅','כן','Vâng','וַאנְג'],['❌','לא','Không','חוֹנְג'],['🙇','סליחה','Xin lỗi','סִין לוֹי'],
+ ['💰','כמה זה עולה?','Bao nhiêu tiền?','בָּאוֹ נְיֵאוּ טְיֵן?'],['😮','יקר מדי','Đắt quá','דַאט קוּוָה'],['🤝','אפשר להוריד מחיר?','Bớt được không?','בֶּט דֶּוֶק חוֹנְג?'],
+ ['🌶️','בלי חריף','Không cay','חוֹנְג קָאי'],['🍬','בלי סוכר','Không đường','חוֹנְג דֶּוֶנְג'],['💧','מים','Nước','נֶוֶק'],['😋','טעים מאוד','Ngon quá','נְגוֹן קוּוָה'],['🧾','חשבון, בבקשה','Tính tiền','טִין טְיֵן'],
+ ['🚻','איפה השירותים?','Nhà vệ sinh ở đâu?','נְיָה וֶה סִין אֶ דָאוּ?'],['🛑','עצור כאן','Dừng ở đây','זֶוּנְג אֶ דַאי'],['⬆️','ישר','Đi thẳng','דִי תָאנְג'],['⬅️','שמאלה','Rẽ trái','זֶה טְרָאי'],['➡️','ימינה','Rẽ phải','זֶה פָאי'],
+ ['🤷','אני לא מבין','Tôi không hiểu','טוֹי חוֹנְג הְיֵאוּ'],['🏥','בית חולים','Bệnh viện','בֵּן וְיֵן'],['🆘','עזרה!','Giúp tôi với!','זוּפ טוֹי וֶוי!'],['👋','להתראות','Tạm biệt','טָאם בְּיֵט']];
+let viV=null;const pickVi=()=>{try{const vs=speechSynthesis.getVoices()||[];viV=vs.find(v=>/^vi/i.test(v.lang))||null;}catch(e){}};
+try{if(window.speechSynthesis){pickVi();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',pickVi);}}catch(e){}
+function speakVi(t){const sy=window.speechSynthesis;if(!sy||!window.SpeechSynthesisUtterance){toast('🔇 אין הקראה בדפדפן הזה');return;}if(!viV)pickVi();
+ const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';u.rate=.85;if(viV)u.voice=viV;let st=false;u.onstart=()=>{st=true;};window._utt=u;sy.speak(u);
+  setTimeout(()=>{if(!st&&!sy.speaking)toast(viV?'🔇 לא שומע? כבה את מתג השקט':'🔇 אין קול וייטנאמי בטלפון – השתמש ב"📱 הצג"');},1800);};
+ if(sy.speaking||sy.pending){sy.cancel();setTimeout(go,150);}else go();}
+function phrV(){$('phrL').innerHTML=PHR.map((p,i)=>`<div class="phr"><span class="pi">${p[0]}</span><div class="pt2"><b>${esc(p[1])}</b><span class="vi">${esc(p[2])}</span><small>${esc(p[3])}</small></div><button class="spk" type="button" data-vi="${i}" aria-label="השמע">🔊</button><button class="shw" type="button" data-vs="${i}" aria-label="הצג">📱</button></div>`).join('');}
+
+/* ---- documents ---- */
+let DOCS=G('tr-docs')||[];
+function docsV(){$('docL').innerHTML=DOCS.length?DOCS.map(d=>`<div class="doc"><button type="button" class="dop" data-doc="${esc(d.id)}">🖼️ ${esc(d.n)}</button><button class="del" type="button" data-docd="${esc(d.id)}" aria-label="מחק">✕</button></div>`).join(''):'<p class="empty">עוד אין מסמכים. מצלמים דרכון, ויזה, ביטוח וכרטיס טיסה.</p>';}
+
+/* ---- render hub ---- */
+function vnV(){const on=isVN();$('vnHub').hidden=!on;$('n-t').innerHTML=on?'<span>🇻🇳</span>הטיול':'<span>💡</span>המלצות';$('dbW').hidden=!on;
+ if(!on)return;const c=countdown(),nf2=nextFlight();
+ $('cdB').textContent=c.big;$('cdS').textContent=c.small;
+ $('flL').innerHTML=FL.map(f=>{const nx=nf2===f;return `<div class="fl ${nx?'nx':''}"><div class="fr"><b>${f.fc}</b><span>${esc(f.fr)}</span></div><div class="fm"><span>${esc(f.no)} · ${esc(f.op)}</span><i>✈︎</i><span>${esc(f.dur)} שע׳</span></div><div class="fr"><b>${f.tc}</b><span>${esc(f.to)}</span></div><div class="fd"><span>🛫 ${esc(f.dl)}</span><span>🛬 ${esc(f.al)}</span>${f.seat?`<span>💺 ${esc(f.seat)}</span>`:''}</div></div>`;}).join('');
+ const nxT=nf2?new Date(nf2.dep).getTime()-Date.now():0;
+ $('ciB').hidden=!(nf2&&nxT>0&&nxT<48*36e5);if(nf2)$('ciT').textContent='⏰ טיסה '+nf2.no+' בעוד '+Math.max(1,Math.round(nxT/36e5))+' שעות – זה הזמן לבדוק צ׳ק-אין';
+ clocksV();chkV();dbV();planV();phrV();docsV();}
+
+/* ---- events ---- */
+$('ckL').addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(!c)return;CK[c.dataset.ck]=c.checked;S('tr-chk',CK);chkV();if(c.checked)try{navigator.vibrate&&navigator.vibrate(20)}catch(x){}});
+$('ckL').addEventListener('click',e=>{const b=e.target.closest('[data-ckd]');if(!b)return;e.preventDefault();CKC=CKC.filter(x=>x.id!==b.dataset.ckd);delete CK[b.dataset.ckd];S('tr-chkc',CKC);S('tr-chk',CK);chkV();});
+$('ckAdd').onclick=()=>{const t=$('ckN').value.trim();if(!t){$('ckN').focus();return;}CKC.push({id:'u'+Date.now(),t});S('tr-chkc',CKC);$('ckN').value='';chkV();};
+$('ckN').addEventListener('keydown',e=>{if(e.key==='Enter')$('ckAdd').click();});
+$('dbS').onclick=()=>{const a=PN($('dbA').value);if(!(a>0)){$('dbA').focus();return;}DB={a,k:$('dbK').value};S('tr-dbud',DB);$('dbF').open=false;all();toast('התקציב היומי נשמר ✓');};
+$('plL').addEventListener('input',e=>{const t=e.target.closest('[data-pk]');if(!t)return;PLAN[t.dataset.pk]=t.value;S('tr-plan',PLAN);});
+$('plL').addEventListener('focusout',e=>{if(e.target.closest('[data-pk]'))planV();});
+$('phrL').addEventListener('click',e=>{const a=e.target.closest('[data-vi]');if(a){speakVi(PHR[+a.dataset.vi][2]);return;}const s=e.target.closest('[data-vs]');if(s){const p=PHR[+s.dataset.vs];showBig(p[1],p[2],p[3]);}});
+$('docAdd').onclick=()=>{$('docF').click();};
+$('docF').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let nm=$('docN').value.trim();
+ for(let i=0;i<fs.length;i++){try{const b=await shrink(fs[i]);const id='d'+Date.now()+i;await IDB.put('doc:'+id,b);DOCS.push({id,n:(nm||'מסמך '+(DOCS.length+1))+(fs.length>1?' '+(i+1):'')});}catch(x){toast('לא הצלחתי לשמור את התמונה');}}
+ S('tr-docs',DOCS);$('docN').value='';docsV();toast('📄 נשמר בטלפון ✓');});
+$('docL').addEventListener('click',e=>{const o=e.target.closest('[data-doc]');if(o){const d=DOCS.find(x=>x.id===o.dataset.doc);showImg('doc:'+o.dataset.doc,d&&d.n);return;}
+ const d=e.target.closest('[data-docd]');if(d){IDB.del('doc:'+d.dataset.docd);DOCS=DOCS.filter(x=>x.id!==d.dataset.docd);S('tr-docs',DOCS);docsV();toast('המסמך נמחק');}});
+/* receipts on expenses (detail sheet) */
+async function attachReceipt(id,file){try{const b=await shrink(file,1400);await IDB.put('rc:'+id,b);const x=EX.find(e=>String(e.id)===String(id));if(x){x.rc=1;save();}all();detV(id);toast('🧾 הקבלה נשמרה ✓');}catch(e){toast('לא הצלחתי לשמור את הקבלה');}}
+$('rcF').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f&&$('rcF').dataset.id)attachReceipt($('rcF').dataset.id,f);});
+
 /* ---------- navigation ---------- */
 function go(v){view=v;for(const k of ['c','x','r','p','t']){$('v-'+k).hidden=k!==v;$('n-'+k).setAttribute('aria-current',k===v);}S('tr-tab',v);window.scrollTo(0,0);}
-function all(){head();chips();render();table();expV();preV();ratesV();phV();htV();tipsV();}
+function all(){head();chips();render();table();expV();preV();ratesV();phV();htV();tipsV();vnV();}
 
 /* ---------- country sheet ---------- */
 function list(){const q=$('q').value.trim();
@@ -959,7 +1139,7 @@ function closeS(){$('ov').classList.remove('on');}
 $('gear').onclick=openS;$('close').onclick=closeS;
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeS();});
 $('qa').addEventListener('click',e=>{if(e.target===$('qa'))closeQA();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAll();$('dash').classList.remove('on');$('rep').classList.remove('on');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAll();$('dash').classList.remove('on');$('rep').classList.remove('on');$('iv').classList.remove('on');$('taxi').classList.remove('on');}});
 $('q').addEventListener('input',list);
 $('list').addEventListener('click',e=>{const b=e.target.closest('.ct');if(!b)return;ctry=C.find(c=>c.n===b.dataset.n);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);all();closeS();});
 $('msave').onclick=()=>{const v=PN($('mrate').value);if(v>0){manual[ctry.k]=v;S('tr-manual',manual);all();list();toast('השער נשמר ✓');}};
@@ -1056,6 +1236,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.del,.pdel');if(
  b.dataset.armed='1';b.classList.add('armed');b.textContent='מחק?';try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}
  setTimeout(()=>{if(b.isConnected&&b.dataset.armed==='1'){b.dataset.armed='';b.classList.remove('armed');b.textContent='✕';}},3000);},true);
 normalize();all();locUI();go(G('tr-tab')||'c');
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 if(!G('tr-ctry'))setTimeout(openS,300);
 function fetchRates(force){const today=new Date().toLocaleDateString('he-IL');if(!force&&live&&live.date===today)return Promise.resolve(false);
  return fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{if(j&&j.rates){live={date:today+' '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}),rates:j.rates};live.day=today;S('tr-live',live);all();return true;}return false;});}
