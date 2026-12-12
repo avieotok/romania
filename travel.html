@@ -2,232 +2,238 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>מחשבון מטבעות לטיולים</title>
-<meta name="claude:search" content="מחשבון המרת מטבעות לטיולים בעברית: בוחרים בגלגל השיניים את המדינה שמטיילים בה, מקלידים סכום ורואים אותו בשקלים, בדולרים וביורו. כולל טבלה מהירה למחירים נפוצים במטבע המקומי ושערים שמתעדכנים מהאינטרנט. עיצוב צבעוני ושמח בכחול שמיים, כתום וטורקיז.">
+<meta name="claude:search" content="אפליקציית טיולים בעברית: מחשבון המרת מטבעות לפי המדינה שבוחרים, הוספת הוצאה מהירה בשלוש נגיעות, ארנק לפי מטבעות, רישום המרות בצ'יינג' עם אזהרה על עמלה גבוהה, והמלצות לכל מדינה על כסף, אוכל ונימוסים. עיצוב צבעוני ושמח עם סרגל תחתון כמו אפליקציה בטלפון.">
 <link rel="apple-touch-icon" href="travel-icon.png">
 <link rel="icon" type="image/png" href="travel-icon.png">
 <meta name="apple-mobile-web-app-title" content="מטבעות">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0a6cd6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: cheerful travel companion, quick to use in a shop
-   IDEA: a passport-stamp style money board that changes with the country
-   PICTURE: big flag + live result board for ILS / USD / EUR
-   COLOUR and TYPE: sky blue field, orange accent, teal for results; Rubik
-   LAYOUT: banner with flag and gear, amount + chips, results, quick table */
-:root{color-scheme:light dark;--bg:light-dark(#f2f7ff,#08142e);--card:light-dark(#fff,#112149);--ink:light-dark(#0d1b3a,#eef3ff);--mute:light-dark(#566586,#a8b5d8);--sky:#0a6cd6;--org:#ff8a1f;--teal:#12b5a5;--line:light-dark(#dbe4f3,#24366c);--soft:light-dark(#eaf2ff,#0c1a3e)}
+/* VOICE: cheerful, fast travel companion used one-handed in a shop
+   IDEA: a phone wallet app – sticky header with cash left, thumb bar at the bottom
+   PICTURE: big amount, big shekel result, one-tap category grid
+   COLOUR and TYPE: sky blue, orange action, teal for shekels; Rubik
+   LAYOUT: compact sticky header / one-screen views / fixed bottom bar */
+:root{color-scheme:light dark;--bg:light-dark(#f2f7ff,#08142e);--card:light-dark(#fff,#112149);--ink:light-dark(#0d1b3a,#eef3ff);--mute:light-dark(#566586,#a8b5d8);--sky:#0a6cd6;--org:#ff8a1f;--teal:#12b5a5;--red:#d93a3a;--line:light-dark(#dbe4f3,#24366c);--soft:light-dark(#eaf2ff,#0c1a3e);--nav:76px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:560px;margin:0 auto;padding:0 16px 40px}
-button,input{font:inherit}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 12px)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+[hidden]{display:none!important}
+.main{max-width:560px;margin:0 auto;padding:12px 12px 0}
+.card{background:var(--card);border-radius:20px;box-shadow:0 8px 24px rgb(0 40 120/.10);padding:14px}
+.mini{display:flex;flex-wrap:wrap;gap:6px}
+.mini button{min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:transparent;font-weight:500;font-size:15px}
+.mini button[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:#fff}
+.in{width:100%;font-size:17px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:transparent;min-height:48px}
+.big{font-size:30px;font-weight:800;text-align:center;direction:ltr}
+.btn{border:0;border-radius:14px;min-height:50px;padding:0 16px;font-weight:800;font-size:17px;background:var(--sky);color:#fff}
+.btn.org{background:var(--org)}.btn.alt{background:transparent;border:2px solid var(--line);color:var(--ink);font-weight:700}
+.src{font-size:12px;color:var(--mute);text-align:center;margin:8px 0 0}
+.empty{color:var(--mute);text-align:center;padding:12px 0;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+
 <style>
-.top{background:linear-gradient(160deg,#0a6cd6,#1aa0e8);color:#fff;padding:18px 16px 66px;position:relative}
-.top::after{content:"";position:absolute;inset:auto 0 0 0;height:8px;background:linear-gradient(90deg,var(--org) 0 50%,var(--teal) 50%)}
-.top .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:14px}
-.flag{font-size:64px;line-height:1;flex:none;filter:drop-shadow(0 4px 6px rgb(0 0 0/.25))}
-.top .txt{flex:1}
-.top h1{margin:0;font-size:30px;line-height:1.1;font-weight:800;text-wrap:balance}
-.top p{margin:6px 0 0;color:#dcecff;font-size:15px}
-.gear{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:rgb(255 255 255/.2);color:#fff;cursor:pointer;display:grid;place-items:center}
-.gear:focus-visible{outline:3px solid var(--org);outline-offset:2px}
-.gear svg{width:28px;height:28px}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(160deg,#0a6cd6,#1aa0e8);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 12px 10px;box-shadow:0 2px 10px rgb(0 40 120/.2)}
+.top .in2{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.flag{font-size:34px;line-height:1}
+.ttl{flex:1;line-height:1.15}.ttl b{display:block;font-size:19px}.ttl small{color:#dcecff;font-size:13px}
+.pill{border:0;border-radius:999px;background:var(--teal);color:#fff;padding:6px 12px;min-height:44px;text-align:center;line-height:1.1}
+.pill small{display:block;font-size:11px;opacity:.9}.pill b{font-size:16px;direction:ltr;white-space:nowrap}
+.pill.neg{background:var(--red)}
+.gear{width:44px;height:44px;border-radius:50%;border:0;background:rgb(255 255 255/.2);color:#fff;display:grid;place-items:center;flex:none}
+.gear svg{width:24px;height:24px}
 </style>
-<header class="top"><div class="in">
+<header class="top"><div class="in2">
 <div class="flag" id="flag">🌍</div>
-<div class="txt"><h1 id="ttl">מחשבון מטבעות</h1><p id="subt">בחר מדינה בגלגל השיניים</p></div>
+<div class="ttl"><b id="ttl">מחשבון מטבעות</b><small id="subt"></small></div>
+<button class="pill" id="pill" type="button" aria-label="כמה נשאר במזומן"><small>נשאר במזומן</small><b id="pillV">—</b></button>
 <button class="gear" id="gear" type="button" aria-label="הגדרות: בחירת מדינה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
 
-<style>
-.box{background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgb(0 40 120/.14);padding:18px;margin:-46px 16px 0;position:relative}
-@media(min-width:592px){.box{max-width:528px;margin-inline:auto}}
-label.l{display:block;font-weight:500;color:var(--mute);font-size:15px;margin-bottom:6px}
-.amt{width:100%;font-size:40px;font-weight:800;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);text-align:center;direction:ltr}
-.aw{position:relative}.aw .amt{padding-inline-end:92px;padding-inline-start:92px}
-.clr{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);min-height:44px;padding:0 12px;border:0;border-radius:10px;background:var(--soft);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
-.clr:focus-visible{outline:3px solid var(--org)}
-.amt:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgb(255 138 31/.5)}
-.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin-top:12px}
-.chip{min-height:56px;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;cursor:pointer;padding:4px;line-height:1.15}
-.chip b{display:block;font-size:19px}.chip small{font-size:13px;color:var(--mute)}
-.chip[aria-pressed=true]{background:var(--org);border-color:var(--org);color:#fff}
-.chip[aria-pressed=true] small{color:#fff3e6}
-.chip:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-.hint{font-size:14px;color:var(--mute);margin:14px 2px 8px}
-.res{display:grid;gap:10px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:14px;background:var(--soft)}
-.row .n{font-size:15px;color:var(--mute)}
-.row .v{font-size:30px;font-weight:800;white-space:nowrap;direction:ltr}
-.row.ils{background:var(--teal);color:#fff}.row.ils .n{color:#e3fffb}
-.src{font-size:13px;color:var(--mute);margin:12px 2px 0;text-align:center}
-</style>
-<style>
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin-bottom:16px}
-.tab{min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-weight:700;font-size:15px;padding:0 4px;cursor:pointer}
-.tab[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgb(0 40 120/.15)}
-.tab:focus-visible{outline:3px solid var(--org)}
-.tcard{border-radius:16px;padding:14px 16px;margin-top:12px}
-.tcard h3{margin:0 0 8px;font-size:19px;display:flex;gap:8px;align-items:center}
-.tcard ul{margin:0;padding-inline-start:20px}.tcard li{margin:5px 0}
-.t-m{background:light-dark(#e6f8f5,#0b2f33)}.t-f{background:light-dark(#fff1e3,#3a240c)}.t-e{background:light-dark(#eaf2ff,#0c1a3e)}.t-g{background:light-dark(#f5f0ff,#1f1640)}
-.foods{display:flex;flex-wrap:wrap;gap:8px}.foods span{background:var(--card);border-radius:999px;padding:6px 12px;font-weight:500;font-size:15px}
-.tnote{font-size:13px;color:var(--mute);margin:12px 2px 0;text-align:center}
-[hidden]{display:none!important}
-</style>
-<section class="box" aria-label="מחשבון">
-<div class="tabs" role="tablist"><button class="tab" role="tab" id="tb-c" aria-selected="true" type="button">🧮 מחשבון</button><button class="tab" role="tab" id="tb-t" aria-selected="false" type="button">💡 המלצות</button><button class="tab" role="tab" id="tb-x" aria-selected="false" type="button">💳 הוצאות</button></div>
-<div id="v-tips" hidden></div>
-<style>
-.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.sum div{border-radius:14px;padding:10px 8px;text-align:center}
-.sum b{display:block;font-size:22px;font-weight:800;direction:ltr;white-space:nowrap}
-.sum small{font-size:13px}.sum i{display:block;font-style:normal;font-size:12px;opacity:.8;direction:ltr}
-.s1{background:var(--soft)}.s2{background:var(--org);color:#fff}.s3{background:var(--teal);color:#fff}.s3.neg{background:#d93a3a}
-.meter{height:12px;border-radius:99px;background:var(--soft);margin:10px 0 4px;overflow:hidden}.meter span{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--org))}
-.xh{font-size:18px;margin:18px 0 8px}
-.frm{display:grid;gap:8px}
-.frm .two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}
-.in{width:100%;font-size:17px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);min-height:48px}
-.in.big{font-size:22px;font-weight:800;text-align:center;direction:ltr}
-.mini{display:flex;flex-wrap:wrap;gap:6px}
-.mini button{min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);cursor:pointer;font-weight:500;font-size:15px}
-.mini button[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:#fff}
-.add{border:0;border-radius:14px;min-height:52px;background:var(--org);color:#fff;font-weight:800;font-size:18px;cursor:pointer}
-.cats .r{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0;font-size:15px}
-.cats .bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.cats .bar span{display:block;height:100%;background:var(--sky)}
-.cats .r b{direction:ltr;white-space:nowrap}
-.ex{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
-.ex .ic{font-size:22px}.ex .t{flex:1}.ex .t small{display:block;color:var(--mute);font-size:13px}
-.ex .am{text-align:left;direction:ltr;white-space:nowrap;font-weight:700}.ex .am small{display:block;color:var(--mute);font-weight:400;font-size:13px}
-.del{width:40px;height:40px;border:0;border-radius:10px;background:var(--soft);color:var(--mute);cursor:pointer;font-size:16px}
-.empty{color:var(--mute);text-align:center;padding:14px 0}
-.newt{margin-top:16px;width:100%}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0d1b3a;color:#fff;border-radius:14px;padding:10px 14px;display:none;gap:12px;align-items:center;z-index:20;box-shadow:0 6px 20px rgb(0 0 0/.3)}
-.toast.on{display:flex}.toast button{background:var(--org);color:#fff;border:0;border-radius:10px;min-height:40px;padding:0 12px;font-weight:700;cursor:pointer}
-</style>
-<div id="v-exp" hidden>
-<style>
-.wal .w{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--soft);margin:6px 0}
-.wal .w b{font-size:20px;direction:ltr;white-space:nowrap}.wal .w span{flex:1;font-weight:500}.wal .w small{display:block;color:var(--mute);direction:ltr;white-space:nowrap}
-.wal .w.neg b{color:#d93a3a}
-.sec{border-radius:16px;padding:4px 14px 12px;margin-top:12px}
-.sec>summary{cursor:pointer;font-weight:800;font-size:17px;min-height:48px;display:flex;align-items:center}
-.sec-b{background:light-dark(#eaf2ff,#0c1a3e)}.sec-x{background:light-dark(#fff1e3,#3a240c)}
-.lbl{font-size:14px;color:var(--mute);margin:4px 0 -2px}
-.fee{font-weight:700;text-align:center;margin:4px 0;border-radius:14px;padding:0}
-.fee:empty{display:none}
-.fee.ok{background:light-dark(#dff7ef,#0d3a2c);color:light-dark(#0b6b4b,#8ff0c8);padding:10px 12px}
-.fee.mid{background:light-dark(#fff4d6,#3d3008);color:light-dark(#7a5a00,#ffd96a);padding:10px 12px}
-.fee.bad{background:#d93a3a;color:#fff;padding:14px 12px;font-size:17px;animation:pulse 1s ease-in-out 2}
-.fee small{display:block;font-weight:500;font-size:14px;margin-top:4px}
-@keyframes pulse{50%{transform:scale(1.03)}}
-.li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
-.li .t{flex:1;direction:ltr;text-align:right}.li small{display:block;color:var(--mute);font-size:13px}
-</style>
-<div class="sum"><div class="s1"><small>הבאתי</small><b id="sB">—</b><i id="sBl"></i></div><div class="s2"><small>הוצאתי</small><b id="sS">—</b><i id="sSl"></i></div><div class="s3" id="sRw"><small>נשאר במזומן</small><b id="sR">—</b><i id="sRl"></i></div></div>
-<div class="meter"><span id="mtr" style="width:0"></span></div>
-<p class="src" id="mtrT" style="margin:0"></p>
+<main class="main">
 
-<h3 class="xh">👛 הארנק שלי – כמה נשאר מכל מטבע</h3>
-<div class="wal" id="wal"></div>
-
-<details class="sec sec-b" id="budD"><summary>💼 מה הבאתי לטיול</summary>
-<div class="frm"><input class="in big" id="bA" type="text" inputmode="decimal" placeholder="סכום"><div class="mini" id="bK"></div><button class="add" id="bSave" type="button" style="background:var(--sky)">הוסף לארנק</button></div>
-<div id="brL"></div></details>
-
-<details class="sec sec-x" id="xD"><summary>💱 המרתי בצ'יינג'</summary>
-<div class="frm">
-<p class="lbl">נתתי:</p><input class="in big" id="xA" type="text" inputmode="decimal" placeholder="כמה נתתי"><div class="mini" id="xF"></div>
-<p class="lbl">קיבלתי:</p><input class="in big" id="xB" type="text" inputmode="decimal" placeholder="כמה קיבלתי"><div class="mini" id="xT"></div>
-<p class="fee" id="xFee"></p>
-<button class="add" id="xSave" type="button">שמור המרה</button>
-</div>
-<div id="xcL"></div></details>
-
-<h3 class="xh">➕ הוצאה חדשה</h3>
-<div class="frm">
-<input class="in big" id="eA" type="text" inputmode="decimal" placeholder="כמה שילמתי?">
-<div class="mini" id="eK"></div>
-<div class="mini" id="eP"></div>
-<div class="mini" id="eC"></div>
-<input class="in" id="eN" type="text" placeholder="על מה? (לא חובה)" maxlength="60">
-<button class="add" id="eAdd" type="button">הוסף הוצאה</button>
-</div>
-<h3 class="xh">📊 לאן הלך הכסף</h3>
-<div class="cats" id="cats"></div>
-<h3 class="xh">🧾 כל ההוצאות</h3>
-<div id="exL"></div>
-<button class="btn alt newt" id="newT" type="button">🧳 התחל טיול חדש (מחיקת הכול)</button>
-<p class="tnote">הנתונים נשמרים רק בטלפון הזה</p>
-</div>
-<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo" type="button">בטל</button></div>
-<div id="v-calc">
-<label class="l" for="amt">כמה כתוב על המחיר / כמה שילמת?</label>
-<div class="aw"><input id="amt" class="amt" type="text" inputmode="decimal" autocomplete="off" value="100"><button class="clr" id="clr" type="button" aria-label="נקה">✕ נקה</button></div>
+<style>
+.aw{position:relative}
+.amt{width:100%;font-size:clamp(30px,9vw,42px);font-weight:800;padding:8px 84px 8px 12px;border:2px solid var(--line);border-radius:16px;background:transparent;text-align:center;direction:ltr;min-height:72px}
+.amt:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgb(255 138 31/.45)}
+.clr{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);min-height:44px;padding:0 12px;border:0;border-radius:10px;background:var(--soft);font-weight:700;font-size:14px}
+.lab{font-size:14px;color:var(--mute);margin:0 2px 6px}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:6px;margin-top:10px}
+.chip{min-height:52px;border:2px solid var(--line);background:transparent;border-radius:14px;padding:2px;line-height:1.1}
+.chip b{display:block;font-size:18px}.chip small{font-size:12px;color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--org);border-color:var(--org);color:#fff}.chip[aria-pressed=true] small{color:#fff3e6}
+.hero{margin-top:12px;background:var(--teal);color:#fff;border-radius:16px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hero small{font-size:14px;opacity:.9}.hero b{font-size:38px;font-weight:800;direction:ltr;white-space:nowrap;line-height:1.1}
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:8px}
+.subs div{background:var(--soft);border-radius:14px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.subs small{color:var(--mute);font-size:13px}.subs b{font-size:21px;direction:ltr;white-space:nowrap}
+.buy{width:100%;margin-top:12px;min-height:58px;font-size:19px;background:var(--org)}
+.qt summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;padding:0 4px}
+.qt table{width:100%;border-collapse:collapse}
+.qt th,.qt td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.qt th{font-size:13px;color:var(--mute);font-weight:500}.qt td{direction:ltr;text-align:right;font-weight:500}
+.qt td:first-child{font-weight:800;color:var(--sky)}.qt tr:last-child td{border:0}
+</style>
+<section id="v-c">
+<div class="card">
+<p class="lab">כמה כתוב על המחיר?</p>
+<div class="aw"><input id="amt" class="amt" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="סכום"><button class="clr" id="clr" type="button">✕ נקה</button></div>
 <div class="chips" id="chips" role="group" aria-label="באיזה מטבע"></div>
-<p class="hint" id="hint"></p>
-<div class="res" id="res" aria-live="polite"></div>
-<button class="add" id="buy" type="button" style="width:100%;margin-top:14px;background:var(--teal)">✓ קניתי – הוסף להוצאות</button>
+<div class="hero"><small id="heroN">בשקלים</small><b id="heroV">₪0</b></div>
+<div class="subs" id="subs"></div>
+<button class="btn buy" id="buy" type="button">✓ קניתי – רשום הוצאה</button>
 <p class="src" id="src"></p>
 </div>
+<details class="card qt" style="margin-top:10px;padding:4px 12px"><summary>📋 טבלה מהירה למחירים נפוצים</summary>
+<table><thead><tr><th id="th0">מקומי</th><th>שקל</th><th>דולר</th></tr></thead><tbody id="tbl"></tbody></table></details>
 </section>
 
 <style>
-h2{font-size:22px;margin:30px 0 4px;line-height:1.2}
-.sub{color:var(--mute);font-size:15px;margin:0 0 10px}
-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden}
-th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-size:14px;color:var(--mute);font-weight:500}
-td{font-weight:500;direction:ltr;text-align:right}
-td:first-child{font-weight:800;color:var(--sky)}
-tr:last-child td{border-bottom:0}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sum div{border-radius:14px;padding:8px 6px;text-align:center}
+.sum b{display:block;font-size:20px;font-weight:800;direction:ltr;white-space:nowrap}
+.sum small{font-size:12px}.sum i{display:block;font-style:normal;font-size:11px;opacity:.8;direction:ltr}
+.s1{background:var(--soft)}.s2{background:var(--org);color:#fff}.s3{background:var(--teal);color:#fff}.s3.neg{background:var(--red)}
+.meter{height:10px;border-radius:99px;background:var(--soft);margin:10px 0 2px;overflow:hidden}.meter span{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--org))}
+.wal{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.wal span{background:var(--soft);border-radius:999px;padding:6px 12px;font-weight:700;direction:ltr;font-size:15px}
+.wal span.neg{color:var(--red)}
+.sec{margin-top:10px;padding:2px 14px}
+.sec>summary{cursor:pointer;font-weight:800;font-size:16px;min-height:50px;display:flex;align-items:center}
+.sec .frm{display:grid;gap:8px;padding-bottom:12px}
+.lbl{font-size:14px;color:var(--mute);margin:2px 0 -2px}
+.fee{font-weight:700;text-align:center;border-radius:14px;margin:2px 0}
+.fee:empty{display:none}
+.fee.ok{background:light-dark(#dff7ef,#0d3a2c);color:light-dark(#0b6b4b,#8ff0c8);padding:10px 12px}
+.fee.mid{background:light-dark(#fff4d6,#3d3008);color:light-dark(#7a5a00,#ffd96a);padding:10px 12px}
+.fee.bad{background:var(--red);color:#fff;padding:12px;font-size:17px;animation:pulse 1s ease-in-out 2}
+.fee small{display:block;font-weight:500;font-size:13px;margin-top:4px}
+@keyframes pulse{50%{transform:scale(1.03)}}
+.li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.li .t{flex:1;direction:ltr;text-align:right}.li small{display:block;color:var(--mute);font-size:12px}
+.cats .r{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.cats .bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.cats .bar span{display:block;height:100%;background:var(--sky)}
+.cats .r b{direction:ltr;white-space:nowrap}
+.ex{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ex:last-child{border:0}
+.ex .ic{font-size:22px}.ex .t{flex:1}.ex .t small{display:block;color:var(--mute);font-size:12px}
+.ex .am{text-align:left;direction:ltr;white-space:nowrap;font-weight:700}.ex .am small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.del{width:40px;height:40px;border:0;border-radius:10px;background:var(--soft);color:var(--mute);flex:none}
+h3.h{font-size:16px;margin:0 0 6px}
 </style>
-<div class="wrap" id="tblw">
-<h2 id="tblh">טבלה מהירה לחנות</h2>
-<p class="sub">מחירים נפוצים במטבע המקומי, וכמה הם שווים.</p>
-<table><thead><tr><th id="th0">מקומי</th><th>שקל</th><th>דולר</th></tr></thead><tbody id="tbl"></tbody></table>
+<section id="v-x" hidden>
+<div class="card">
+<div class="sum"><div class="s1"><small>הבאתי</small><b id="sB">—</b><i id="sBl"></i></div><div class="s2"><small>הוצאתי</small><b id="sS">—</b><i id="sSl"></i></div><div class="s3" id="sRw"><small>נשאר במזומן</small><b id="sR">—</b><i id="sRl"></i></div></div>
+<div class="meter"><span id="mtr" style="width:0"></span></div>
+<p class="src" id="mtrT" style="margin:0"></p>
+<div class="wal" id="wal"></div>
 </div>
+<details class="card sec" id="budD"><summary>💼 מה הבאתי לטיול</summary>
+<div class="frm"><input class="in big" id="bA" type="text" inputmode="decimal" placeholder="סכום"><div class="mini" id="bK"></div><button class="btn" id="bSave" type="button">הוסף לארנק</button><div id="brL"></div></div></details>
+<details class="card sec" id="xD"><summary>💱 המרתי בצ'יינג'</summary>
+<div class="frm">
+<p class="lbl">נתתי:</p><input class="in big" id="xA" type="text" inputmode="decimal" placeholder="כמה נתתי"><div class="mini" id="xF"></div>
+<p class="lbl">קיבלתי:</p><input class="in big" id="xB" type="text" inputmode="decimal" placeholder="כמה קיבלתי"><div class="mini" id="xT"></div>
+<div class="fee" id="xFee"></div>
+<button class="btn org" id="xSave" type="button">שמור המרה</button><div id="xcL"></div>
+</div></details>
+<div class="card" style="margin-top:10px"><h3 class="h">📊 לאן הלך הכסף</h3><div class="cats" id="cats"></div></div>
+<div class="card" style="margin-top:10px"><h3 class="h">🧾 כל ההוצאות</h3><div id="exL"></div></div>
+<button class="btn alt" id="newT" type="button" style="width:100%;margin-top:10px">🧳 התחל טיול חדש (מחיקת הכול)</button>
+<p class="src">הנתונים נשמרים רק בטלפון הזה</p>
+</section>
+
+<style>
+.tcard{border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.tcard h3{margin:0 0 6px;font-size:17px}
+.tcard ul{margin:0;padding-inline-start:20px}.tcard li{margin:4px 0}
+.t-m{background:light-dark(#e6f8f5,#0b2f33)}.t-f{background:light-dark(#fff1e3,#3a240c)}.t-e{background:light-dark(#eaf2ff,#0c1a3e)}.t-g{background:light-dark(#f5f0ff,#1f1640)}
+.foods{display:flex;flex-wrap:wrap;gap:6px}.foods span{background:var(--card);border-radius:999px;padding:5px 12px;font-weight:500;font-size:15px}
+</style>
+<section id="v-t" hidden></section>
+</main>
+
+<style>
+.nav{position:fixed;inset:auto 0 0 0;z-index:6;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgb(0 40 120/.1);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.nav .in3{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.25fr) repeat(2,minmax(0,1fr));gap:2px;align-items:end}
+.nb{border:0;background:transparent;border-radius:12px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--mute)}
+.nb span{font-size:22px;line-height:1}
+.nb[aria-current=true]{color:var(--sky);background:var(--soft)}
+.nb.plus{background:var(--org);color:#fff;border-radius:18px;min-height:64px;margin-top:-18px;box-shadow:0 6px 16px rgb(255 138 31/.45);font-size:13px}
+.nb.plus span{font-size:28px}
+</style>
+<nav class="nav" aria-label="ניווט"><div class="in3">
+<button class="nb" id="n-c" type="button" aria-current="true"><span>🧮</span>מחשבון</button>
+<button class="nb" id="n-x" type="button"><span>💳</span>הוצאות</button>
+<button class="nb plus" id="n-plus" type="button"><span>＋</span>הוצאה</button>
+<button class="nb" id="n-t" type="button"><span>💡</span>המלצות</button>
+<button class="nb" id="n-g" type="button"><span>🌍</span>מדינה</button>
+</div></nav>
 
 <style>
 .ov{position:fixed;inset:0;background:rgb(5 15 40/.55);display:none;z-index:9;align-items:flex-end;justify-content:center}
 .ov.on{display:flex}
-.sheet{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:88vh;border-radius:22px 22px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
 .sh-top{display:flex;align-items:center;justify-content:space-between}
-.sh-top h3{margin:0;font-size:22px}
-.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:22px;cursor:pointer}
-.q{width:100%;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink)}
-.list{overflow-y:auto;display:grid;gap:6px;padding-bottom:6px}
-.ct{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;border-radius:12px;border:2px solid transparent;background:var(--soft);color:var(--ink);cursor:pointer;text-align:right;width:100%}
-.ct .f{font-size:28px}.ct .nm{flex:1;font-weight:500}.ct .cc{color:var(--mute);font-size:14px;direction:ltr}
+.sh-top h3{margin:0;font-size:20px}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:22px}
+.eq{text-align:center;color:var(--mute);font-size:15px;margin:-4px 0 0;direction:ltr}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;border-radius:10px;min-height:46px;background:transparent;font-weight:700;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgb(0 40 120/.15)}
+.cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cg button{min-height:74px;border:2px solid var(--line);border-radius:16px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:15px}
+.cg button span{font-size:28px;line-height:1}
+.cg button:active{transform:scale(.96);background:var(--org);color:#fff}
+.hintc{text-align:center;font-size:13px;color:var(--mute);margin:-2px 0 0}
+.q{width:100%;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:transparent}
+.list{display:grid;gap:6px}
+.ct{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;border-radius:12px;border:2px solid transparent;background:var(--soft);text-align:right;width:100%}
+.ct .f{font-size:26px}.ct .nm{flex:1;font-weight:500}.ct .cc{color:var(--mute);font-size:13px;direction:ltr}
 .ct[aria-current=true]{border-color:var(--org)}
 .manual{border-top:1px solid var(--line);padding-top:10px;font-size:15px}
 .manual .r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.manual input{width:120px;font-size:17px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);text-align:center;direction:ltr}
-.btn{border:0;border-radius:12px;padding:10px 14px;min-height:44px;font-weight:700;cursor:pointer;background:var(--sky);color:#fff}
-.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.manual input{width:120px;font-size:17px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:transparent;text-align:center;direction:ltr}
+.toast{position:fixed;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 14px);left:50%;transform:translateX(-50%);background:#0d1b3a;color:#fff;border-radius:14px;padding:10px 14px;display:none;gap:12px;align-items:center;z-index:20;box-shadow:0 6px 20px rgb(0 0 0/.3);width:max-content;max-width:92vw}
+.toast.on{display:flex}.toast button{background:var(--org);color:#fff;border:0;border-radius:10px;min-height:40px;padding:0 12px;font-weight:700}
 </style>
+<div class="ov" id="qa" role="dialog" aria-modal="true" aria-labelledby="qa-t">
+<div class="sheet">
+<div class="sh-top"><h3 id="qa-t">➕ הוצאה חדשה</h3><button class="x" id="qaX" type="button" aria-label="סגור">×</button></div>
+<input class="in big" id="eA" type="text" inputmode="decimal" placeholder="כמה שילמתי?" style="font-size:36px;min-height:64px">
+<p class="eq" id="eEq"></p>
+<div class="mini" id="eK"></div>
+<div class="seg" id="eP"><button type="button" data-p="cash">💵 מזומן</button><button type="button" data-p="card">💳 אשראי</button></div>
+<input class="in" id="eN" type="text" placeholder="על מה? (לא חובה)" maxlength="60">
+<div class="cg" id="eC"></div>
+<p class="hintc">נגיעה בקטגוריה שומרת את ההוצאה</p>
+</div></div>
+
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="sh-t">
 <div class="sheet">
 <div class="sh-top"><h3 id="sh-t">לאיזו מדינה אתה נוסע?</h3><button class="x" id="close" type="button" aria-label="סגור">×</button></div>
 <input class="q" id="q" type="search" placeholder="חיפוש מדינה…" autocomplete="off">
 <div class="list" id="list"></div>
 <div class="manual">
-<div class="r"><span id="mlab">1 דולר =</span><input id="mrate" type="text" inputmode="decimal"><span id="mcur"></span></div>
+<div class="r"><span>1 דולר =</span><input id="mrate" type="text" inputmode="decimal"><span id="mcur"></span></div>
 <div class="r" style="margin-top:8px"><button class="btn" id="msave" type="button">שמור שער ידני</button><button class="btn alt" id="mreset" type="button">שער אוטומטי</button></div>
 </div>
-</div>
-</div>
+</div></div>
+
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo" type="button">בטל</button></div>
 
 <script>
 {
-// country, flag, currency code, currency Hebrew name, symbol, approx units per 1 USD (fallback only)
 const C=[
 ['רומניה','🇷🇴','RON','לאו','lei',4.57],['יוון','🇬🇷','EUR','יורו','€',0.87],['קפריסין','🇨🇾','EUR','יורו','€',0.87],['איטליה','🇮🇹','EUR','יורו','€',0.87],
 ['ספרד','🇪🇸','EUR','יורו','€',0.87],['צרפת','🇫🇷','EUR','יורו','€',0.87],['גרמניה','🇩🇪','EUR','יורו','€',0.87],['אוסטריה','🇦🇹','EUR','יורו','€',0.87],
@@ -311,166 +317,166 @@ const S=(k,v)=>{try{v===undefined?localStorage.removeItem(k):localStorage.setIte
 const G=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PN=v=>{let t=String(v==null?'':v).trim().replace(/[\s ']/g,'');if(/^\d+,\d{1,2}$/.test(t))t=t.replace(',','.');else t=t.replace(/,/g,'');const n=parseFloat(t);return isFinite(n)?n:NaN};
 
-let live=G('tr-live'); // {date, rates}
-let manual=G('tr-manual')||{}; // code -> per USD
+let live=G('tr-live'),manual=G('tr-manual')||{};
 let ctry=C.find(c=>c.n===G('tr-ctry'))||C[0];
 let cur=G('tr-cur')||ctry.k;
-
 const perUSD=k=>manual[k]||(live&&live.rates&&live.rates[k])||(C.find(c=>c.k===k)||{}).r||BASE[k]||1;
-const conv=(v,from,to)=>v/perUSD(from)*perUSD(to);
+const conv=(v,f,t)=>v/perUSD(f)*perUSD(t);
 const UNITS=()=>{const u=[{k:ctry.k,s:ctry.s,cn:ctry.cn}];for(const [k,s,cn] of [['ILS','₪','שקל'],['USD','$','דולר'],['EUR','€','יורו']])if(!u.some(x=>x.k===k))u.push({k,s,cn});return u};
+const cnOf=k=>(UNITS().find(u=>u.k===k)||{cn:k}).cn;
 const fmt=(n,k)=>{const u=UNITS().find(x=>x.k===k)||{s:k};const d=Math.abs(n)>=100?0:2;const t=n.toLocaleString('he-IL',{minimumFractionDigits:d,maximumFractionDigits:d});return /^[A-Za-z]/.test(u.s)&&u.s.length>1?t+' '+u.s:u.s+t};
-const PN=v=>{let t=String(v==null?'':v).trim().replace(/[\s\u00a0']/g,'');if(/^\d+,\d{1,2}$/.test(t))t=t.replace(',','.');else t=t.replace(/,/g,'');const n=parseFloat(t);return isFinite(n)?n:NaN};
+const fA=(a,k)=>a.toLocaleString('he-IL',{maximumFractionDigits:2})+' '+k;
 const num=()=>{const v=PN($('amt').value);return isFinite(v)?v:0};
+const ok=k=>k&&UNITS().some(u=>u.k===k);
 
-function head(){
- $('flag').textContent=ctry.f;
- $('ttl').textContent='טיול ב'+ctry.n;
- $('subt').textContent='מטבע מקומי: '+ctry.cn+' ('+ctry.k+')';
- $('th0').textContent=ctry.cn;
-}
-function chips(){
- if(!UNITS().some(u=>u.k===cur))cur=ctry.k;
- $('chips').innerHTML=UNITS().map(u=>`<button class="chip" type="button" data-k="${u.k}" aria-pressed="${u.k===cur}"><b>${esc(u.s)}</b><small>${esc(u.cn)}</small></button>`).join('');
-}
-function render(){
- const v=num(),me=UNITS().find(u=>u.k===cur);
- $('hint').textContent=v?`${fmt(v,cur)} (${me.cn}) שווים בערך:`:'הקלד סכום למעלה';
- $('res').innerHTML=UNITS().filter(u=>u.k!==cur).map(u=>`<div class="row ${u.k==='ILS'?'ils':''}"><span class="n">${esc(u.cn)}</span><span class="v">${esc(fmt(conv(v,cur,u.k),u.k))}</span></div>`).join('');
- const src=manual[ctry.k]?'שער ידני שהזנת':(live&&live.rates&&live.rates[ctry.k]?'שערים מהאינטרנט, עודכנו '+live.date:'שערים משוערים (אין חיבור לעדכון)');
- $('src').textContent=src+' · 1 דולר = '+perUSD(ctry.k).toLocaleString('he-IL',{maximumFractionDigits:4})+' '+ctry.cn;
-}
-function table(){
- const one=conv(1,'USD',ctry.k);const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(one))));
- const L=[1,2,5,10,20,50,100,200,500].map(x=>x*p);
- $('tbl').innerHTML=L.map(l=>`<tr><td>${esc(fmt(l,ctry.k))}</td><td>${esc(fmt(conv(l,ctry.k,'ILS'),'ILS'))}</td><td>${esc(fmt(conv(l,ctry.k,'USD'),'USD'))}</td></tr>`).join('');
-}
-function tipsV(){
- const t=T[ctry.n];const ul=a=>'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
- let h='';
- if(t){const [m,f,e]=t.map(x=>x.split('|'));
-  h+=`<div class="tcard t-m"><h3>💰 כסף והמרה ב${esc(ctry.n)}</h3>${ul(m)}</div>`;
-  h+=`<div class="tcard t-f"><h3>🍽️ מה לאכול</h3><div class="foods">${f.map(x=>'<span>'+esc(x)+'</span>').join('')}</div></div>`;
-  h+=`<div class="tcard t-e"><h3>🤝 כללי התנהגות</h3>${ul(e)}</div>`;}
- h+=`<div class="tcard t-g"><h3>✈️ טיפים לכל טיול</h3>${ul(GEN)}</div><p class="tnote">המלצות כלליות – כדאי לבדוק עדכונים לפני הנסיעה</p>`;
- $('v-tips').innerHTML=h;
-}
-function tab(t){for(const [b,v] of [['c','v-calc'],['t','v-tips'],['x','v-exp']]){$('tb-'+b).setAttribute('aria-selected',b===t);$(v).hidden=b!==t;}$('tblw').hidden=t!=='c';S('tr-tab',t);}
-const CATS=[['food','🍽️','אוכל'],['trans','🚕','תחבורה'],['sleep','🏨','לינה'],['shop','🛍️','קניות'],['fun','🎡','אטרקציות'],['other','📦','אחר']];
+/* ---------- data ---------- */
+const CATS=[['food','🍽️','אוכל'],['shop','🛍️','קניות'],['trans','🚕','תחבורה'],['fun','🎡','אטרקציות'],['sleep','🏨','לינה'],['other','📦','אחר']];
 let EX=G('tr-exp')||[];
-let BR=G('tr-br');{const o=G('tr-bud');if(!BR){BR=o&&o.a?[{id:1,a:o.a,k:o.k,ts:Date.now()}]:[];}}
+let BR=G('tr-br');{const o=G('tr-bud');if(!BR)BR=o&&o.a?[{id:1,a:o.a,k:o.k,ts:Date.now()}]:[];}
 let XC=G('tr-xc')||[];
-let eK=null,eC='food',eP='cash',bK=null,xF=null,xT=null,lastDel=null,tmo=0,newArm=0;
+let eK=G('tr-eK'),eP=G('tr-eP')||'cash',bK=null,xF=null,xT=null,lastDel=null,tmo=0,newArm=0,xArm=0,view='c';
 const save=()=>{S('tr-exp',EX);S('tr-br',BR);S('tr-xc',XC);};
 const miniK=(id,sel)=>{$(id).innerHTML=UNITS().map(u=>`<button type="button" data-k="${u.k}" aria-pressed="${u.k===sel}">${esc(u.s)} ${esc(u.cn)}</button>`).join('')};
-const P=PN;
-const fA=(a,k)=>a.toLocaleString('he-IL',{maximumFractionDigits:2})+' '+k;
-const ok=k=>k&&UNITS().some(u=>u.k===k);
 function wallet(){const w={};const add=(k,v)=>w[k]=(w[k]||0)+v;
  BR.forEach(b=>add(b.k,b.a));XC.forEach(x=>{add(x.fk,-x.fa);add(x.tk,x.ta);});EX.filter(e=>(e.p||'cash')==='cash').forEach(e=>add(e.k,-e.a));return w;}
-let xArm=0;
+function totals(){const w=wallet();const keys=Object.keys(w).filter(k=>Math.abs(w[k])>0.004);
+ return {w,keys,brought:BR.reduce((a,b)=>a+conv(b.a,b.k,'ILS'),0),fees:XC.reduce((a,x)=>a+Math.max(0,x.loss),0),
+  left:keys.reduce((a,k)=>a+conv(w[k],k,'ILS'),0),spentEx:EX.reduce((a,e)=>a+e.ils,0)};}
+function toast(t,undo){$('toastT').textContent=t;$('undo').style.display=undo?'':'none';$('toast').classList.add('on');clearTimeout(tmo);tmo=setTimeout(()=>$('toast').classList.remove('on'),4000);}
+
+/* ---------- header ---------- */
+function head(){
+ $('flag').textContent=ctry.f;$('ttl').textContent=ctry.n;$('subt').textContent=ctry.cn+' · '+ctry.k;$('th0').textContent=ctry.cn;
+ const t=totals();$('pillV').textContent=BR.length?fmt(t.left,'ILS'):'הגדר';$('pill').classList.toggle('neg',BR.length&&t.left<0);
+}
+
+/* ---------- calculator ---------- */
+function chips(){if(!ok(cur))cur=ctry.k;
+ $('chips').innerHTML=UNITS().map(u=>`<button class="chip" type="button" data-k="${u.k}" aria-pressed="${u.k===cur}"><b>${esc(u.s)}</b><small>${esc(u.cn)}</small></button>`).join('');}
+function render(){
+ const v=num();const other=UNITS().filter(u=>u.k!==cur);
+ const heroK=cur==='ILS'?ctry.k:'ILS';
+ $('heroN').textContent=cur==='ILS'?'ב'+cnOf(ctry.k):'בשקלים';$('heroV').textContent=fmt(conv(v,cur,heroK),heroK);
+ $('subs').innerHTML=other.filter(u=>u.k!==heroK).map(u=>`<div><small>${esc(u.cn)}</small><b>${esc(fmt(conv(v,cur,u.k),u.k))}</b></div>`).join('');
+ const src=manual[ctry.k]?'שער ידני':(live&&live.rates&&live.rates[ctry.k]?'שער מהאינטרנט, '+live.date:'שער משוער (בלי אינטרנט)');
+ $('src').textContent=src+' · 1 דולר = '+perUSD(ctry.k).toLocaleString('he-IL',{maximumFractionDigits:4})+' '+ctry.cn;
+}
+function table(){const one=conv(1,'USD',ctry.k);const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(one))));
+ $('tbl').innerHTML=[1,2,5,10,20,50,100,200,500].map(x=>x*p).map(l=>`<tr><td>${esc(fmt(l,ctry.k))}</td><td>${esc(fmt(conv(l,ctry.k,'ILS'),'ILS'))}</td><td>${esc(fmt(conv(l,ctry.k,'USD'),'USD'))}</td></tr>`).join('');}
+
+/* ---------- quick add ---------- */
+function qaEq(){const a=PN($('eA').value);$('eEq').textContent=a>0&&eK!=='ILS'?'≈ '+fmt(conv(a,eK,'ILS'),'ILS'):'';}
+function qaRender(){if(!ok(eK))eK=ctry.k;miniK('eK',eK);
+ for(const b of $('eP').children)b.setAttribute('aria-pressed',b.dataset.p===eP);
+ $('eC').innerHTML=CATS.map(c=>`<button type="button" data-c="${c[0]}"><span>${c[1]}</span>${c[2]}</button>`).join('');qaEq();}
+function openQA(a,k){if(k)eK=k;qaRender();$('eA').value=a>0?+a.toFixed(2):'';$('eN').value='';qaEq();$('qa').classList.add('on');
+ if(!(a>0))setTimeout(()=>$('eA').focus(),60);}
+function closeQA(){$('qa').classList.remove('on');}
+
+/* ---------- expenses view ---------- */
 const isLive=k=>!manual[k]&&!!(live&&live.rates&&live.rates[k]);
-function feeInfo(){const a=P($('xA').value),b=P($('xB').value);if(!(a>0&&b>0)||xF===xT)return null;
- const fair=conv(a,xF,xT),l=conv(a,xF,'ILS')-conv(b,xT,'ILS'),pc=(1-b/fair)*100;
- return {a,b,fair,l,pc,live:isLive(xF)&&isLive(xT)};}
+function feeInfo(){const a=PN($('xA').value),b=PN($('xB').value);if(!(a>0&&b>0)||xF===xT)return null;
+ const fair=conv(a,xF,xT);return {a,b,fair,l:conv(a,xF,'ILS')-conv(b,xT,'ILS'),pc:(1-b/fair)*100,live:isLive(xF)&&isLive(xT)};}
 const r4=n=>n.toLocaleString('he-IL',{maximumFractionDigits:n>=100?0:n>=1?2:4});
 function feePrev(){const f=feeInfo(),el=$('xFee');xArm=0;$('xSave').textContent='שמור המרה';
  if(!f){el.className='fee';el.textContent='';return;}
  const got=`השער שקיבלת: 1 ${xF} = ${r4(f.b/f.a)} ${xT} · השער בשוק: ${r4(f.fair/f.a)}`;
- const fairT=`בשער הוגן היית מקבל בערך ${fmt(f.fair,xT)}`;
- const note=f.live?'':' (השוואה לשער משוער – בלי עדכון מהאינטרנט)';
- // looks like the user typed the rate for ONE unit instead of the total
+ const fairT=`בשער הוגן היית מקבל בערך ${fmt(f.fair,xT)}`;const note=f.live?'':' (השוואה לשער משוער)';
  if(f.a>1&&f.pc>50&&Math.abs(f.b*f.a/f.fair-1)<0.2){
-  el.className='fee mid';el.innerHTML=`🤔 נראה שהקלדת את השער של 1 ${esc((UNITS().find(u=>u.k===xF)||{cn:xF}).cn)}, ולא את הסכום שקיבלת<small>על ${esc(fmt(f.a,xF))} אמורים לקבל בערך ${esc(fmt(f.fair,xT))}</small><button class="btn" type="button" id="fixB" style="margin-top:8px">תקן ל-${esc(r4(f.b*f.a))}</button>`;
+  el.className='fee mid';el.innerHTML=`🤔 נראה שהקלדת את השער של 1 ${esc(cnOf(xF))}, ולא את הסכום שקיבלת<small>על ${esc(fmt(f.a,xF))} אמורים לקבל בערך ${esc(fmt(f.fair,xT))}</small><button class="btn" type="button" id="fixB" style="margin-top:8px">תקן ל-${esc(r4(f.b*f.a))}</button>`;
   $('fixB').onclick=()=>{$('xB').value=Math.round(f.b*f.a*100)/100;feePrev();};return;}
  const OK=f.live?3:5,MID=f.live?6:12;
- if(f.pc>60){el.className='fee bad';el.innerHTML=`⚠️ הסכום נראה לא נכון<br>חסרים אפסים? ${esc(fairT)}<small>${esc(got)}</small>`;return;}
- if(f.pc<=OK){el.className='fee ok';el.innerHTML=`👍 עסקה טובה – ${f.pc<=0?'קיבלת שער טוב מהשער בשוק':'עמלה '+f.pc.toFixed(1)+'%'}${esc(note)}<small>${esc(got)}</small>`;}
+ if(f.pc>60){el.className='fee bad';el.innerHTML=`⚠️ הסכום נראה לא נכון – חסרים אפסים?<small>${esc(fairT)}<br>${esc(got)}</small>`;return;}
+ if(f.pc<=OK){el.className='fee ok';el.innerHTML=`👍 עסקה טובה – ${f.pc<=0?'שער טוב מהשוק':'עמלה '+f.pc.toFixed(1)+'%'}${esc(note)}<small>${esc(got)}</small>`;}
  else if(f.pc<=MID){el.className='fee mid';el.innerHTML=`🙂 סביר – עמלה ${f.pc.toFixed(1)}% (${esc(fmt(f.l,'ILS'))})${esc(note)}<small>${esc(fairT)}<br>${esc(got)}</small>`;}
- else{el.className='fee bad';el.innerHTML=`⚠️ עצור! זו עסקה לא הגיונית<br>העמלה ${f.pc.toFixed(1)}% – אתה מפסיד בערך ${esc(fmt(f.l,'ILS'))}<small>${esc(fairT)}. כדאי לבדוק צ'יינג' אחר או בנק.${esc(note)}<br>${esc(got)}</small>`;}}
+ else{el.className='fee bad';el.innerHTML=`⚠️ עצור! עסקה לא הגיונית<br>עמלה ${f.pc.toFixed(1)}% – הפסד של כ-${esc(fmt(f.l,'ILS'))}<small>${esc(fairT)}. כדאי לבדוק צ'יינג' אחר או בנק.${esc(note)}<br>${esc(got)}</small>`;}}
 function expV(){
- if(!ok(eK))eK=ctry.k;if(!ok(bK))bK='USD';if(!ok(xF))xF='USD';if(!ok(xT))xT=ctry.k;
- miniK('eK',eK);miniK('bK',bK);miniK('xF',xF);miniK('xT',xT);feePrev();
- $('eP').innerHTML=[['cash','💵 מזומן'],['card','💳 אשראי']].map(x=>`<button type="button" data-p="${x[0]}" aria-pressed="${x[0]===eP}">${x[1]}</button>`).join('');
- $('eC').innerHTML=CATS.map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${c[0]===eC}">${c[1]} ${c[2]}</button>`).join('');
- const L=v=>fmt(conv(v,'ILS',ctry.k),ctry.k);
- const brought=BR.reduce((a,b)=>a+conv(b.a,b.k,'ILS'),0);
- const fees=XC.reduce((a,x)=>a+Math.max(0,x.loss),0);
- const spent=EX.reduce((a,e)=>a+e.ils,0)+fees;
- const w=wallet();const keys=Object.keys(w).filter(k=>Math.abs(w[k])>0.004);
- const left=keys.reduce((a,k)=>a+conv(w[k],k,'ILS'),0);
- $('sB').textContent=BR.length?fmt(brought,'ILS'):'—';$('sBl').textContent=BR.length?L(brought):'';
+ if(!ok(bK))bK='USD';if(!ok(xF))xF='USD';if(!ok(xT))xT=ctry.k;miniK('bK',bK);miniK('xF',xF);miniK('xT',xT);
+ const t=totals(),L=v=>fmt(conv(v,'ILS',ctry.k),ctry.k),spent=t.spentEx+t.fees,has=BR.length>0;
+ $('sB').textContent=has?fmt(t.brought,'ILS'):'—';$('sBl').textContent=has?L(t.brought):'';
  $('sS').textContent=fmt(spent,'ILS');$('sSl').textContent=L(spent);
- $('sR').textContent=BR.length?fmt(left,'ILS'):'—';$('sRl').textContent=BR.length?L(left):'';
- $('sRw').classList.toggle('neg',BR.length&&left<0);
- const used=brought?Math.max(0,Math.min(100,(1-left/brought)*100)):0;$('mtr').style.width=used+'%';
- $('mtrT').textContent=BR.length?`ניצלת ${Math.round(used)}% מהמזומן שהבאת`:'פתח למטה "מה הבאתי לטיול" והוסף את הכסף שלקחת';
- if(!BR.length)$('budD').open=true;
- $('wal').innerHTML=keys.length?keys.map(k=>{const u=UNITS().find(x=>x.k===k)||{cn:k};return `<div class="w ${w[k]<0?'neg':''}"><span>${esc(u.cn)}</span><div style="text-align:left"><b>${esc(fmt(w[k],k))}</b><small>${k==='ILS'?'':'≈ '+esc(fmt(conv(w[k],k,'ILS'),'ILS'))}</small></div></div>`}).join(''):'<p class="empty">הארנק ריק</p>';
+ $('sR').textContent=has?fmt(t.left,'ILS'):'—';$('sRl').textContent=has?L(t.left):'';$('sRw').classList.toggle('neg',has&&t.left<0);
+ const used=t.brought?Math.max(0,Math.min(100,(1-t.left/t.brought)*100)):0;$('mtr').style.width=used+'%';
+ $('mtrT').textContent=has?`ניצלת ${Math.round(used)}% מהמזומן שהבאת`:'פתח "מה הבאתי לטיול" והוסף את הכסף שלקחת';
+ if(!has)$('budD').open=true;
+ $('wal').innerHTML=t.keys.map(k=>`<span class="${t.w[k]<0?'neg':''}">${esc(fmt(t.w[k],k))}</span>`).join('');
  const del=(arr,id)=>`<button class="del" type="button" data-arr="${arr}" data-id="${id}" aria-label="מחק">✕</button>`;
  $('brL').innerHTML=BR.map(b=>`<div class="li"><span>💼</span><div class="t">${esc(fA(b.a,b.k))}<small>≈ ${esc(fmt(conv(b.a,b.k,'ILS'),'ILS'))}</small></div>${del('BR',b.id)}</div>`).join('');
  $('xcL').innerHTML=XC.slice().reverse().map(x=>`<div class="li"><span>💱</span><div class="t">${esc(fA(x.fa,x.fk))} → ${esc(fA(x.ta,x.tk))}<small>עמלה ≈ ${esc(fmt(Math.max(0,x.loss),'ILS'))}</small></div>${del('XC',x.id)}</div>`).join('');
- const by=CATS.map(c=>[c,EX.filter(e=>e.c===c[0]).reduce((a,e)=>a+e.ils,0)]);
- by.push([['fee','💱','עמלות המרה'],fees]);
- const bs=by.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);const mx=bs.length?bs[0][1]:1;
+ const by=CATS.map(c=>[c,EX.filter(e=>e.c===c[0]).reduce((a,e)=>a+e.ils,0)]);by.push([['fee','💱','עמלות המרה'],t.fees]);
+ const bs=by.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),mx=bs.length?bs[0][1]:1;
  $('cats').innerHTML=bs.length?bs.map(([c,v])=>`<div class="r"><span>${c[1]} ${c[2]}</span><div class="bar"><span style="width:${v/mx*100}%"></span></div><b>${esc(fmt(v,'ILS'))}</b></div>`).join(''):'<p class="empty">עוד אין הוצאות</p>';
- $('exL').innerHTML=EX.length?EX.slice().reverse().map(e=>{const c=CATS.find(x=>x[0]===e.c)||CATS[5];const d=new Date(e.ts);
-  return `<div class="ex"><span class="ic">${c[1]}</span><div class="t">${esc(e.n||c[2])}<small>${d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})} ${d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})} · ${esc(c[2])} · ${(e.p||'cash')==='card'?'💳 אשראי':'💵 מזומן'}</small></div><div class="am">${esc(fA(e.a,e.k))}<small>${esc(fmt(e.ils,'ILS'))}</small></div>${del('EX',e.id)}</div>`}).join(''):'<p class="empty">כאן יופיעו ההוצאות שתוסיף</p>';
+ $('exL').innerHTML=EX.length?EX.slice().reverse().map(e=>{const c=CATS.find(x=>x[0]===e.c)||CATS[5],d=new Date(e.ts);
+  return `<div class="ex"><span class="ic">${c[1]}</span><div class="t">${esc(e.n||c[2])}<small>${d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})} ${d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})} · ${(e.p||'cash')==='card'?'💳 אשראי':'💵 מזומן'}</small></div><div class="am">${esc(fA(e.a,e.k))}<small>${esc(fmt(e.ils,'ILS'))}</small></div>${del('EX',e.id)}</div>`}).join(''):'<p class="empty">לחץ על ＋ למטה כדי לרשום הוצאה</p>';
 }
-function toast(t,undo){$('toastT').textContent=t;$('undo').style.display=undo?'':'none';$('toast').classList.add('on');clearTimeout(tmo);tmo=setTimeout(()=>$('toast').classList.remove('on'),4000);}
-function all(){head();chips();render();table();tipsV();expV();}
 
-function list(){
- const q=$('q').value.trim();
- $('list').innerHTML=C.filter(c=>!q||c.n.includes(q)||c.cn.includes(q)||c.k.toLowerCase().includes(q.toLowerCase())).map(c=>`<button class="ct" type="button" data-n="${esc(c.n)}" aria-current="${c===ctry}"><span class="f">${c.f}</span><span class="nm">${esc(c.n)}</span><span class="cc">${esc(c.cn)} · ${c.k}</span></button>`).join('')||'<p class="sub">לא נמצאה מדינה</p>';
- $('mcur').textContent=ctry.cn;$('mrate').value=+perUSD(ctry.k).toFixed(4);
-}
+/* ---------- tips ---------- */
+function tipsV(){const t=T[ctry.n],ul=a=>'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';let h='';
+ if(t){const [m,f,e]=t.map(x=>x.split('|'));
+  h+=`<div class="tcard t-m"><h3>💰 כסף והמרה ב${esc(ctry.n)}</h3>${ul(m)}</div><div class="tcard t-f"><h3>🍽️ מה לאכול</h3><div class="foods">${f.map(x=>'<span>'+esc(x)+'</span>').join('')}</div></div><div class="tcard t-e"><h3>🤝 כללי התנהגות</h3>${ul(e)}</div>`;}
+ h+=`<div class="tcard t-g"><h3>✈️ טיפים לכל טיול</h3>${ul(GEN)}</div><p class="src">המלצות כלליות – כדאי לבדוק עדכונים לפני הנסיעה</p>`;$('v-t').innerHTML=h;}
+
+/* ---------- navigation ---------- */
+function go(v){view=v;for(const k of ['c','x','t']){$('v-'+k).hidden=k!==v;$('n-'+k).setAttribute('aria-current',k===v);}S('tr-tab',v);window.scrollTo(0,0);}
+function all(){head();chips();render();table();expV();tipsV();}
+
+/* ---------- country sheet ---------- */
+function list(){const q=$('q').value.trim();
+ $('list').innerHTML=C.filter(c=>!q||c.n.includes(q)||c.cn.includes(q)||c.k.toLowerCase().includes(q.toLowerCase())).map(c=>`<button class="ct" type="button" data-n="${esc(c.n)}" aria-current="${c===ctry}"><span class="f">${c.f}</span><span class="nm">${esc(c.n)}</span><span class="cc">${esc(c.cn)} · ${c.k}</span></button>`).join('')||'<p class="empty">לא נמצאה מדינה</p>';
+ $('mcur').textContent=ctry.cn;$('mrate').value=+perUSD(ctry.k).toFixed(4);}
 function openS(){$('ov').classList.add('on');$('q').value='';list();}
-function closeS(){$('ov').classList.remove('on');$('gear').focus();}
+function closeS(){$('ov').classList.remove('on');}
 
-$('gear').addEventListener('click',openS);
-$('close').addEventListener('click',closeS);
+/* ---------- events ---------- */
+$('gear').onclick=openS;$('close').onclick=closeS;
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeS();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))closeS();});
+$('qa').addEventListener('click',e=>{if(e.target===$('qa'))closeQA();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeS();closeQA();}});
 $('q').addEventListener('input',list);
-$('list').addEventListener('click',e=>{const b=e.target.closest('.ct');if(!b)return;ctry=C.find(c=>c.n===b.dataset.n);cur=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);all();closeS();});
-$('msave').addEventListener('click',()=>{const v=PN($('mrate').value);if(isFinite(v)&&v>0){manual[ctry.k]=v;S('tr-manual',manual);all();list();}});
-$('mreset').addEventListener('click',()=>{delete manual[ctry.k];S('tr-manual',manual);all();list();});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.ct');if(!b)return;ctry=C.find(c=>c.n===b.dataset.n);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);all();closeS();});
+$('msave').onclick=()=>{const v=PN($('mrate').value);if(v>0){manual[ctry.k]=v;S('tr-manual',manual);all();list();toast('השער נשמר ✓');}};
+$('mreset').onclick=()=>{delete manual[ctry.k];S('tr-manual',manual);all();list();};
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.k;S('tr-cur',cur);chips();render();});
 $('amt').addEventListener('input',render);
-$('clr').addEventListener('click',()=>{$('amt').value='';render();$('amt').focus();});
-$('tb-c').addEventListener('click',()=>tab('c'));
-$('tb-t').addEventListener('click',()=>tab('t'));
-$('tb-x').addEventListener('click',()=>tab('x'));
-$('buy').addEventListener('click',()=>{const v=num();if(!(v>0)){$('amt').focus();return;}eK=cur;tab('x');expV();$('eA').value=+v.toFixed(2);
- const f=$('eA').closest('.frm');f.previousElementSibling.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('eN').focus({preventScroll:true}),400);toast('הסכום הועבר – בחר קטגוריה ותיאור');});
-const pick=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){fn(b);expV();}});
-pick('eK',b=>eK=b.dataset.k);pick('bK',b=>bK=b.dataset.k);pick('xF',b=>{xF=b.dataset.k;feePrev()});pick('xT',b=>{xT=b.dataset.k;feePrev()});
-pick('eC',b=>eC=b.dataset.c);pick('eP',b=>eP=b.dataset.p);
+$('clr').onclick=()=>{$('amt').value='';render();$('amt').focus();};
+$('buy').onclick=()=>openQA(num(),cur);
+$('n-c').onclick=()=>go('c');$('n-x').onclick=()=>go('x');$('n-t').onclick=()=>go('t');
+$('n-plus').onclick=()=>openQA(view==='c'?num():0,view==='c'?cur:null);
+$('pill').onclick=()=>go('x');$('n-g').onclick=openS;
+$('qaX').onclick=closeQA;
+$('eA').addEventListener('input',qaEq);
+$('eK').addEventListener('click',e=>{const b=e.target.closest('button');if(b){eK=b.dataset.k;S('tr-eK',eK);qaRender();}});
+$('eP').addEventListener('click',e=>{const b=e.target.closest('button');if(b){eP=b.dataset.p;S('tr-eP',eP);qaRender();}});
+$('eC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=PN($('eA').value);
+ if(!(a>0)){$('eA').focus();toast('קודם רשום כמה שילמת');return;}
+ const c=CATS.find(x=>x[0]===b.dataset.c);
+ EX.push({id:Date.now(),a,k:eK,ils:conv(a,eK,'ILS'),c:c[0],p:eP,n:$('eN').value.trim(),ts:Date.now()});save();
+ lastDel={arr:'EX',e:EX[EX.length-1],i:EX.length-1,added:1};closeQA();$('amt').value='';all();
+ try{navigator.vibrate&&navigator.vibrate(40)}catch(x){}
+ toast(`${c[1]} נשמר ✓ ${fmt(conv(a,eK,'ILS'),'ILS')}`,1);});
+const pick=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){fn(b);expV();feePrev();}});
+pick('bK',b=>bK=b.dataset.k);pick('xF',b=>xF=b.dataset.k);pick('xT',b=>xT=b.dataset.k);
 $('xA').addEventListener('input',feePrev);$('xB').addEventListener('input',feePrev);
-$('bSave').addEventListener('click',()=>{const a=P($('bA').value);if(!(a>0)){$('bA').focus();return;}BR.push({id:Date.now(),a,k:bK,ts:Date.now()});save();$('bA').value='';expV();toast('נוסף לארנק ✓');});
-$('xSave').addEventListener('click',()=>{const a=P($('xA').value),b=P($('xB').value);if(!(a>0)){$('xA').focus();return;}if(!(b>0)){$('xB').focus();return;}if(xF===xT){toast('בחר שני מטבעות שונים');return;}
- const fi=feeInfo();if(fi&&fi.pc>(fi.live?6:12)&&!xArm){xArm=1;$('xSave').textContent='⚠️ בכל זאת לשמור?';try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}$('xFee').scrollIntoView({behavior:'smooth',block:'center'});return;}xArm=0;$('xSave').textContent='שמור המרה';
- XC.push({id:Date.now(),fa:a,fk:xF,ta:b,tk:xT,loss:conv(a,xF,'ILS')-conv(b,xT,'ILS'),ts:Date.now()});save();$('xA').value='';$('xB').value='';expV();toast('ההמרה נשמרה ✓');});
-$('eAdd').addEventListener('click',()=>{const a=P($('eA').value);if(!(a>0)){$('eA').focus();return;}
- EX.push({id:Date.now(),a,k:eK,ils:conv(a,eK,'ILS'),c:eC,p:eP,n:$('eN').value.trim(),ts:Date.now()});save();$('eA').value='';$('eN').value='';expV();toast('ההוצאה נוספה ✓');});
-$('v-exp').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const A={EX,BR,XC}[b.dataset.arr];const i=A.findIndex(x=>String(x.id)===b.dataset.id);if(i<0)return;
- lastDel={arr:b.dataset.arr,e:A[i],i};A.splice(i,1);save();expV();toast('נמחק',1);});
-$('undo').addEventListener('click',()=>{if(!lastDel)return;if(lastDel.all){[EX,BR,XC]=lastDel.all;}else ({EX,BR,XC})[lastDel.arr].splice(lastDel.i,0,lastDel.e);save();lastDel=null;expV();$('toast').classList.remove('on');});
-$('newT').addEventListener('click',()=>{const lab='🧳 התחל טיול חדש (מחיקת הכול)';if(!newArm){newArm=1;$('newT').textContent='לחץ שוב לאישור – הכול יימחק';setTimeout(()=>{newArm=0;$('newT').textContent=lab;},4000);return;}
- newArm=0;lastDel={all:[EX,BR,XC]};EX=[];BR=[];XC=[];save();$('newT').textContent=lab;expV();toast('התחלנו טיול חדש',1);});
-$('amt').addEventListener('focus',e=>e.target.select());
+$('bSave').onclick=()=>{const a=PN($('bA').value);if(!(a>0)){$('bA').focus();return;}BR.push({id:Date.now(),a,k:bK,ts:Date.now()});save();$('bA').value='';all();toast('נוסף לארנק ✓');};
+$('xSave').onclick=()=>{const a=PN($('xA').value),b=PN($('xB').value);if(!(a>0)){$('xA').focus();return;}if(!(b>0)){$('xB').focus();return;}if(xF===xT){toast('בחר שני מטבעות שונים');return;}
+ const fi=feeInfo();if(fi&&fi.pc>(fi.live?6:12)&&!xArm){xArm=1;$('xSave').textContent='⚠️ בכל זאת לשמור?';try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}return;}
+ XC.push({id:Date.now(),fa:a,fk:xF,ta:b,tk:xT,loss:conv(a,xF,'ILS')-conv(b,xT,'ILS'),ts:Date.now()});save();$('xA').value='';$('xB').value='';feePrev();all();toast('ההמרה נשמרה ✓');};
+$('v-x').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const A={EX,BR,XC}[b.dataset.arr];const i=A.findIndex(x=>String(x.id)===b.dataset.id);if(i<0)return;
+ lastDel={arr:b.dataset.arr,e:A[i],i};A.splice(i,1);save();all();toast('נמחק',1);});
+$('undo').onclick=()=>{if(!lastDel)return;
+ if(lastDel.all)[EX,BR,XC]=lastDel.all;
+ else if(lastDel.added){const A={EX,BR,XC}[lastDel.arr],i=A.indexOf(lastDel.e);if(i>-1)A.splice(i,1);}
+ else ({EX,BR,XC})[lastDel.arr].splice(lastDel.i,0,lastDel.e);
+ save();lastDel=null;all();$('toast').classList.remove('on');};
+$('newT').onclick=()=>{const lab='🧳 התחל טיול חדש (מחיקת הכול)';if(!newArm){newArm=1;$('newT').textContent='לחץ שוב לאישור – הכול יימחק';setTimeout(()=>{newArm=0;$('newT').textContent=lab;},4000);return;}
+ newArm=0;lastDel={all:[EX,BR,XC]};EX=[];BR=[];XC=[];save();$('newT').textContent=lab;all();toast('התחלנו טיול חדש',1);};
 
-all();
-if(G('tr-tab'))tab(G('tr-tab'));
+all();go(G('tr-tab')||'c');
 if(!G('tr-ctry'))setTimeout(openS,300);
-
-// live rates (works on a normal website, e.g. GitHub Pages)
 const today=new Date().toLocaleDateString('he-IL');
-if(!live||live.date!==today){
- fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{if(j&&j.rates){live={date:today,rates:j.rates};S('tr-live',live);all();}}).catch(()=>{});
-}
+if(!live||live.date!==today){fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{if(j&&j.rates){live={date:today,rates:j.rates};S('tr-live',live);all();}}).catch(()=>{});}
 }
 </script>
 </body>
