@@ -121,7 +121,13 @@ label.l{display:block;font-weight:500;color:var(--mute);font-size:15px;margin-bo
 .sec>summary{cursor:pointer;font-weight:800;font-size:17px;min-height:48px;display:flex;align-items:center}
 .sec-b{background:light-dark(#eaf2ff,#0c1a3e)}.sec-x{background:light-dark(#fff1e3,#3a240c)}
 .lbl{font-size:14px;color:var(--mute);margin:4px 0 -2px}
-.fee{font-weight:700;text-align:center;margin:4px 0}
+.fee{font-weight:700;text-align:center;margin:4px 0;border-radius:14px;padding:0}
+.fee:empty{display:none}
+.fee.ok{background:light-dark(#dff7ef,#0d3a2c);color:light-dark(#0b6b4b,#8ff0c8);padding:10px 12px}
+.fee.mid{background:light-dark(#fff4d6,#3d3008);color:light-dark(#7a5a00,#ffd96a);padding:10px 12px}
+.fee.bad{background:#d93a3a;color:#fff;padding:14px 12px;font-size:17px;animation:pulse 1s ease-in-out 2}
+.fee small{display:block;font-weight:500;font-size:14px;margin-top:4px}
+@keyframes pulse{50%{transform:scale(1.03)}}
 .li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .li .t{flex:1;direction:ltr;text-align:right}.li small{display:block;color:var(--mute);font-size:13px}
 </style>
@@ -362,9 +368,15 @@ const fA=(a,k)=>a.toLocaleString('he-IL',{maximumFractionDigits:2})+' '+k;
 const ok=k=>k&&UNITS().some(u=>u.k===k);
 function wallet(){const w={};const add=(k,v)=>w[k]=(w[k]||0)+v;
  BR.forEach(b=>add(b.k,b.a));XC.forEach(x=>{add(x.fk,-x.fa);add(x.tk,x.ta);});EX.filter(e=>(e.p||'cash')==='cash').forEach(e=>add(e.k,-e.a));return w;}
-function feePrev(){const a=P($('xA').value),b=P($('xB').value);
- if(a>0&&b>0&&xF!==xT){const l=conv(a,xF,'ILS')-conv(b,xT,'ILS'),pc=l/conv(a,xF,'ILS')*100;
-  $('xFee').textContent=l>0?`העמלה בהמרה הזאת: בערך ${fmt(l,'ILS')} (${pc.toFixed(1)}%)`:'שער מצוין – כמעט בלי עמלה 👍';}else $('xFee').textContent='';}
+let xArm=0;
+function feeInfo(){const a=P($('xA').value),b=P($('xB').value);if(!(a>0&&b>0)||xF===xT)return null;
+ const fair=conv(a,xF,xT),l=conv(a,xF,'ILS')-conv(b,xT,'ILS'),pc=(1-b/fair)*100;return {a,b,fair,l,pc};}
+function feePrev(){const f=feeInfo(),el=$('xFee');xArm=0;$('xSave').textContent='שמור המרה';
+ if(!f){el.className='fee';el.textContent='';return;}
+ const fairT=`בשער הוגן היית מקבל בערך ${fmt(f.fair,xT)}`;
+ if(f.pc<=3){el.className='fee ok';el.innerHTML=`👍 עסקה טובה – עמלה ${Math.max(0,f.pc).toFixed(1)}% (${esc(fmt(Math.max(0,f.l),'ILS'))})`;}
+ else if(f.pc<=6){el.className='fee mid';el.innerHTML=`🙂 סביר – עמלה ${f.pc.toFixed(1)}% (${esc(fmt(f.l,'ILS'))})<small>${esc(fairT)}</small>`;}
+ else{el.className='fee bad';el.innerHTML=`⚠️ עצור! זו עסקה לא הגיונית<br>העמלה ${f.pc.toFixed(1)}% – אתה מפסיד בערך ${esc(fmt(f.l,'ILS'))}<small>${esc(fairT)}. כדאי לבדוק צ'יינג' אחר או בנק.</small>`;}}
 function expV(){
  if(!ok(eK))eK=ctry.k;if(!ok(bK))bK='USD';if(!ok(xF))xF='USD';if(!ok(xT))xT=ctry.k;
  miniK('eK',eK);miniK('bK',bK);miniK('xF',xF);miniK('xT',xT);feePrev();
@@ -422,11 +434,12 @@ $('tb-x').addEventListener('click',()=>tab('x'));
 $('buy').addEventListener('click',()=>{const v=num();if(!(v>0)){$('amt').focus();return;}eK=cur;tab('x');expV();$('eA').value=+v.toFixed(2);
  const f=$('eA').closest('.frm');f.previousElementSibling.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('eN').focus({preventScroll:true}),400);toast('הסכום הועבר – בחר קטגוריה ותיאור');});
 const pick=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){fn(b);expV();}});
-pick('eK',b=>eK=b.dataset.k);pick('bK',b=>bK=b.dataset.k);pick('xF',b=>xF=b.dataset.k);pick('xT',b=>xT=b.dataset.k);
+pick('eK',b=>eK=b.dataset.k);pick('bK',b=>bK=b.dataset.k);pick('xF',b=>{xF=b.dataset.k;feePrev()});pick('xT',b=>{xT=b.dataset.k;feePrev()});
 pick('eC',b=>eC=b.dataset.c);pick('eP',b=>eP=b.dataset.p);
 $('xA').addEventListener('input',feePrev);$('xB').addEventListener('input',feePrev);
 $('bSave').addEventListener('click',()=>{const a=P($('bA').value);if(!(a>0)){$('bA').focus();return;}BR.push({id:Date.now(),a,k:bK,ts:Date.now()});save();$('bA').value='';expV();toast('נוסף לארנק ✓');});
 $('xSave').addEventListener('click',()=>{const a=P($('xA').value),b=P($('xB').value);if(!(a>0)){$('xA').focus();return;}if(!(b>0)){$('xB').focus();return;}if(xF===xT){toast('בחר שני מטבעות שונים');return;}
+ const fi=feeInfo();if(fi&&fi.pc>6&&!xArm){xArm=1;$('xSave').textContent='⚠️ בכל זאת לשמור?';try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}$('xFee').scrollIntoView({behavior:'smooth',block:'center'});return;}xArm=0;$('xSave').textContent='שמור המרה';
  XC.push({id:Date.now(),fa:a,fk:xF,ta:b,tk:xT,loss:conv(a,xF,'ILS')-conv(b,xT,'ILS'),ts:Date.now()});save();$('xA').value='';$('xB').value='';expV();toast('ההמרה נשמרה ✓');});
 $('eAdd').addEventListener('click',()=>{const a=P($('eA').value);if(!(a>0)){$('eA').focus();return;}
  EX.push({id:Date.now(),a,k:eK,ils:conv(a,eK,'ILS'),c:eC,p:eP,n:$('eN').value.trim(),ts:Date.now()});save();$('eA').value='';$('eN').value='';expV();toast('ההוצאה נוספה ✓');});
