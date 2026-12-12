@@ -50,13 +50,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-of
 .pill{border:0;border-radius:999px;background:var(--teal);color:#fff;padding:6px 12px;min-height:44px;text-align:center;line-height:1.1}
 .pill small{display:block;font-size:11px;opacity:.9}.pill b{font-size:16px;direction:ltr;white-space:nowrap}
 .pill.neg{background:var(--red)}
-.gear{width:44px;height:44px;border-radius:50%;border:0;background:rgb(255 255 255/.2);color:#fff;display:grid;place-items:center;flex:none}
+.gear{width:42px;height:42px;border-radius:50%;border:0;background:rgb(255 255 255/.2);color:#fff;display:grid;place-items:center;flex:none}
 .gear svg{width:24px;height:24px}
 </style>
 <header class="top"><div class="in2">
 <div class="flag" id="flag">🌍</div>
 <div class="ttl"><b id="ttl">מחשבון מטבעות</b><small id="subt"></small></div>
 <button class="pill" id="pill" type="button" aria-label="כמה נשאר במזומן"><small id="pillN">נשאר</small><b id="pillV">—</b></button>
+<button class="gear" id="dashB" type="button" aria-label="דשבורד – עוגה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1 1 12 3"/><path d="M12 3v9h9a9 9 0 0 0-9-9z" fill="currentColor"/></svg></button>
 <button class="gear" id="gear" type="button" aria-label="הגדרות: בחירת מדינה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
 
@@ -339,6 +340,34 @@ h3.h{font-size:16px;margin:0 0 8px}
 <div class="fee" id="xFee"></div>
 <button class="btn org" id="xSave" type="button" style="min-height:56px">שמור המרה</button>
 </div></div>
+<style>
+.dash{position:fixed;inset:0;z-index:15;background:var(--bg);display:none;flex-direction:column;overflow-y:auto}
+.dash.on{display:flex}
+.dh{position:sticky;top:0;background:linear-gradient(160deg,#0a6cd6,#1aa0e8);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 12px;display:flex;align-items:center;gap:10px}
+.dh b{flex:1;font-size:20px}.dh .x{background:rgb(255 255 255/.22);color:#fff}
+.dbody{max-width:560px;width:100%;margin:0 auto;padding:12px 14px 24px}
+.seg3{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;gap:4px;margin-bottom:10px}
+.seg3 button{border:0;border-radius:10px;min-height:46px;background:transparent;font-weight:700;color:var(--mute)}
+.seg3 button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgb(0 40 120/.15)}
+.pie{position:relative;width:min(88vw,400px);aspect-ratio:1;margin:6px auto 10px}
+.pie svg{width:100%;height:100%;overflow:visible}
+.pie path{cursor:pointer;stroke:var(--bg);stroke-width:1.2}
+.pc{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}
+.pc div{max-width:52%}.pc small{display:block;color:var(--mute);font-size:14px}.pc b{display:block;font-size:clamp(20px,6vw,28px);font-weight:800;direction:ltr}.pc i{font-style:normal;font-weight:700;color:var(--mute)}
+.lg{display:grid;gap:6px}
+.lg button{display:flex;align-items:center;gap:10px;border:0;border-radius:12px;background:var(--card);padding:10px 12px;min-height:48px;text-align:right;box-shadow:0 2px 8px rgb(0 40 120/.06)}
+.lg .dot{width:16px;height:16px;border-radius:50%;flex:none}
+.lg .n{flex:1;font-weight:500}.lg .v{font-weight:800;direction:ltr;white-space:nowrap}.lg .p{color:var(--mute);width:3.2em;text-align:left;font-size:14px}
+.lg button.sel{outline:3px solid var(--org)}
+</style>
+<div class="dash" id="dash" role="dialog" aria-modal="true" aria-labelledby="d-t">
+<div class="dh"><b id="d-t">📊 הכסף שלי</b><button class="x" id="dX" type="button" aria-label="סגור">×</button></div>
+<div class="dbody">
+<div class="seg3" id="dMode"><button type="button" data-m="all" aria-pressed="true">💰 נשאר + הוצאות</button><button type="button" data-m="exp" aria-pressed="false">🧾 רק הוצאות</button></div>
+<div class="pie"><svg id="pieS" viewBox="-110 -110 220 220"></svg><div class="pc"><div id="pieC"></div></div></div>
+<div class="lg" id="pieL"></div>
+<p class="src" id="dNote"></p>
+</div></div>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo" type="button">בטל</button></div>
 
 <script>
@@ -615,6 +644,33 @@ function recBox(){const a=PN($('xA').value),box=$('xBr');
 function helpAll(){const a=PN($('xA').value);recBox();helpBox('xA','xAw',xF,0);helpBox('xB','xBw',xT,a>0&&xF!==xT?conv(a,xF,xT):0);helpBox('bA','bAw',bK,0);}
 for(const id of ['xA','xB','bA']){$(id).addEventListener('input',helpAll);$(id).addEventListener('blur',()=>{const v=PN($(id).value);if(v>0)$(id).value=v.toLocaleString('en-US',{maximumFractionDigits:2});});}
 
+/* ---------- dashboard pie ---------- */
+const PAL=['#ff8a1f','#0a6cd6','#e84393','#8e5cf7','#f5b700','#2bb24c','#e5484d','#19a7ce','#a0703c','#6b7a99','#ff5fa2','#00a37a'];
+let dM='all',dSel=-1,dData=[];
+function dashData(){const L=ctry.k,t=totals(),rows=[];
+ if(dM==='all'){const left=t.keys.reduce((a,k)=>a+Math.max(0,conv(t.w[k],k,L)),0);rows.push({n:'נשאר לי במזומן',i:'👛',v:left,c:'#12b5a5'});}
+ const cats=allCats().map(c=>({n:c[2],i:c[1],v:conv(EX.filter(e=>e.c===c[0]).reduce((a,e)=>a+e.ils,0),'ILS',L)})).filter(x=>x.v>0);
+ if(t.fees>0)cats.push({n:'עמלות המרה',i:'💱',v:conv(t.fees,'ILS',L)});
+ cats.sort((a,b)=>b.v-a.v).forEach((x,j)=>{x.c=PAL[j%PAL.length];rows.push(x);});return rows;}
+function arc(a0,a1,R,r){const p=(a,rr)=>[rr*Math.sin(a),-rr*Math.cos(a)];const lg=a1-a0>Math.PI?1:0;
+ const [x0,y0]=p(a0,R),[x1,y1]=p(a1,R),[x2,y2]=p(a1,r),[x3,y3]=p(a0,r);
+ return `M${x0} ${y0}A${R} ${R} 0 ${lg} 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 ${lg} 0 ${x3} ${y3}Z`;}
+function dashV(){dData=dashData();const tot=dData.reduce((a,x)=>a+x.v,0),L=ctry.k;
+ for(const b of $('dMode').children)b.setAttribute('aria-pressed',b.dataset.m===dM);
+ if(!(tot>0)){$('pieS').innerHTML='<circle r="100" fill="none" stroke="var(--line)" stroke-width="36" cx="0" cy="0"/>';$('pieC').innerHTML='<small>עוד אין נתונים</small>';$('pieL').innerHTML='';$('dNote').textContent='רשום יתרת פתיחה והוצאות בלשונית הארנק';return;}
+ let a=0;const R=100,r=58;
+ $('pieS').innerHTML=dData.map((x,j)=>{const f=x.v/tot;let a1=a+f*2*Math.PI;if(f>=0.9999)a1=a+2*Math.PI-1e-4;const d=arc(a,a1,R,r);a=a1;return `<path d="${d}" fill="${x.c}" data-j="${j}"${j===dSel?' transform="scale(1.07)"':''}><title>${esc(x.n)}</title></path>`;}).join('');
+ const sel=dData[dSel];
+ $('pieC').innerHTML=sel?`<small>${sel.i} ${esc(sel.n)}</small><b>${esc(fmt(sel.v,L))}</b><i>${Math.round(sel.v/tot*100)}%</i>`:
+  (dM==='all'?`<small>סה"כ (נשאר + הוצאתי)</small><b>${esc(fmt(tot,L))}</b><i>≈ ${esc(fmt(conv(tot,L,'ILS'),'ILS'))}</i>`:`<small>סה"כ הוצאתי</small><b>${esc(fmt(tot,L))}</b><i>≈ ${esc(fmt(conv(tot,L,'ILS'),'ILS'))}</i>`);
+ $('pieL').innerHTML=dData.map((x,j)=>`<button type="button" data-j="${j}" class="${j===dSel?'sel':''}"><span class="dot" style="background:${x.c}"></span><span class="n">${x.i} ${esc(x.n)}</span><span class="v">${esc(fmt(x.v,L))}</span><span class="p">${Math.round(x.v/tot*100)}%</span></button>`).join('');
+ $('dNote').textContent='הסכומים מוצגים ב'+cnOf(L)+'. נגיעה בפרוסה או בשורה מראה את הפרטים במרכז.';}
+$('dashB').onclick=()=>{dSel=-1;dashV();$('dash').classList.add('on');};
+$('dX').onclick=()=>$('dash').classList.remove('on');
+$('dMode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dM=b.dataset.m;dSel=-1;dashV();}});
+const pickSl=e=>{const el=e.target.closest('[data-j]');if(!el)return;const j=+el.dataset.j;dSel=dSel===j?-1:j;dashV();};
+$('pieS').addEventListener('click',pickSl);$('pieL').addEventListener('click',pickSl);
+
 /* ---------- navigation ---------- */
 function go(v){view=v;for(const k of ['c','x','r','t']){$('v-'+k).hidden=k!==v;$('n-'+k).setAttribute('aria-current',k===v);}S('tr-tab',v);window.scrollTo(0,0);}
 function all(){head();chips();render();table();expV();ratesV();tipsV();}
@@ -630,7 +686,7 @@ function closeS(){$('ov').classList.remove('on');}
 $('gear').onclick=openS;$('close').onclick=closeS;
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeS();});
 $('qa').addEventListener('click',e=>{if(e.target===$('qa'))closeQA();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAll();$('dash').classList.remove('on');}});
 $('q').addEventListener('input',list);
 $('list').addEventListener('click',e=>{const b=e.target.closest('.ct');if(!b)return;ctry=C.find(c=>c.n===b.dataset.n);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);all();closeS();});
 $('msave').onclick=()=>{const v=PN($('mrate').value);if(v>0){manual[ctry.k]=v;S('tr-manual',manual);all();list();toast('השער נשמר ✓');}};
