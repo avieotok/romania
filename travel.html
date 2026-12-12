@@ -168,6 +168,7 @@ label.l{display:block;font-weight:500;color:var(--mute);font-size:15px;margin-bo
 <div class="chips" id="chips" role="group" aria-label="באיזה מטבע"></div>
 <p class="hint" id="hint"></p>
 <div class="res" id="res" aria-live="polite"></div>
+<button class="add" id="buy" type="button" style="width:100%;margin-top:14px;background:var(--teal)">✓ קניתי – הוסף להוצאות</button>
 <p class="src" id="src"></p>
 </div>
 </section>
@@ -418,6 +419,8 @@ $('clr').addEventListener('click',()=>{$('amt').value='';render();$('amt').focus
 $('tb-c').addEventListener('click',()=>tab('c'));
 $('tb-t').addEventListener('click',()=>tab('t'));
 $('tb-x').addEventListener('click',()=>tab('x'));
+$('buy').addEventListener('click',()=>{const v=num();if(!(v>0)){$('amt').focus();return;}eK=cur;tab('x');expV();$('eA').value=+v.toFixed(2);
+ const f=$('eA').closest('.frm');f.previousElementSibling.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('eN').focus({preventScroll:true}),400);toast('הסכום הועבר – בחר קטגוריה ותיאור');});
 const pick=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){fn(b);expV();}});
 pick('eK',b=>eK=b.dataset.k);pick('bK',b=>bK=b.dataset.k);pick('xF',b=>xF=b.dataset.k);pick('xT',b=>xT=b.dataset.k);
 pick('eC',b=>eC=b.dataset.c);pick('eP',b=>eP=b.dataset.p);
