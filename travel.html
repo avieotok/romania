@@ -56,7 +56,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-of
 <header class="top"><div class="in2">
 <div class="flag" id="flag">🌍</div>
 <div class="ttl"><b id="ttl">מחשבון מטבעות</b><small id="subt"></small></div>
-<button class="pill" id="pill" type="button" aria-label="כמה נשאר במזומן"><small>נשאר במזומן</small><b id="pillV">—</b></button>
+<button class="pill" id="pill" type="button" aria-label="כמה נשאר במזומן"><small id="pillN">נשאר</small><b id="pillV">—</b></button>
 <button class="gear" id="gear" type="button" aria-label="הגדרות: בחירת מדינה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
 
@@ -132,23 +132,42 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-of
 h3.h{font-size:16px;margin:0 0 6px}
 </style>
 <section id="v-x" hidden>
-<div class="card">
-<div class="sum"><div class="s1"><small>הבאתי</small><b id="sB">—</b><i id="sBl"></i></div><div class="s2"><small>הוצאתי</small><b id="sS">—</b><i id="sSl"></i></div><div class="s3" id="sRw"><small>נשאר במזומן</small><b id="sR">—</b><i id="sRl"></i></div></div>
-<div class="meter"><span id="mtr" style="width:0"></span></div>
-<p class="src" id="mtrT" style="margin:0"></p>
-<div class="wal" id="wal"></div>
+<style>
+.bal{display:grid;gap:8px}
+.bc{display:flex;align-items:center;gap:12px;border-radius:18px;padding:14px 16px;background:var(--soft)}
+.bc.loc{background:var(--teal);color:#fff}
+.bc .sy{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:800;background:var(--card);color:var(--sky);flex:none}
+.bc.loc .sy{color:var(--teal)}
+.bc .nm{flex:1;font-weight:500}.bc .nm small{display:block;font-size:13px;opacity:.8;direction:ltr;text-align:right}
+.bc b{font-size:28px;font-weight:800;direction:ltr;white-space:nowrap}
+.bc.neg b{color:var(--red)}.bc.loc.neg{background:var(--red)}.bc.loc.neg b{color:#fff}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.acts .btn{min-height:64px;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.acts .btn span{font-size:22px}
+.start{text-align:center;padding:18px 10px}
+.start .e{font-size:46px}.start h3{margin:6px 0 4px;font-size:21px}.start p{margin:0 0 14px;color:var(--mute)}
+.tot{font-size:14px;color:var(--mute);text-align:center;margin:10px 0 0}
+.mv{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.mv:last-child{border:0}
+.mv .ic{font-size:22px}.mv .t{flex:1}.mv .t small{display:block;color:var(--mute);font-size:12px}
+.mv .am{text-align:left;direction:ltr;white-space:nowrap;font-weight:700}.mv .am small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.mv .am.plus{color:var(--teal)}
+.del{width:40px;height:40px;border:0;border-radius:10px;background:var(--soft);color:var(--mute);flex:none}
+.cats .r{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.cats .bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.cats .bar span{display:block;height:100%;background:var(--sky)}
+.cats .r b{direction:ltr;white-space:nowrap}
+.sec>summary{cursor:pointer;font-weight:800;font-size:16px;min-height:50px;display:flex;align-items:center}
+h3.h{font-size:16px;margin:0 0 6px}
+</style>
+<div class="card" id="wStart" hidden><div class="start"><div class="e">👛</div><h3>כמה כסף הבאת לטיול?</h3><p>מתחילים מיתרת פתיחה – למשל 1000 דולר</p><button class="btn org" type="button" data-open="in" style="width:100%;min-height:58px">➕ רשום יתרת פתיחה</button></div></div>
+<div class="card" id="wMain">
+<h3 class="h">👛 כמה כסף יש לי עכשיו</h3>
+<div class="bal" id="bal"></div>
+<div class="acts"><button class="btn" type="button" data-open="in"><span>➕</span>הוספתי כסף</button><button class="btn org" type="button" data-open="xc"><span>💱</span>המרתי כסף</button></div>
+<p class="tot" id="tot"></p>
 </div>
-<details class="card sec" id="budD"><summary>💼 מה הבאתי לטיול</summary>
-<div class="frm"><input class="in big" id="bA" type="text" inputmode="decimal" placeholder="סכום"><div class="mini" id="bK"></div><button class="btn" id="bSave" type="button">הוסף לארנק</button><div id="brL"></div></div></details>
-<details class="card sec" id="xD"><summary>💱 המרתי בצ'יינג'</summary>
-<div class="frm">
-<p class="lbl">נתתי:</p><input class="in big" id="xA" type="text" inputmode="decimal" placeholder="כמה נתתי"><div class="mini" id="xF"></div>
-<p class="lbl">קיבלתי:</p><input class="in big" id="xB" type="text" inputmode="decimal" placeholder="כמה קיבלתי"><div class="mini" id="xT"></div>
-<div class="fee" id="xFee"></div>
-<button class="btn org" id="xSave" type="button">שמור המרה</button><div id="xcL"></div>
-</div></details>
-<div class="card" style="margin-top:10px"><h3 class="h">📊 לאן הלך הכסף</h3><div class="cats" id="cats"></div></div>
-<div class="card" style="margin-top:10px"><h3 class="h">🧾 כל ההוצאות</h3><div id="exL"></div></div>
+<div class="card" style="margin-top:10px"><h3 class="h">🧾 מה עשיתי עם הכסף</h3><div id="mvL"></div></div>
+<details class="card sec" style="margin-top:10px;padding:2px 14px"><summary>📊 לאן הלך הכסף (לפי קטגוריה)</summary><div class="cats" id="cats" style="padding-bottom:10px"></div></details>
 <button class="btn alt" id="newT" type="button" style="width:100%;margin-top:10px">🧳 התחל טיול חדש (מחיקת הכול)</button>
 <p class="src">הנתונים נשמרים רק בטלפון הזה</p>
 </section>
@@ -174,7 +193,7 @@ h3.h{font-size:16px;margin:0 0 6px}
 </style>
 <nav class="nav" aria-label="ניווט"><div class="in3">
 <button class="nb" id="n-c" type="button" aria-current="true"><span>🧮</span>מחשבון</button>
-<button class="nb" id="n-x" type="button"><span>💳</span>הוצאות</button>
+<button class="nb" id="n-x" type="button"><span>👛</span>ארנק</button>
 <button class="nb plus" id="n-plus" type="button"><span>＋</span>הוצאה</button>
 <button class="nb" id="n-t" type="button"><span>💡</span>המלצות</button>
 <button class="nb" id="n-g" type="button"><span>🌍</span>מדינה</button>
@@ -230,6 +249,37 @@ h3.h{font-size:16px;margin:0 0 6px}
 </div>
 </div></div>
 
+<style>
+.lbl{font-size:15px;font-weight:700;margin:4px 0 -2px}
+.fee{font-weight:700;text-align:center;border-radius:14px}
+.fee:empty{display:none}
+.fee.ok{background:light-dark(#dff7ef,#0d3a2c);color:light-dark(#0b6b4b,#8ff0c8);padding:10px 12px}
+.fee.mid{background:light-dark(#fff4d6,#3d3008);color:light-dark(#7a5a00,#ffd96a);padding:10px 12px}
+.fee.bad{background:var(--red);color:#fff;padding:12px;font-size:17px;animation:pulse 1s ease-in-out 2}
+.fee small{display:block;font-weight:500;font-size:13px;margin-top:4px}
+@keyframes pulse{50%{transform:scale(1.03)}}
+.has{font-size:13px;color:var(--mute);margin:-4px 0 0}
+.arrow{text-align:center;font-size:26px;margin:-2px 0}
+</style>
+<div class="ov" id="sIn" role="dialog" aria-modal="true" aria-labelledby="in-t"><div class="sheet">
+<div class="sh-top"><h3 id="in-t">➕ הוספתי כסף לארנק</h3><button class="x" type="button" data-close aria-label="סגור">×</button></div>
+<p class="has">יתרת פתיחה, או כסף שמשכת מכספומט</p>
+<input class="in big" id="bA" type="text" inputmode="decimal" placeholder="כמה?" style="font-size:34px;min-height:62px">
+<div class="mini" id="bK"></div>
+<button class="btn org" id="bSave" type="button" style="min-height:56px">שמור</button>
+</div></div>
+<div class="ov" id="sXc" role="dialog" aria-modal="true" aria-labelledby="xc-t"><div class="sheet">
+<div class="sh-top"><h3 id="xc-t">💱 המרתי כסף</h3><button class="x" type="button" data-close aria-label="סגור">×</button></div>
+<p class="lbl">נתתי:</p>
+<input class="in big" id="xA" type="text" inputmode="decimal" placeholder="כמה נתתי" style="font-size:30px">
+<div class="mini" id="xF"></div><p class="has" id="xHas"></p>
+<div class="arrow">⬇️</div>
+<p class="lbl">קיבלתי:</p>
+<input class="in big" id="xB" type="text" inputmode="decimal" placeholder="כמה קיבלתי" style="font-size:30px">
+<div class="mini" id="xT"></div>
+<div class="fee" id="xFee"></div>
+<button class="btn org" id="xSave" type="button" style="min-height:56px">שמור המרה</button>
+</div></div>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo" type="button">בטל</button></div>
 
 <script>
@@ -349,7 +399,7 @@ function toast(t,undo){$('toastT').textContent=t;$('undo').style.display=undo?''
 /* ---------- header ---------- */
 function head(){
  $('flag').textContent=ctry.f;$('ttl').textContent=ctry.n;$('subt').textContent=ctry.cn+' · '+ctry.k;$('th0').textContent=ctry.cn;
- const t=totals();$('pillV').textContent=BR.length?fmt(t.left,'ILS'):'הגדר';$('pill').classList.toggle('neg',BR.length&&t.left<0);
+ const t=totals(),lv=t.w[ctry.k]||0,has=BR.length>0;$('pillN').textContent=has?'נשאר לי':'ארנק';$('pillV').textContent=has?fmt(lv,ctry.k):'התחל';$('pill').classList.toggle('neg',has&&lv<0);
 }
 
 /* ---------- calculator ---------- */
@@ -367,7 +417,7 @@ function table(){const one=conv(1,'USD',ctry.k);const p=Math.pow(10,Math.max(0,M
  $('tbl').innerHTML=[1,2,5,10,20,50,100,200,500].map(x=>x*p).map(l=>`<tr><td>${esc(fmt(l,ctry.k))}</td><td>${esc(fmt(conv(l,ctry.k,'ILS'),'ILS'))}</td><td>${esc(fmt(conv(l,ctry.k,'USD'),'USD'))}</td></tr>`).join('');}
 
 /* ---------- quick add ---------- */
-function qaEq(){const a=PN($('eA').value);$('eEq').textContent=a>0&&eK!=='ILS'?'≈ '+fmt(conv(a,eK,'ILS'),'ILS'):'';}
+function qaEq(){const a=PN($('eA').value),w=wallet()[eK]||0;const parts=[];if(a>0&&eK!=='ILS')parts.push('≈ '+fmt(conv(a,eK,'ILS'),'ILS'));if(BR.length&&eP==='cash')parts.push('יש לך '+fmt(w,eK)+(a>0?' ← יישאר '+fmt(w-a,eK):''));$('eEq').textContent=parts.join('  ·  ');}
 function qaRender(){if(!ok(eK))eK=ctry.k;miniK('eK',eK);
  for(const b of $('eP').children)b.setAttribute('aria-pressed',b.dataset.p===eP);
  $('eC').innerHTML=CATS.map(c=>`<button type="button" data-c="${c[0]}"><span>${c[1]}</span>${c[2]}</button>`).join('');qaEq();}
@@ -393,25 +443,31 @@ function feePrev(){const f=feeInfo(),el=$('xFee');xArm=0;$('xSave').textContent=
  else if(f.pc<=MID){el.className='fee mid';el.innerHTML=`🙂 סביר – עמלה ${f.pc.toFixed(1)}% (${esc(fmt(f.l,'ILS'))})${esc(note)}<small>${esc(fairT)}<br>${esc(got)}</small>`;}
  else{el.className='fee bad';el.innerHTML=`⚠️ עצור! עסקה לא הגיונית<br>עמלה ${f.pc.toFixed(1)}% – הפסד של כ-${esc(fmt(f.l,'ILS'))}<small>${esc(fairT)}. כדאי לבדוק צ'יינג' אחר או בנק.${esc(note)}<br>${esc(got)}</small>`;}}
 function expV(){
- if(!ok(bK))bK='USD';if(!ok(xF))xF='USD';if(!ok(xT))xT=ctry.k;miniK('bK',bK);miniK('xF',xF);miniK('xT',xT);
- const t=totals(),L=v=>fmt(conv(v,'ILS',ctry.k),ctry.k),spent=t.spentEx+t.fees,has=BR.length>0;
- $('sB').textContent=has?fmt(t.brought,'ILS'):'—';$('sBl').textContent=has?L(t.brought):'';
- $('sS').textContent=fmt(spent,'ILS');$('sSl').textContent=L(spent);
- $('sR').textContent=has?fmt(t.left,'ILS'):'—';$('sRl').textContent=has?L(t.left):'';$('sRw').classList.toggle('neg',has&&t.left<0);
- const used=t.brought?Math.max(0,Math.min(100,(1-t.left/t.brought)*100)):0;$('mtr').style.width=used+'%';
- $('mtrT').textContent=has?`ניצלת ${Math.round(used)}% מהמזומן שהבאת`:'פתח "מה הבאתי לטיול" והוסף את הכסף שלקחת';
- if(!has)$('budD').open=true;
- $('wal').innerHTML=t.keys.map(k=>`<span class="${t.w[k]<0?'neg':''}">${esc(fmt(t.w[k],k))}</span>`).join('');
+ if(!ok(bK))bK='USD';if(!ok(xT))xT=ctry.k;
+ const t=totals(),has=BR.length>0;
+ if(!ok(xF)||xF===xT){const c=t.keys.filter(k=>k!==xT&&t.w[k]>0).sort((a,b)=>conv(t.w[b],b,'ILS')-conv(t.w[a],a,'ILS'));xF=c[0]||'USD';}
+ miniK('bK',bK);miniK('xF',xF);miniK('xT',xT);$('xHas').textContent=has?'יש לך '+fmt(t.w[xF]||0,xF):'';
+ $('wStart').hidden=has;$('wMain').hidden=!has;
+ const order=t.keys.slice().sort((a,b)=>(b===ctry.k)-(a===ctry.k)||conv(Math.abs(t.w[b]),b,'ILS')-conv(Math.abs(t.w[a]),a,'ILS'));
+ const symOf=k=>(UNITS().find(u=>u.k===k)||{s:k}).s;
+ $('bal').innerHTML=order.map(k=>`<div class="bc ${k===ctry.k?'loc':''} ${t.w[k]<0?'neg':''}"><span class="sy">${esc(symOf(k).length>2?k.slice(0,1):symOf(k))}</span><div class="nm">${esc(cnOf(k))}${k==='ILS'?'':'<small>≈ '+esc(fmt(conv(t.w[k],k,'ILS'),'ILS'))+'</small>'}</div><b>${esc(fmt(t.w[k],k))}</b></div>`).join('')||'<p class="empty">הארנק ריק</p>';
+ const spent=t.spentEx+t.fees;
+ $('tot').textContent=has?`סה"כ בארנק ≈ ${fmt(t.left,'ILS')} · הוצאתי עד עכשיו ${fmt(spent,'ILS')}`:'';
+ // movements list: money in, exchanges, expenses – newest first
+ const mv=[...BR.map(x=>({ts:x.ts||x.id,arr:'BR',x})),...XC.map(x=>({ts:x.ts,arr:'XC',x})),...EX.map(x=>({ts:x.ts,arr:'EX',x}))].sort((a,b)=>b.ts-a.ts);
+ const dt=ts=>{const d=new Date(ts);return d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})};
  const del=(arr,id)=>`<button class="del" type="button" data-arr="${arr}" data-id="${id}" aria-label="מחק">✕</button>`;
- $('brL').innerHTML=BR.map(b=>`<div class="li"><span>💼</span><div class="t">${esc(fA(b.a,b.k))}<small>≈ ${esc(fmt(conv(b.a,b.k,'ILS'),'ILS'))}</small></div>${del('BR',b.id)}</div>`).join('');
- $('xcL').innerHTML=XC.slice().reverse().map(x=>`<div class="li"><span>💱</span><div class="t">${esc(fA(x.fa,x.fk))} → ${esc(fA(x.ta,x.tk))}<small>עמלה ≈ ${esc(fmt(Math.max(0,x.loss),'ILS'))}</small></div>${del('XC',x.id)}</div>`).join('');
+ $('mvL').innerHTML=mv.length?mv.map(({arr,x})=>{
+  if(arr==='BR')return `<div class="mv"><span class="ic">➕</span><div class="t">הוספתי לארנק<small>${dt(x.ts||x.id)}</small></div><div class="am plus">+${esc(fmt(x.a,x.k))}</div>${del(arr,x.id)}</div>`;
+  if(arr==='XC')return `<div class="mv"><span class="ic">💱</span><div class="t">המרה<small>${dt(x.ts)} · עמלה ≈ ${esc(fmt(Math.max(0,x.loss),'ILS'))}</small></div><div class="am">−${esc(fmt(x.fa,x.fk))}<small class="plus" style="color:var(--teal)">+${esc(fmt(x.ta,x.tk))}</small></div>${del(arr,x.id)}</div>`;
+  const c=CATS.find(y=>y[0]===x.c)||CATS[5];
+  return `<div class="mv"><span class="ic">${c[1]}</span><div class="t">${esc(x.n||c[2])}<small>${dt(x.ts)}${(x.p||'cash')==='card'?' · 💳 אשראי':''}</small></div><div class="am">−${esc(fmt(x.a,x.k))}<small>${esc(fmt(x.ils,'ILS'))}</small></div>${del(arr,x.id)}</div>`;}).join(''):'<p class="empty">עוד לא רשמת כלום</p>';
  const by=CATS.map(c=>[c,EX.filter(e=>e.c===c[0]).reduce((a,e)=>a+e.ils,0)]);by.push([['fee','💱','עמלות המרה'],t.fees]);
  const bs=by.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),mx=bs.length?bs[0][1]:1;
  $('cats').innerHTML=bs.length?bs.map(([c,v])=>`<div class="r"><span>${c[1]} ${c[2]}</span><div class="bar"><span style="width:${v/mx*100}%"></span></div><b>${esc(fmt(v,'ILS'))}</b></div>`).join(''):'<p class="empty">עוד אין הוצאות</p>';
- $('exL').innerHTML=EX.length?EX.slice().reverse().map(e=>{const c=CATS.find(x=>x[0]===e.c)||CATS[5],d=new Date(e.ts);
-  return `<div class="ex"><span class="ic">${c[1]}</span><div class="t">${esc(e.n||c[2])}<small>${d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})} ${d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})} · ${(e.p||'cash')==='card'?'💳 אשראי':'💵 מזומן'}</small></div><div class="am">${esc(fA(e.a,e.k))}<small>${esc(fmt(e.ils,'ILS'))}</small></div>${del('EX',e.id)}</div>`}).join(''):'<p class="empty">לחץ על ＋ למטה כדי לרשום הוצאה</p>';
 }
-
+const openSh=id=>{$(id).classList.add('on');};
+const closeAll=()=>{for(const id of ['sIn','sXc','qa','ov'])$(id).classList.remove('on');};
 /* ---------- tips ---------- */
 function tipsV(){const t=T[ctry.n],ul=a=>'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';let h='';
  if(t){const [m,f,e]=t.map(x=>x.split('|'));
@@ -433,7 +489,7 @@ function closeS(){$('ov').classList.remove('on');}
 $('gear').onclick=openS;$('close').onclick=closeS;
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeS();});
 $('qa').addEventListener('click',e=>{if(e.target===$('qa'))closeQA();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeS();closeQA();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
 $('q').addEventListener('input',list);
 $('list').addEventListener('click',e=>{const b=e.target.closest('.ct');if(!b)return;ctry=C.find(c=>c.n===b.dataset.n);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);all();closeS();});
 $('msave').onclick=()=>{const v=PN($('mrate').value);if(v>0){manual[ctry.k]=v;S('tr-manual',manual);all();list();toast('השער נשמר ✓');}};
@@ -449,6 +505,7 @@ $('qaX').onclick=closeQA;
 $('eA').addEventListener('input',qaEq);
 $('eK').addEventListener('click',e=>{const b=e.target.closest('button');if(b){eK=b.dataset.k;S('tr-eK',eK);qaRender();}});
 $('eP').addEventListener('click',e=>{const b=e.target.closest('button');if(b){eP=b.dataset.p;S('tr-eP',eP);qaRender();}});
+$('xA').addEventListener('focus',()=>{});
 $('eC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=PN($('eA').value);
  if(!(a>0)){$('eA').focus();toast('קודם רשום כמה שילמת');return;}
  const c=CATS.find(x=>x[0]===b.dataset.c);
@@ -457,12 +514,14 @@ $('eC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
  try{navigator.vibrate&&navigator.vibrate(40)}catch(x){}
  toast(`${c[1]} נשמר ✓ ${fmt(conv(a,eK,'ILS'),'ILS')}`,1);});
 const pick=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){fn(b);expV();feePrev();}});
-pick('bK',b=>bK=b.dataset.k);pick('xF',b=>xF=b.dataset.k);pick('xT',b=>xT=b.dataset.k);
+pick('bK',b=>bK=b.dataset.k);pick('xF',b=>{xF=b.dataset.k;if(xF===xT)xT=xF===ctry.k?'USD':ctry.k;});pick('xT',b=>{xT=b.dataset.k;if(xF===xT)xF=xT===ctry.k?'USD':ctry.k;});
 $('xA').addEventListener('input',feePrev);$('xB').addEventListener('input',feePrev);
-$('bSave').onclick=()=>{const a=PN($('bA').value);if(!(a>0)){$('bA').focus();return;}BR.push({id:Date.now(),a,k:bK,ts:Date.now()});save();$('bA').value='';all();toast('נוסף לארנק ✓');};
+$('bSave').onclick=()=>{const a=PN($('bA').value);if(!(a>0)){$('bA').focus();return;}BR.push({id:Date.now(),a,k:bK,ts:Date.now()});save();$('bA').value='';$('sIn').classList.remove('on');all();toast(`נוסף ✓ יש לך עכשיו ${fmt(wallet()[bK]||0,bK)}`);};
 $('xSave').onclick=()=>{const a=PN($('xA').value),b=PN($('xB').value);if(!(a>0)){$('xA').focus();return;}if(!(b>0)){$('xB').focus();return;}if(xF===xT){toast('בחר שני מטבעות שונים');return;}
  const fi=feeInfo();if(fi&&fi.pc>(fi.live?6:12)&&!xArm){xArm=1;$('xSave').textContent='⚠️ בכל זאת לשמור?';try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}return;}
- XC.push({id:Date.now(),fa:a,fk:xF,ta:b,tk:xT,loss:conv(a,xF,'ILS')-conv(b,xT,'ILS'),ts:Date.now()});save();$('xA').value='';$('xB').value='';feePrev();all();toast('ההמרה נשמרה ✓');};
+ XC.push({id:Date.now(),fa:a,fk:xF,ta:b,tk:xT,loss:conv(a,xF,'ILS')-conv(b,xT,'ILS'),ts:Date.now()});save();$('sXc').classList.remove('on');const tk=xT;$('xA').value='';$('xB').value='';feePrev();all();toast(`ההמרה נשמרה ✓ יש לך ${fmt(wallet()[tk]||0,tk)}`);};
+$('v-x').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){expV();if(o.dataset.open==='in'){$('bA').value='';openSh('sIn');setTimeout(()=>$('bA').focus(),60);}else{$('xA').value='';$('xB').value='';feePrev();openSh('sXc');setTimeout(()=>$('xA').focus(),60);}}});
+for(const id of ['sIn','sXc'])$(id).addEventListener('click',e=>{if(e.target===$(id)||e.target.closest('[data-close]'))$(id).classList.remove('on');});
 $('v-x').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const A={EX,BR,XC}[b.dataset.arr];const i=A.findIndex(x=>String(x.id)===b.dataset.id);if(i<0)return;
  lastDel={arr:b.dataset.arr,e:A[i],i};A.splice(i,1);save();all();toast('נמחק',1);});
 $('undo').onclick=()=>{if(!lastDel)return;
