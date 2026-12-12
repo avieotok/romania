@@ -136,6 +136,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-of
 .ex .ic{font-size:22px}.ex .t{flex:1}.ex .t small{display:block;color:var(--mute);font-size:12px}
 .ex .am{text-align:left;direction:ltr;white-space:nowrap;font-weight:700}.ex .am small{display:block;color:var(--mute);font-weight:400;font-size:12px}
 .del{width:40px;height:40px;border:0;border-radius:10px;background:var(--soft);color:var(--mute);flex:none}
+.mv.det{cursor:pointer}.mv .lc{color:var(--sky)!important;font-weight:500}
+.locb{display:flex;align-items:center;gap:10px;margin-top:10px;background:var(--soft);border-radius:14px;padding:8px 12px;font-size:14px}
+.locb span{flex:1}
 h3.h{font-size:16px;margin:0 0 6px}
 </style>
 <section id="v-x" hidden>
@@ -176,6 +179,7 @@ h3.h{font-size:16px;margin:0 0 6px}
 <div class="card" style="margin-top:10px"><h3 class="h">🧾 מה עשיתי עם הכסף</h3><div id="mvL"></div></div>
 <details class="card sec" style="margin-top:10px;padding:2px 14px"><summary>📊 לאן הלך הכסף (לפי קטגוריה)</summary><div class="cats" id="cats" style="padding-bottom:10px"></div></details>
 <button class="btn" id="xls" type="button" style="width:100%;margin-top:10px;min-height:58px;background:#1d8f4e">📤 שלח דוח באקסל (וואטסאפ / מייל)</button>
+<div class="locb"><span id="locT"></span><button class="btn alt" id="locB" type="button" style="min-height:44px;font-size:14px"></button></div>
 <button class="btn alt" id="newT" type="button" style="width:100%;margin-top:10px">🧳 התחל טיול חדש (מחיקת הכול)</button>
 <p class="src">הנתונים נשמרים רק בטלפון הזה</p>
 </section>
@@ -378,6 +382,17 @@ h3.h{font-size:16px;margin:0 0 8px}
 <div class="lg" id="pieL"></div>
 <p class="src" id="dNote"></p>
 </div></div>
+<style>
+.dg{display:grid;gap:8px}
+.dr{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:14px;padding:10px 12px}
+.dr .i{font-size:22px;line-height:1.2}.dr div{flex:1}.dr small{display:block;color:var(--mute);font-size:13px}.dr b{font-size:17px}
+.dbig{text-align:center;padding:6px 0}.dbig b{display:block;font-size:34px;font-weight:800;direction:ltr}.dbig small{color:var(--mute);font-size:15px}
+.mapb{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:#1d8f4e;color:#fff;border-radius:14px;min-height:54px;font-weight:800;font-size:17px}
+</style>
+<div class="ov" id="sDet" role="dialog" aria-modal="true" aria-labelledby="det-t"><div class="sheet">
+<div class="sh-top"><h3 id="det-t">פרטי ההוצאה</h3><button class="x" type="button" data-close aria-label="סגור">×</button></div>
+<div id="detB"></div>
+</div></div>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo" type="button">בטל</button></div>
 
 <script>
@@ -578,13 +593,13 @@ function expV(){
   if(arr==='BR')return `<div class="mv"><span class="ic">➕</span><div class="t">הוספתי לארנק<small>${dt(x.ts||x.id)}</small></div><div class="am plus">+${esc(fmt(x.a,x.k))}</div>${del(arr,x.id)}</div>`;
   if(arr==='XC')return `<div class="mv"><span class="ic">💱</span><div class="t">המרה<small>${dt(x.ts)} · עמלה ≈ ${esc(fmt(Math.max(0,x.loss),'ILS'))}</small></div><div class="am">−${esc(fmt(x.fa,x.fk))}<small class="plus" style="color:var(--teal)">+${esc(fmt(x.ta,x.tk))}</small></div>${del(arr,x.id)}</div>`;
   const c=catOf(x.c);
-  const pd=x.pk&&x.pk!==x.k?' · שולם מה'+cnOf(x.pk):'';return `<div class="mv"><span class="ic">${c[1]}</span><div class="t">${esc(x.n||c[2])}<small>${dt(x.ts)}${(x.p||'cash')==='card'?' · 💳 אשראי':''}${esc(pd)}</small></div><div class="am">−${esc(fmt(x.a,x.k))}<small>${x.pk&&x.pk!==x.k?'−'+esc(fmt(x.pa,x.pk)):esc(fmt(x.ils,'ILS'))}</small></div>${del(arr,x.id)}</div>`;}).join(''):'<p class="empty">עוד לא רשמת כלום</p>';
+  const pd=x.pk&&x.pk!==x.k?' · שולם מה'+cnOf(x.pk):'';const loc=x.place||x.addr?'📍 '+(x.place||x.addr):(x.lat?'📍 מיקום נשמר':'');return `<div class="mv det" data-id="${x.id}"><span class="ic">${c[1]}</span><div class="t">${esc(x.n||c[2])}<small>${dt(x.ts)}${(x.p||'cash')==='card'?' · 💳 אשראי':''}${esc(pd)}</small>${loc?`<small class="lc">${esc(loc)}</small>`:''}</div><div class="am">−${esc(fmt(x.a,x.k))}<small>${x.pk&&x.pk!==x.k?'−'+esc(fmt(x.pa,x.pk)):esc(fmt(x.ils,'ILS'))}</small></div>${del(arr,x.id)}</div>`;}).join(''):'<p class="empty">עוד לא רשמת כלום</p>';
  const by=allCats().map(c=>[c,EX.filter(e=>e.c===c[0]).reduce((a,e)=>a+e.ils,0)]);by.push([['fee','💱','עמלות המרה'],t.fees]);
  const bs=by.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),mx=bs.length?bs[0][1]:1;
  $('cats').innerHTML=bs.length?bs.map(([c,v])=>`<div class="r"><span>${c[1]} ${c[2]}</span><div class="bar"><span style="width:${v/mx*100}%"></span></div><b>${esc(fmt(v,'ILS'))}</b></div>`).join(''):'<p class="empty">עוד אין הוצאות</p>';
 }
 const openSh=id=>{$(id).classList.add('on');};
-const closeAll=()=>{for(const id of ['sIn','sXc','qa','ov'])$(id).classList.remove('on');};
+const closeAll=()=>{for(const id of ['sIn','sXc','qa','ov','sDet'])$(id).classList.remove('on');};
 /* ---------- tips ---------- */
 function tipsV(){const t=T[ctry.n],ul=a=>'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';let h='';
  if(t){const [m,f,e]=t.map(x=>x.split('|'));
@@ -702,6 +717,31 @@ $('spkAmt').onclick=()=>{const v=num();if(!(v>0)){speak('לא הוקלד סכו�
 $('spkE').onclick=()=>{const a=PN($('eA').value);if(!(a>0)){speak('לא הוקלד סכום');return;}let t=sayRound(a,eK);if(eK!=='ILS')t+=', שהם בערך '+sayRound(conv(a,eK,'ILS'),'ILS');speak(t);};
 document.addEventListener('click',e=>{const b=e.target.closest('.cvs');if(!b)return;e.preventDefault();const k=b.dataset.cvk,v=PN($('cv-'+k).value);speak(v>0?sayRound(v,k):'אין סכום');});
 
+/* ---------- location of expenses ---------- */
+let locOn=G('tr-loc');if(locOn===null)locOn=true;
+function locUI(){$('locT').textContent=locOn?'📍 שמירת מיקום מדויק בכל הוצאה: פועל':'📍 שמירת מיקום בהוצאות: כבוי';$('locB').textContent=locOn?'כבה':'הפעל';}
+$('locB').onclick=()=>{locOn=!locOn;S('tr-loc',locOn);locUI();if(locOn)toast('בהוצאה הבאה הטלפון יבקש אישור למיקום');};
+function placeName(j){const a=(j&&j.address)||{};const name=j.name||a.tourism||a.amenity||a.shop||a.attraction||a.leisure||a.building||'';
+ const street=[a.road,a.house_number].filter(Boolean).join(' ');const city=a.city||a.town||a.village||a.suburb||'';
+ return {place:name,addr:[street,a.suburb&&a.suburb!==city?a.suburb:'',city].filter(Boolean).join(', ')};}
+function geocode(rec){return fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${rec.lat}&lon=${rec.lon}&zoom=18&addressdetails=1&accept-language=he,en`).then(r=>r.json()).then(j=>{const p=placeName(j);if(p.place)rec.place=p.place;if(p.addr)rec.addr=p.addr;save();all();if($('sDet').classList.contains('on'))detV(rec.id);}).catch(()=>{});}
+function attachLoc(rec,quiet){if(!navigator.geolocation){if(!quiet)toast('אין GPS בדפדפן הזה');return;}
+ navigator.geolocation.getCurrentPosition(p=>{rec.lat=+p.coords.latitude.toFixed(6);rec.lon=+p.coords.longitude.toFixed(6);rec.acc=Math.round(p.coords.accuracy||0);save();all();if($('sDet').classList.contains('on'))detV(rec.id);geocode(rec);if(!quiet)toast('📍 המיקום נשמר');},
+  e=>{if(!quiet||e.code===1)toast(e.code===1?'📍 לא אושרה גישה למיקום – אפשר לאשר בהגדרות הטלפון':'📍 לא הצלחתי לקבל מיקום');},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});}
+const mapUrl=r=>`https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lon}`;
+function detV(id){const x=EX.find(e=>String(e.id)===String(id));if(!x)return;const c=catOf(x.c),d=new Date(x.ts);
+ const day=d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),hr=d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+ let h=`<div class="dbig"><small>${c[1]} ${esc(x.n||c[2])}</small><b>${esc(fmt(x.a,x.k))}</b><small>≈ ${esc(fmt(x.ils,'ILS'))}${x.pk&&x.pk!==x.k?' · שולם מה'+esc(cnOf(x.pk))+' '+esc(fmt(x.pa,x.pk)):''}</small></div><div class="dg">
+ <div class="dr"><span class="i">📅</span><div><small>תאריך</small><b>${esc(day)}</b></div></div>
+ <div class="dr"><span class="i">🕒</span><div><small>שעה</small><b>${esc(hr)}</b></div></div>
+ <div class="dr"><span class="i">${(x.p||'cash')==='card'?'💳':'💵'}</span><div><small>תשלום</small><b>${(x.p||'cash')==='card'?'אשראי':'מזומן'}</b></div></div>`;
+ if(x.lat){h+=`<div class="dr"><span class="i">📍</span><div><small>מיקום${x.acc?' (דיוק ~'+x.acc+' מ\')':''}</small><b>${esc(x.place||x.addr||'נשמרו נקודות GPS')}</b>${x.place&&x.addr?`<small>${esc(x.addr)}</small>`:''}<small style="direction:ltr;text-align:right">${x.lat}, ${x.lon}</small></div></div>
+  <a class="mapb" href="${mapUrl(x)}" target="_blank" rel="noopener">🗺️ פתח במפות</a>`;}
+ else h+=`<div class="dr"><span class="i">📍</span><div><small>מיקום</small><b>לא נשמר מיקום</b><small>אם אתה עדיין במקום – אפשר לשמור עכשיו</small></div></div><button class="btn" type="button" id="locNow" style="min-height:52px">📍 שמור את המיקום הנוכחי</button>`;
+ $('detB').innerHTML=h+'</div>';const ln=$('locNow');if(ln)ln.onclick=()=>{ln.textContent='⏳ מאתר מיקום…';attachLoc(x,false);};}
+$('mvL').addEventListener('click',e=>{if(e.target.closest('.del'))return;const r=e.target.closest('.mv.det');if(!r)return;detV(r.dataset.id);$('sDet').classList.add('on');});
+$('sDet').addEventListener('click',e=>{if(e.target===$('sDet')||e.target.closest('[data-close]'))$('sDet').classList.remove('on');});
+
 /* ---------- navigation ---------- */
 function go(v){view=v;for(const k of ['c','x','r','t']){$('v-'+k).hidden=k!==v;$('n-'+k).setAttribute('aria-current',k===v);}S('tr-tab',v);window.scrollTo(0,0);}
 function all(){head();chips();render();table();expV();ratesV();tipsV();}
@@ -738,7 +778,7 @@ function saveExp(code){const a=PN($('eA').value);
  if(!(a>0)){$('eA').focus();toast('קודם רשום כמה שילמת');return false;}
  const c=catOf(code);
  const pf=eP==='cash'?payFrom(a,eK,wallet()):{};EX.push({id:Date.now(),a,k:eK,ils:conv(a,eK,'ILS'),c:c[0],p:eP,pk:pf.pk,pa:pf.pa,n:$('eN').value.trim(),ts:Date.now()});save();
- lastDel={arr:'EX',e:EX[EX.length-1],i:EX.length-1,added:1};closeQA();$('amt').value='';all();
+ lastDel={arr:'EX',e:EX[EX.length-1],i:EX.length-1,added:1};closeQA();$('amt').value='';all();if(locOn)attachLoc(EX[EX.length-1],true);
  try{navigator.vibrate&&navigator.vibrate(40)}catch(x){}
  toast(`${c[1]} ${c[2]} נשמר ✓ ${fmt(conv(a,eK,'ILS'),'ILS')}`,1);return true;}
 $('eC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -780,15 +820,15 @@ function buildWB(){
  allCats().forEach(c=>{const v=EX.filter(e=>e.c===c[0]).reduce((a,e)=>a+e.ils,0);if(v>0)sum.push([c[2],'','',r2(v)]);});
  if(t.fees>0)sum.push(['עמלות המרה','','',r2(t.fees)]);
  sum.push(['סה"כ הוצאתי','','',r2(t.spentEx+t.fees)]);
- const mv=[['תאריך','שעה','סוג','תיאור','קטגוריה','תשלום','סכום','מטבע','בשקלים']];
+ const mv=[['תאריך','שעה','סוג','תיאור','קטגוריה','תשלום','סכום','מטבע','בשקלים','מקום','כתובת','מפה']];
  const all=[...BR.map(x=>({ts:x.ts||x.id,a:'BR',x})),...XC.map(x=>({ts:x.ts,a:'XC',x})),...EX.map(x=>({ts:x.ts,a:'EX',x}))].sort((a,b)=>a.ts-b.ts);
  all.forEach(({ts,a,x})=>{
   if(a==='BR')mv.push([dd(ts),tt(ts),'הוספתי לארנק','','','מזומן',r2(x.a),x.k,r2(conv(x.a,x.k,'ILS'))]);
   else if(a==='XC'){mv.push([dd(ts),tt(ts),'המרה – נתתי','','','מזומן',-r2(x.fa),x.fk,'']);mv.push([dd(ts),tt(ts),'המרה – קיבלתי','עמלה ≈ ₪'+r2(Math.max(0,x.loss)),'','מזומן',r2(x.ta),x.tk,'']);}
-  else{const c=catOf(x.c);mv.push([dd(ts),tt(ts),'הוצאה',x.n||'',c[2],(x.p||'cash')==='card'?'אשראי':'מזומן',-r2(x.a),x.k,-r2(x.ils)]);}});
+  else{const c=catOf(x.c);mv.push([dd(ts),tt(ts),'הוצאה',x.n||'',c[2],(x.p||'cash')==='card'?'אשראי':'מזומן',-r2(x.a),x.k,-r2(x.ils),x.place||'',x.addr||'',x.lat?mapUrl(x):'']);}});
  const wb=XLSX.utils.book_new();
  const s1=XLSX.utils.aoa_to_sheet(sum);s1['!cols']=[{wch:18},{wch:14},{wch:8},{wch:14}];
- const s2=XLSX.utils.aoa_to_sheet(mv);s2['!cols']=[{wch:11},{wch:7},{wch:15},{wch:22},{wch:11},{wch:8},{wch:14},{wch:7},{wch:11}];
+ const s2=XLSX.utils.aoa_to_sheet(mv);s2['!cols']=[{wch:11},{wch:7},{wch:15},{wch:22},{wch:11},{wch:8},{wch:14},{wch:7},{wch:11},{wch:20},{wch:30},{wch:40}];
  XLSX.utils.book_append_sheet(wb,s1,'סיכום');XLSX.utils.book_append_sheet(wb,s2,'כל התנועות');
  wb.Workbook={Views:[{RTL:true}]};return wb;}
 $('xls').onclick=async()=>{
@@ -804,7 +844,7 @@ $('xls').onclick=async()=>{
  }catch(e){toast('לא הצלחתי ליצור את הקובץ – בדוק חיבור לאינטרנט');}
  btn.textContent=lab;};
 
-normalize();all();go(G('tr-tab')||'c');
+normalize();all();locUI();go(G('tr-tab')||'c');
 if(!G('tr-ctry'))setTimeout(openS,300);
 function fetchRates(force){const today=new Date().toLocaleDateString('he-IL');if(!force&&live&&live.date===today)return Promise.resolve(false);
  return fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{if(j&&j.rates){live={date:today+' '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}),rates:j.rates};live.day=today;S('tr-live',live);all();return true;}return false;});}
