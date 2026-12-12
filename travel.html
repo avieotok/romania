@@ -321,7 +321,8 @@ const perUSD=k=>manual[k]||(live&&live.rates&&live.rates[k])||(C.find(c=>c.k===k
 const conv=(v,from,to)=>v/perUSD(from)*perUSD(to);
 const UNITS=()=>{const u=[{k:ctry.k,s:ctry.s,cn:ctry.cn}];for(const [k,s,cn] of [['ILS','₪','שקל'],['USD','$','דולר'],['EUR','€','יורו']])if(!u.some(x=>x.k===k))u.push({k,s,cn});return u};
 const fmt=(n,k)=>{const u=UNITS().find(x=>x.k===k)||{s:k};const d=Math.abs(n)>=100?0:2;const t=n.toLocaleString('he-IL',{minimumFractionDigits:d,maximumFractionDigits:d});return /^[A-Za-z]/.test(u.s)&&u.s.length>1?t+' '+u.s:u.s+t};
-const num=()=>{const v=parseFloat(($('amt').value||'').replace(',','.'));return isFinite(v)?v:0};
+const PN=v=>{let t=String(v==null?'':v).trim().replace(/[\s\u00a0']/g,'');if(/^\d+,\d{1,2}$/.test(t))t=t.replace(',','.');else t=t.replace(/,/g,'');const n=parseFloat(t);return isFinite(n)?n:NaN};
+const num=()=>{const v=PN($('amt').value);return isFinite(v)?v:0};
 
 function head(){
  $('flag').textContent=ctry.f;
@@ -363,20 +364,31 @@ let XC=G('tr-xc')||[];
 let eK=null,eC='food',eP='cash',bK=null,xF=null,xT=null,lastDel=null,tmo=0,newArm=0;
 const save=()=>{S('tr-exp',EX);S('tr-br',BR);S('tr-xc',XC);};
 const miniK=(id,sel)=>{$(id).innerHTML=UNITS().map(u=>`<button type="button" data-k="${u.k}" aria-pressed="${u.k===sel}">${esc(u.s)} ${esc(u.cn)}</button>`).join('')};
-const P=v=>parseFloat(String(v||'').replace(',','.'));
+const P=PN;
 const fA=(a,k)=>a.toLocaleString('he-IL',{maximumFractionDigits:2})+' '+k;
 const ok=k=>k&&UNITS().some(u=>u.k===k);
 function wallet(){const w={};const add=(k,v)=>w[k]=(w[k]||0)+v;
  BR.forEach(b=>add(b.k,b.a));XC.forEach(x=>{add(x.fk,-x.fa);add(x.tk,x.ta);});EX.filter(e=>(e.p||'cash')==='cash').forEach(e=>add(e.k,-e.a));return w;}
 let xArm=0;
+const isLive=k=>!manual[k]&&!!(live&&live.rates&&live.rates[k]);
 function feeInfo(){const a=P($('xA').value),b=P($('xB').value);if(!(a>0&&b>0)||xF===xT)return null;
- const fair=conv(a,xF,xT),l=conv(a,xF,'ILS')-conv(b,xT,'ILS'),pc=(1-b/fair)*100;return {a,b,fair,l,pc};}
+ const fair=conv(a,xF,xT),l=conv(a,xF,'ILS')-conv(b,xT,'ILS'),pc=(1-b/fair)*100;
+ return {a,b,fair,l,pc,live:isLive(xF)&&isLive(xT)};}
+const r4=n=>n.toLocaleString('he-IL',{maximumFractionDigits:n>=100?0:n>=1?2:4});
 function feePrev(){const f=feeInfo(),el=$('xFee');xArm=0;$('xSave').textContent='שמור המרה';
  if(!f){el.className='fee';el.textContent='';return;}
+ const got=`השער שקיבלת: 1 ${xF} = ${r4(f.b/f.a)} ${xT} · השער בשוק: ${r4(f.fair/f.a)}`;
  const fairT=`בשער הוגן היית מקבל בערך ${fmt(f.fair,xT)}`;
- if(f.pc<=3){el.className='fee ok';el.innerHTML=`👍 עסקה טובה – עמלה ${Math.max(0,f.pc).toFixed(1)}% (${esc(fmt(Math.max(0,f.l),'ILS'))})`;}
- else if(f.pc<=6){el.className='fee mid';el.innerHTML=`🙂 סביר – עמלה ${f.pc.toFixed(1)}% (${esc(fmt(f.l,'ILS'))})<small>${esc(fairT)}</small>`;}
- else{el.className='fee bad';el.innerHTML=`⚠️ עצור! זו עסקה לא הגיונית<br>העמלה ${f.pc.toFixed(1)}% – אתה מפסיד בערך ${esc(fmt(f.l,'ILS'))}<small>${esc(fairT)}. כדאי לבדוק צ'יינג' אחר או בנק.</small>`;}}
+ const note=f.live?'':' (השוואה לשער משוער – בלי עדכון מהאינטרנט)';
+ // looks like the user typed the rate for ONE unit instead of the total
+ if(f.a>1&&f.pc>50&&Math.abs(f.b*f.a/f.fair-1)<0.2){
+  el.className='fee mid';el.innerHTML=`🤔 נראה שהקלדת את השער של 1 ${esc((UNITS().find(u=>u.k===xF)||{cn:xF}).cn)}, ולא את הסכום שקיבלת<small>על ${esc(fmt(f.a,xF))} אמורים לקבל בערך ${esc(fmt(f.fair,xT))}</small><button class="btn" type="button" id="fixB" style="margin-top:8px">תקן ל-${esc(r4(f.b*f.a))}</button>`;
+  $('fixB').onclick=()=>{$('xB').value=Math.round(f.b*f.a*100)/100;feePrev();};return;}
+ const OK=f.live?3:5,MID=f.live?6:12;
+ if(f.pc>60){el.className='fee bad';el.innerHTML=`⚠️ הסכום נראה לא נכון<br>חסרים אפסים? ${esc(fairT)}<small>${esc(got)}</small>`;return;}
+ if(f.pc<=OK){el.className='fee ok';el.innerHTML=`👍 עסקה טובה – ${f.pc<=0?'קיבלת שער טוב מהשער בשוק':'עמלה '+f.pc.toFixed(1)+'%'}${esc(note)}<small>${esc(got)}</small>`;}
+ else if(f.pc<=MID){el.className='fee mid';el.innerHTML=`🙂 סביר – עמלה ${f.pc.toFixed(1)}% (${esc(fmt(f.l,'ILS'))})${esc(note)}<small>${esc(fairT)}<br>${esc(got)}</small>`;}
+ else{el.className='fee bad';el.innerHTML=`⚠️ עצור! זו עסקה לא הגיונית<br>העמלה ${f.pc.toFixed(1)}% – אתה מפסיד בערך ${esc(fmt(f.l,'ILS'))}<small>${esc(fairT)}. כדאי לבדוק צ'יינג' אחר או בנק.${esc(note)}<br>${esc(got)}</small>`;}}
 function expV(){
  if(!ok(eK))eK=ctry.k;if(!ok(bK))bK='USD';if(!ok(xF))xF='USD';if(!ok(xT))xT=ctry.k;
  miniK('eK',eK);miniK('bK',bK);miniK('xF',xF);miniK('xT',xT);feePrev();
@@ -423,7 +435,7 @@ $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeS();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))closeS();});
 $('q').addEventListener('input',list);
 $('list').addEventListener('click',e=>{const b=e.target.closest('.ct');if(!b)return;ctry=C.find(c=>c.n===b.dataset.n);cur=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);all();closeS();});
-$('msave').addEventListener('click',()=>{const v=parseFloat($('mrate').value.replace(',','.'));if(isFinite(v)&&v>0){manual[ctry.k]=v;S('tr-manual',manual);all();list();}});
+$('msave').addEventListener('click',()=>{const v=PN($('mrate').value);if(isFinite(v)&&v>0){manual[ctry.k]=v;S('tr-manual',manual);all();list();}});
 $('mreset').addEventListener('click',()=>{delete manual[ctry.k];S('tr-manual',manual);all();list();});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.k;S('tr-cur',cur);chips();render();});
 $('amt').addEventListener('input',render);
@@ -439,7 +451,7 @@ pick('eC',b=>eC=b.dataset.c);pick('eP',b=>eP=b.dataset.p);
 $('xA').addEventListener('input',feePrev);$('xB').addEventListener('input',feePrev);
 $('bSave').addEventListener('click',()=>{const a=P($('bA').value);if(!(a>0)){$('bA').focus();return;}BR.push({id:Date.now(),a,k:bK,ts:Date.now()});save();$('bA').value='';expV();toast('נוסף לארנק ✓');});
 $('xSave').addEventListener('click',()=>{const a=P($('xA').value),b=P($('xB').value);if(!(a>0)){$('xA').focus();return;}if(!(b>0)){$('xB').focus();return;}if(xF===xT){toast('בחר שני מטבעות שונים');return;}
- const fi=feeInfo();if(fi&&fi.pc>6&&!xArm){xArm=1;$('xSave').textContent='⚠️ בכל זאת לשמור?';try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}$('xFee').scrollIntoView({behavior:'smooth',block:'center'});return;}xArm=0;$('xSave').textContent='שמור המרה';
+ const fi=feeInfo();if(fi&&fi.pc>(fi.live?6:12)&&!xArm){xArm=1;$('xSave').textContent='⚠️ בכל זאת לשמור?';try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}$('xFee').scrollIntoView({behavior:'smooth',block:'center'});return;}xArm=0;$('xSave').textContent='שמור המרה';
  XC.push({id:Date.now(),fa:a,fk:xF,ta:b,tk:xT,loss:conv(a,xF,'ILS')-conv(b,xT,'ILS'),ts:Date.now()});save();$('xA').value='';$('xB').value='';expV();toast('ההמרה נשמרה ✓');});
 $('eAdd').addEventListener('click',()=>{const a=P($('eA').value);if(!(a>0)){$('eA').focus();return;}
  EX.push({id:Date.now(),a,k:eK,ils:conv(a,eK,'ILS'),c:eC,p:eP,n:$('eN').value.trim(),ts:Date.now()});save();$('eA').value='';$('eN').value='';expV();toast('ההוצאה נוספה ✓');});
