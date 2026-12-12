@@ -36,9 +36,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-of
 .btn{border:0;border-radius:14px;min-height:50px;padding:0 16px;font-weight:800;font-size:17px;background:var(--sky);color:#fff}
 .btn.org{background:var(--org)}.btn.alt{background:transparent;border:2px solid var(--line);color:var(--ink);font-weight:700}
 .spk{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--sky);color:#fff;font-size:20px}
-.mic{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--org);color:#fff;font-size:19px}
-.mic.rec{background:var(--red);animation:mp 1s infinite}
-@keyframes mp{50%{box-shadow:0 0 0 8px rgb(217 58 58/.25)}}
 .aw .btns{position:absolute;inset-inline-start:8px;top:50%;transform:translateY(-50%);display:flex;gap:6px}
 .src{font-size:12px;color:var(--mute);text-align:center;margin:8px 0 0}
 .empty{color:var(--mute);text-align:center;padding:12px 0;margin:0}
@@ -70,10 +67,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-of
 
 <style>
 .aw{position:relative}
-.amt{width:100%;font-size:clamp(26px,8vw,40px);font-weight:800;padding:8px 106px 8px 54px;border:2px solid var(--line);border-radius:16px;background:transparent;text-align:center;direction:ltr;min-height:72px}
+.amt{width:100%;font-size:clamp(28px,8.5vw,42px);font-weight:800;padding:8px 56px 8px 56px;border:2px solid var(--line);border-radius:16px;background:transparent;text-align:center;direction:ltr;min-height:72px}
 .amt:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgb(255 138 31/.45)}
 .sIn{position:absolute;inset-inline-start:8px;top:50%;transform:translateY(-50%)}
-.words{margin:6px 4px 0;font-size:14px;color:var(--mute);text-align:center;min-height:1.2em}
+.words{margin:6px 4px 0;font-size:15px;font-weight:700;color:var(--sky);text-align:center;min-height:1.2em;line-height:1.35}
+.words:empty{display:none}
 .clr{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);min-height:44px;width:44px;padding:0;border:0;border-radius:10px;background:var(--soft);font-weight:700;font-size:14px}
 .lab{font-size:14px;color:var(--mute);margin:0 2px 6px}
 .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:6px;margin-top:10px}
@@ -95,7 +93,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-of
 <section id="v-c">
 <div class="card">
 <p class="lab">כמה כתוב על המחיר?</p>
-<div class="aw"><input id="amt" class="amt" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="סכום"><span class="btns"><button class="spk" id="spkAmt" type="button" aria-label="הקרא">🔊</button><button class="mic" type="button" data-mic="amt" aria-label="אמור סכום">🎤</button></span><button class="clr" id="clr" type="button" aria-label="נקה">✕</button></div>
+<div class="aw"><input id="amt" class="amt" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="סכום"><span class="btns"><button class="spk" id="spkAmt" type="button" aria-label="הקרא">🔊</button></span><button class="clr" id="clr" type="button" aria-label="נקה">✕</button></div>
 <p class="words" id="amtW"></p>
 <div class="chips" id="chips" role="group" aria-label="באיזה מטבע"></div>
 <div class="hero"><small id="heroN">בשקלים</small><b id="heroV">₪0</b></div>
@@ -213,6 +211,7 @@ h3.h{font-size:16px;margin:0 0 8px}
 </style>
 <div class="card"><h3 class="h">🔄 המרה חופשית – הקלד בכל שורה</h3>
 <div class="cv" id="cv"></div>
+<p class="words" id="cvW" style="font-size:15px"></p>
 <div class="qa2" id="qa2"></div>
 </div>
 <div class="card" style="margin-top:10px"><h3 class="h">📊 טבלת שערים</h3>
@@ -277,7 +276,8 @@ h3.h{font-size:16px;margin:0 0 8px}
 <div class="ov" id="qa" role="dialog" aria-modal="true" aria-labelledby="qa-t">
 <div class="sheet">
 <div class="sh-top"><h3 id="qa-t">➕ הוצאה חדשה</h3><button class="x" id="qaX" type="button" aria-label="סגור">×</button></div>
-<div class="aw"><input class="in big" id="eA" type="text" inputmode="decimal" placeholder="כמה שילמתי?" style="font-size:32px;min-height:64px;padding-right:106px;padding-left:12px"><span class="btns"><button class="spk" id="spkE" type="button" aria-label="הקרא">🔊</button><button class="mic" type="button" data-mic="eA" aria-label="אמור סכום">🎤</button></span></div>
+<div class="aw"><input class="in big" id="eA" type="text" inputmode="decimal" placeholder="כמה שילמתי?" style="font-size:32px;min-height:64px;padding-right:58px;padding-left:12px"><span class="btns"><button class="spk" id="spkE" type="button" aria-label="הקרא">🔊</button></span></div>
+<p class="words" id="eW"></p>
 <p class="eq" id="eEq"></p>
 <div class="mini" id="eK"></div>
 <div class="seg" id="eP"><button type="button" data-p="cash">💵 מזומן</button><button type="button" data-p="card">💳 אשראי</button></div>
@@ -330,7 +330,7 @@ h3.h{font-size:16px;margin:0 0 8px}
 <div class="ov" id="sIn" role="dialog" aria-modal="true" aria-labelledby="in-t"><div class="sheet">
 <div class="sh-top"><h3 id="in-t">➕ הוספתי כסף לארנק</h3><button class="x" type="button" data-close aria-label="סגור">×</button></div>
 <p class="has">יתרת פתיחה, או כסף שמשכת מכספומט</p>
-<div class="aw"><input class="in big" id="bA" type="text" inputmode="decimal" placeholder="כמה?" style="font-size:34px;min-height:62px;padding-right:60px;padding-left:12px"><span class="btns"><button class="mic" type="button" data-mic="bA" aria-label="אמור סכום">🎤</button></span></div>
+<div class="aw"><input class="in big" id="bA" type="text" inputmode="decimal" placeholder="כמה?" style="font-size:34px;min-height:62px"></div>
 <div class="hbox" id="bAw"></div>
 <div class="mini" id="bK"></div>
 <button class="btn org" id="bSave" type="button" style="min-height:56px">שמור</button>
@@ -338,13 +338,13 @@ h3.h{font-size:16px;margin:0 0 8px}
 <div class="ov" id="sXc" role="dialog" aria-modal="true" aria-labelledby="xc-t"><div class="sheet">
 <div class="sh-top"><h3 id="xc-t">💱 המרתי כסף</h3><button class="x" type="button" data-close aria-label="סגור">×</button></div>
 <p class="lbl">נתתי:</p>
-<div class="aw"><input class="in big" id="xA" type="text" inputmode="decimal" placeholder="כמה נתתי" style="font-size:30px;padding-right:60px;padding-left:12px"><span class="btns"><button class="mic" type="button" data-mic="xA" aria-label="אמור סכום">🎤</button></span></div>
+<div class="aw"><input class="in big" id="xA" type="text" inputmode="decimal" placeholder="כמה נתתי" style="font-size:30px"></div>
 <div class="hbox" id="xAw"></div>
 <div class="mini" id="xF"></div><p class="has" id="xHas"></p>
 <div class="arrow">⬇️</div>
 <p class="lbl">קיבלתי:</p>
 <div class="hbox" id="xBr"></div>
-<div class="aw"><input class="in big" id="xB" type="text" inputmode="decimal" placeholder="כמה קיבלתי" style="font-size:30px;padding-right:60px;padding-left:12px"><span class="btns"><button class="mic" type="button" data-mic="xB" aria-label="אמור סכום">🎤</button></span></div>
+<div class="aw"><input class="in big" id="xB" type="text" inputmode="decimal" placeholder="כמה קיבלתי" style="font-size:30px"></div>
 <div class="hbox" id="xBw"></div>
 <div class="mini" id="xT"></div>
 <div class="fee" id="xFee"></div>
@@ -530,7 +530,7 @@ function table(){const one=conv(1,'USD',ctry.k);const p=Math.pow(10,Math.max(0,M
  $('tbl').innerHTML=[1,2,5,10,20,50,100,200,500].map(x=>x*p).map(l=>`<tr><td>${esc(fmt(l,ctry.k))}</td><td>${esc(fmt(conv(l,ctry.k,'ILS'),'ILS'))}</td><td>${esc(fmt(conv(l,ctry.k,'USD'),'USD'))}</td></tr>`).join('');}
 
 /* ---------- quick add ---------- */
-function qaEq(){const a=PN($('eA').value),W=wallet();const parts=[];if(a>0&&eK!=='ILS')parts.push('≈ '+fmt(conv(a,eK,'ILS'),'ILS'));
+function qaEq(){const a=PN($('eA').value),W=wallet();$('eW').textContent=a>0?sayText(a,eK):'';const parts=[];if(a>0&&eK!=='ILS')parts.push('≈ '+fmt(conv(a,eK,'ILS'),'ILS'));
  if(BR.length&&eP==='cash'){if(a>0){const r=payFrom(a,eK,W),h=W[r.pk]||0;parts.push((r.pk!==eK?'ייגרע מה'+cnOf(r.pk)+': ':'')+'יש לך '+fmt(h,r.pk)+' ← יישאר '+fmt(h-r.pa,r.pk));}
   else parts.push('יש לך '+fmt(W[eK]||0,eK));}
  $('eEq').textContent=parts.join('  ·  ');}
@@ -595,10 +595,10 @@ function tipsV(){const t=T[ctry.n],ul=a=>'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').
 let cvK=null,cvV=100;
 const rf=(v,k)=>{const u=UNITS().find(x=>x.k===k)||{s:k};const a=Math.abs(v);const t=a>=100?v.toLocaleString('en-US',{maximumFractionDigits:0}):a>=1?v.toLocaleString('en-US',{maximumFractionDigits:2}):Number(v.toPrecision(3)).toString();return /^[A-Za-z]/.test(u.s)&&u.s.length>1?t+' '+u.s:u.s+t;};
 const nf=n=>{const a=Math.abs(n);return n.toLocaleString('en-US',{maximumFractionDigits:a>=1000?0:a>=1?2:4});};
-function cvFill(skip){for(const u of UNITS()){if(u.k===skip)continue;const el=$('cv-'+u.k);if(el)el.value=cvV>0?nf(conv(cvV,cvK,u.k)):'';}}
+function cvFill(skip){try{$('cvW').textContent=cvV>0?sayText(cvV,cvK)+' = '+UNITS().filter(u=>u.k!==cvK).map(u=>fmt(conv(cvV,cvK,u.k),u.k)).join(' = '):'';}catch(e){}for(const u of UNITS()){if(u.k===skip)continue;const el=$('cv-'+u.k);if(el)el.value=cvV>0?nf(conv(cvV,cvK,u.k)):'';}}
 function ratesV(){
  if(!ok(cvK))cvK=ctry.k;const U=UNITS(),symOf=u=>u.s.length>2?u.k.slice(0,1):u.s;
- $('cv').innerHTML=U.map(u=>`<label class="cvr ${u.k===ctry.k?'loc':''}"><span class="sy">${esc(symOf(u))}</span><span class="nm">${esc(u.cn)}<small>${u.k}</small></span><input id="cv-${u.k}" data-k="${u.k}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(u.cn)}"><button class="spk cvs" type="button" data-cvk="${u.k}" aria-label="הקרא">🔊</button><button class="mic cvm" type="button" data-mic="cv-${u.k}" aria-label="אמור סכום">🎤</button></label>`).join('');
+ $('cv').innerHTML=U.map(u=>`<label class="cvr ${u.k===ctry.k?'loc':''}"><span class="sy">${esc(symOf(u))}</span><span class="nm">${esc(u.cn)}<small>${u.k}</small></span><input id="cv-${u.k}" data-k="${u.k}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(u.cn)}"><button class="spk cvs" type="button" data-cvk="${u.k}" aria-label="הקרא">🔊</button></label>`).join('');
  $('cv-'+cvK).value=cvV>0?nf(cvV):'';cvFill(cvK);
  const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(conv(1,'USD',ctry.k)))));
  $('qa2').innerHTML=[1,10,100,1000].map(x=>x*p).map(v=>`<button type="button" data-v="${v}">${esc(rf(v,ctry.k))}</button>`).join('')+`<button type="button" data-v="0">✕ נקה</button>`;
@@ -701,52 +701,6 @@ $('spkAmt').onclick=()=>{const v=num();if(!(v>0)){speak('לא הוקלד סכו�
  if(cur!=='ILS')t+=', שהם בערך '+sayRound(conv(v,cur,'ILS'),'ILS');else t+=', שהם בערך '+sayRound(conv(v,'ILS',ctry.k),ctry.k);speak(t);};
 $('spkE').onclick=()=>{const a=PN($('eA').value);if(!(a>0)){speak('לא הוקלד סכום');return;}let t=sayRound(a,eK);if(eK!=='ILS')t+=', שהם בערך '+sayRound(conv(a,eK,'ILS'),'ILS');speak(t);};
 document.addEventListener('click',e=>{const b=e.target.closest('.cvs');if(!b)return;e.preventDefault();const k=b.dataset.cvk,v=PN($('cv-'+k).value);speak(v>0?sayRound(v,k):'אין סכום');});
-
-/* ---------- voice input (microphone) ---------- */
-const NW={'אפס':0,'אחד':1,'אחת':1,'שניים':2,'שתיים':2,'שני':2,'שתי':2,'שנים':2,'שתים':2,'שלוש':3,'שלושה':3,'שלושת':3,'ארבע':4,'ארבעה':4,'ארבעת':4,'חמש':5,'חמישה':5,'חמשת':5,'שש':6,'שישה':6,'ששת':6,'שבע':7,'שבעה':7,'שבעת':7,'שמונה':8,'שמונת':8,'תשע':9,'תשעה':9,'תשעת':9,'עשר':10,'עשרה':10,'עשרת':10,
- 'עשרים':20,'שלושים':30,'ארבעים':40,'חמישים':50,'שישים':60,'שבעים':70,'שמונים':80,'תשעים':90,'מאה':100,'מאתיים':200,'אלפיים':2000};
-const NM={'אלף':1e3,'אלפים':1e3,'אלפי':1e3,'k':1e3,'מיליון':1e6,'מיליונים':1e6,'מליון':1e6,'מיליארד':1e9,'מיליארדים':1e9};
-const STOP=new Set(['על','שילמתי','קניתי','ב','של','זה','עלה','עולה','מחיר','המחיר','בערך','רק','את','לי','נתתי','קיבלתי','ו','סך','הכל','הכול','בסך']);
-function curWords(){const m=[[/דולר|\$|usd/i,'USD'],[/יורו|אירו|€|eur/i,'EUR'],[/שקל|ש"ח|שח\b|₪|ils/i,'ILS']];
- const ln=cnOf(ctry.k).split(' ')[0];if(ctry.k!=='USD'&&ctry.k!=='EUR'&&ctry.k!=='ILS')m.unshift([new RegExp(ln+'|מקומי|'+ctry.k,'i'),ctry.k]);return m;}
-function parseSpoken(txt){
- let s=' '+String(txt||'').replace(/(\d),(?=\d{3})/g,'$1').replace(/[״"]/g,'"')+' ';
- s=s.replace(/(\d)([^\d\s.,])/g,'$1 $2').replace(/([^\d\s.,])(\d)/g,'$1 $2');
- let cur=null;for(const [re,k] of curWords())if(re.test(s)){cur=k;break;}
- const toks=s.trim().split(/[\s,]+/).filter(Boolean);
- let total=0,curr=0,lastU=0,got=false;const rest=[];
- for(let t of toks){
-  let w=t;if(/^\d+(\.\d+)?$/.test(w)){const v=parseFloat(w);curr+=v;lastU=v;got=true;continue;}
-  if(w.length>1&&w[0]==='ו'&&(NW[w.slice(1)]!=null||NM[w.slice(1)]||w.slice(1)==='חצי'||w.slice(1)==='מאות'))w=w.slice(1);
-  if(w==='חצי'){curr+=0.5;got=true;continue;}
-  if(w==='מאות'){curr=curr-lastU+lastU*100;lastU=0;got=true;continue;}
-  if(NM[w]){total+=(curr||1)*NM[w];curr=0;lastU=0;got=true;continue;}
-  if(NW[w]!=null){if(w==='אלפיים'){total+=2000;}else{curr+=NW[w];lastU=NW[w];}got=true;continue;}
-  rest.push(t);}
- const val=total+curr;
- const note=rest.filter(x=>!STOP.has(x)&&!curWords().some(([re])=>re.test(x))).join(' ');
- return {v:got?val:NaN,cur,note};}
-let recOn=null;
-function listen(btn,onRes){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){toast('הטלפון/הדפדפן הזה לא תומך בדיבור – נסה בכרום או בספארי');return;}
- if(recOn){try{recOn.stop()}catch(e){}return;}
- const r=new SR();r.lang='he-IL';r.interimResults=false;r.maxAlternatives=4;recOn=r;btn.classList.add('rec');toast('🎤 מקשיב… אמור סכום');
- r.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);let best=null;for(const a of alts){const p=parseSpoken(a);if(p.v>0){best={...p,heard:a};break;}}
-  if(best){onRes(best);toast('🎤 שמעתי: '+best.heard);}else toast('🎤 לא הבנתי מספר: '+(alts[0]||''));};
- r.onerror=e=>{toast(e.error==='not-allowed'?'צריך לאשר גישה למיקרופון':'🎤 לא שמעתי – נסה שוב');};
- r.onend=()=>{btn.classList.remove('rec');recOn=null;};
- try{r.start();}catch(e){btn.classList.remove('rec');recOn=null;}}
-const setVal=(id,v)=>{const el=$(id);el.value=v.toLocaleString('en-US',{maximumFractionDigits:2});el.dispatchEvent(new Event('input',{bubbles:true}));};
-
-document.addEventListener('click',e=>{const b=e.target.closest('.mic');if(!b)return;e.preventDefault();const id=b.dataset.mic;
- listen(b,p=>{
-  if(id==='amt'){if(p.cur&&ok(p.cur)){cur=p.cur;S('tr-cur',cur);chips();}setVal('amt',p.v);}
-  else if(id==='eA'){if(p.cur&&ok(p.cur)){eK=p.cur;S('tr-eK',eK);qaRender();}setVal('eA',p.v);if(p.note&&!$('eN').value)$('eN').value=p.note;}
-  else if(id==='bA'){if(p.cur&&ok(p.cur)){bK=p.cur;expV();}setVal('bA',p.v);helpAll();}
-  else if(id==='xA'){if(p.cur&&ok(p.cur)){xF=p.cur;if(xF===xT)xT=xF===ctry.k?'USD':ctry.k;expV();}setVal('xA',p.v);feePrev();helpAll();}
-  else if(id==='xB'){if(p.cur&&ok(p.cur)){xT=p.cur;if(xF===xT)xF=xT===ctry.k?'USD':ctry.k;expV();}setVal('xB',p.v);feePrev();helpAll();}
-  else if(id.startsWith('cv-')){setVal(id,p.v);}
- });});
 
 /* ---------- navigation ---------- */
 function go(v){view=v;for(const k of ['c','x','r','t']){$('v-'+k).hidden=k!==v;$('n-'+k).setAttribute('aria-current',k===v);}S('tr-tab',v);window.scrollTo(0,0);}
