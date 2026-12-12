@@ -291,11 +291,17 @@ h3.h{font-size:16px;margin:0 0 8px}
 @keyframes pulse{50%{transform:scale(1.03)}}
 .has{font-size:13px;color:var(--mute);margin:-4px 0 0}
 .arrow{text-align:center;font-size:26px;margin:-2px 0}
+.hw{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:8px 10px;font-size:15px;line-height:1.35}
+.hw b{direction:ltr;display:inline-block}.hw small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.hw em{display:block;font-style:normal;color:var(--red);font-weight:700;margin-top:4px}
+.spk{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--sky);color:#fff;font-size:20px}
+.hbox:empty{display:none}
 </style>
 <div class="ov" id="sIn" role="dialog" aria-modal="true" aria-labelledby="in-t"><div class="sheet">
 <div class="sh-top"><h3 id="in-t">➕ הוספתי כסף לארנק</h3><button class="x" type="button" data-close aria-label="סגור">×</button></div>
 <p class="has">יתרת פתיחה, או כסף שמשכת מכספומט</p>
 <input class="in big" id="bA" type="text" inputmode="decimal" placeholder="כמה?" style="font-size:34px;min-height:62px">
+<div class="hbox" id="bAw"></div>
 <div class="mini" id="bK"></div>
 <button class="btn org" id="bSave" type="button" style="min-height:56px">שמור</button>
 </div></div>
@@ -303,10 +309,12 @@ h3.h{font-size:16px;margin:0 0 8px}
 <div class="sh-top"><h3 id="xc-t">💱 המרתי כסף</h3><button class="x" type="button" data-close aria-label="סגור">×</button></div>
 <p class="lbl">נתתי:</p>
 <input class="in big" id="xA" type="text" inputmode="decimal" placeholder="כמה נתתי" style="font-size:30px">
+<div class="hbox" id="xAw"></div>
 <div class="mini" id="xF"></div><p class="has" id="xHas"></p>
 <div class="arrow">⬇️</div>
 <p class="lbl">קיבלתי:</p>
 <input class="in big" id="xB" type="text" inputmode="decimal" placeholder="כמה קיבלתי" style="font-size:30px">
+<div class="hbox" id="xBw"></div>
 <div class="mini" id="xT"></div>
 <div class="fee" id="xFee"></div>
 <button class="btn org" id="xSave" type="button" style="min-height:56px">שמור המרה</button>
@@ -527,6 +535,40 @@ document.addEventListener('click',e=>{
  const q=e.target.closest('#qa2 button');if(q){cvK=ctry.k;cvV=+q.dataset.v;ratesV();return;}
  const m=e.target.closest('#mx button');if(m){cvK=m.dataset.k;cvV=1;ratesV();$('cv-'+cvK).focus();}});
 
+/* ---------- Hebrew number words + reading aloud ---------- */
+const HU_M=['','אחד','שניים','שלושה','ארבעה','חמישה','שישה','שבעה','שמונה','תשעה'];
+const HU_F=['','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע'];
+const HT_M=['עשרה','אחד עשר','שנים עשר','שלושה עשר','ארבעה עשר','חמישה עשר','שישה עשר','שבעה עשר','שמונה עשר','תשעה עשר'];
+const HT_F=['עשר','אחת עשרה','שתים עשרה','שלוש עשרה','ארבע עשרה','חמש עשרה','שש עשרה','שבע עשרה','שמונה עשרה','תשע עשרה'];
+const HTENS=['','','עשרים','שלושים','ארבעים','חמישים','שישים','שבעים','שמונים','תשעים'];
+const HH=['','מאה','מאתיים','שלוש מאות','ארבע מאות','חמש מאות','שש מאות','שבע מאות','שמונה מאות','תשע מאות'];
+const HK=['','אלף','אלפיים','שלושת אלפים','ארבעת אלפים','חמשת אלפים','ששת אלפים','שבעת אלפים','שמונת אלפים','תשעת אלפים','עשרת אלפים'];
+function g3(n,fem){const t=[],h=Math.floor(n/100),r=n%100;if(h)t.push(HH[h]);
+ if(r>=10&&r<20)t.push((fem?HT_F:HT_M)[r-10]);else{const d=Math.floor(r/10),u=r%10;if(d)t.push(HTENS[d]);if(u)t.push((fem?HU_F:HU_M)[u]);}return t;}
+function vav(t){if(t.length>1)t[t.length-1]='ו'+t[t.length-1];return t;}
+function heWords(num,fem){num=Math.floor(Math.abs(num));if(num===0)return 'אפס';
+ const groups=[];const B=Math.floor(num/1e9),M=Math.floor(num/1e6)%1000,K=Math.floor(num/1e3)%1000,U=num%1000;
+ const big=(v,one,two,word)=>{if(!v)return;if(v===1){groups.push([one]);return;}if(v===2){groups.push([two]);return;}const t=vav(g3(v,false));t[t.length-1]+=' '+word;groups.push(t);};
+ big(B,'מיליארד','שני מיליארד','מיליארד');big(M,'מיליון','שני מיליון','מיליון');
+ if(K){if(K<=10)groups.push([HK[K]]);else{const t=vav(g3(K,false));t[t.length-1]+=' אלף';groups.push(t);}}
+ if(U){const t=g3(U,fem);if(t.length>1)vav(t);else if(groups.length)t[0]='ו'+t[0];groups.push(t);}
+ return groups.map(g=>g.join(' ')).join(' ');}
+const femCur=k=>/^(לירה|קורונה|רופיה|הריבניה)/.test(cnOf(k));
+function sayText(a,k){const i=Math.floor(a),dec=Math.round((a-i)*100);let t=heWords(i,femCur(k))+' '+cnOf(k);if(dec)t+=' ו'+heWords(dec,false)+' מאיות';return t;}
+function speak(t){try{const sy=window.speechSynthesis;if(!sy){toast('הטלפון לא תומך בהקראה');return;}sy.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.9;
+ const v=(sy.getVoices()||[]).find(x=>/^he|^iw/i.test(x.lang));if(v)u.voice=v;sy.speak(u);}catch(e){toast('הקראה לא זמינה');}}
+const digitsInfo=a=>{const s=String(Math.floor(a));const z=(s.match(/0+$/)||[''])[0].length;return {d:s.length,z};};
+function helpBox(inId,boxId,k,expect){const a=PN($(inId).value),box=$(boxId);
+ if(!(a>0)){box.innerHTML='';return;}
+ const di=digitsInfo(a);let h=`<div class="hw"><button type="button" class="spk" data-say="${esc(sayText(a,k))}" aria-label="הקרא">🔊</button><div><b>${esc(a.toLocaleString('en-US',{maximumFractionDigits:2}))}</b> = ${esc(sayText(a,k))}<small>(${di.d} ספרות${di.z?' · '+di.z+' אפסים בסוף':''})</small>`;
+ if(expect>0){const e=digitsInfo(expect),diff=di.d-e.d;h+=`<small>צפוי בערך: ${esc(Math.round(expect).toLocaleString('en-US'))} (${e.d} ספרות)</small>`;
+  if(diff)h+=`<em>⚠️ ${diff<0?(diff===-1?'חסרה ספרה אחת':'חסרות '+(-diff)+' ספרות')+' – אולי חסר אפס?':(diff===1?'יש ספרה אחת מיותרת':'יש '+diff+' ספרות מיותרות')+' – אולי יותר מדי אפסים?'}</em>`;}
+ box.innerHTML=h+'</div></div>';}
+document.addEventListener('click',e=>{const b=e.target.closest('.spk');if(b)speak(b.dataset.say);});
+
+function helpAll(){const a=PN($('xA').value);helpBox('xA','xAw',xF,0);helpBox('xB','xBw',xT,a>0&&xF!==xT?conv(a,xF,xT):0);helpBox('bA','bAw',bK,0);}
+for(const id of ['xA','xB','bA']){$(id).addEventListener('input',helpAll);$(id).addEventListener('blur',()=>{const v=PN($(id).value);if(v>0)$(id).value=v.toLocaleString('en-US',{maximumFractionDigits:2});});}
+
 /* ---------- navigation ---------- */
 function go(v){view=v;for(const k of ['c','x','r','t']){$('v-'+k).hidden=k!==v;$('n-'+k).setAttribute('aria-current',k===v);}S('tr-tab',v);window.scrollTo(0,0);}
 function all(){head();chips();render();table();expV();ratesV();tipsV();}
@@ -566,14 +608,14 @@ $('eC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
  lastDel={arr:'EX',e:EX[EX.length-1],i:EX.length-1,added:1};closeQA();$('amt').value='';all();
  try{navigator.vibrate&&navigator.vibrate(40)}catch(x){}
  toast(`${c[1]} נשמר ✓ ${fmt(conv(a,eK,'ILS'),'ILS')}`,1);});
-const pick=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){fn(b);expV();feePrev();}});
+const pick=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){fn(b);expV();feePrev();helpAll();}});
 pick('bK',b=>bK=b.dataset.k);pick('xF',b=>{xF=b.dataset.k;if(xF===xT)xT=xF===ctry.k?'USD':ctry.k;});pick('xT',b=>{xT=b.dataset.k;if(xF===xT)xF=xT===ctry.k?'USD':ctry.k;});
 $('xA').addEventListener('input',feePrev);$('xB').addEventListener('input',feePrev);
 $('bSave').onclick=()=>{const a=PN($('bA').value);if(!(a>0)){$('bA').focus();return;}BR.push({id:Date.now(),a,k:bK,ts:Date.now()});save();$('bA').value='';$('sIn').classList.remove('on');all();toast(`נוסף ✓ יש לך עכשיו ${fmt(wallet()[bK]||0,bK)}`);};
 $('xSave').onclick=()=>{const a=PN($('xA').value),b=PN($('xB').value);if(!(a>0)){$('xA').focus();return;}if(!(b>0)){$('xB').focus();return;}if(xF===xT){toast('בחר שני מטבעות שונים');return;}
  const fi=feeInfo();if(fi&&fi.pc>(fi.live?6:12)&&!xArm){xArm=1;$('xSave').textContent='⚠️ בכל זאת לשמור?';try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}return;}
  XC.push({id:Date.now(),fa:a,fk:xF,ta:b,tk:xT,loss:conv(a,xF,'ILS')-conv(b,xT,'ILS'),ts:Date.now()});save();$('sXc').classList.remove('on');const tk=xT;$('xA').value='';$('xB').value='';feePrev();all();toast(`ההמרה נשמרה ✓ יש לך ${fmt(wallet()[tk]||0,tk)}`);};
-$('v-x').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){expV();if(o.dataset.open==='in'){$('bA').value='';openSh('sIn');setTimeout(()=>$('bA').focus(),60);}else{$('xA').value='';$('xB').value='';feePrev();openSh('sXc');setTimeout(()=>$('xA').focus(),60);}}});
+$('v-x').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){expV();if(o.dataset.open==='in'){$('bA').value='';helpAll();openSh('sIn');setTimeout(()=>$('bA').focus(),60);}else{$('xA').value='';$('xB').value='';feePrev();helpAll();openSh('sXc');setTimeout(()=>$('xA').focus(),60);}}});
 for(const id of ['sIn','sXc'])$(id).addEventListener('click',e=>{if(e.target===$(id)||e.target.closest('[data-close]'))$(id).classList.remove('on');});
 $('v-x').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const A={EX,BR,XC}[b.dataset.arr];const i=A.findIndex(x=>String(x.id)===b.dataset.id);if(i<0)return;
  lastDel={arr:b.dataset.arr,e:A[i],i};A.splice(i,1);save();all();toast('נמחק',1);});
