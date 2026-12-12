@@ -178,6 +178,7 @@ h3.h{font-size:16px;margin:0 0 6px}
 </div>
 <div class="card" style="margin-top:10px"><h3 class="h">🧾 מה עשיתי עם הכסף</h3><div id="mvL"></div></div>
 <details class="card sec" style="margin-top:10px;padding:2px 14px"><summary>📊 לאן הלך הכסף (לפי קטגוריה)</summary><div class="cats" id="cats" style="padding-bottom:10px"></div></details>
+<button class="btn org" id="repB" type="button" style="width:100%;margin-top:10px;min-height:60px;font-size:18px">🧳 דוח גמר טיול</button>
 <button class="btn" id="xls" type="button" style="width:100%;margin-top:10px;min-height:58px;background:#1d8f4e">📤 שלח דוח באקסל (וואטסאפ / מייל)</button>
 <div class="locb"><span id="locT"></span><button class="btn alt" id="locB" type="button" style="min-height:44px;font-size:14px"></button></div>
 <button class="btn alt" id="newT" type="button" style="width:100%;margin-top:10px">🧳 התחל טיול חדש (מחיקת הכול)</button>
@@ -393,6 +394,26 @@ h3.h{font-size:16px;margin:0 0 8px}
 <div class="sh-top"><h3 id="det-t">פרטי ההוצאה</h3><button class="x" type="button" data-close aria-label="סגור">×</button></div>
 <div id="detB"></div>
 </div></div>
+<style>
+@media print{body>*:not(#rep){display:none!important}#rep{position:static;display:block!important;overflow:visible}#rep .dh .x,#rep .racts{display:none}}
+.rp .sec2{background:var(--card);border-radius:18px;padding:14px;margin-top:10px;box-shadow:0 4px 14px rgb(0 40 120/.07)}
+.rp h4{margin:0 0 8px;font-size:17px}
+.rhero{background:linear-gradient(150deg,#ff8a1f,#ff6a3d);color:#fff;border-radius:20px;padding:16px;text-align:center}
+.rhero .f{font-size:40px;line-height:1}.rhero h3{margin:4px 0 2px;font-size:22px}.rhero small{opacity:.92;font-size:14px}
+.rhero b{display:block;font-size:40px;font-weight:800;direction:ltr;margin-top:8px;line-height:1.1}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.kp div{background:var(--card);border-radius:14px;padding:10px 6px;text-align:center;box-shadow:0 4px 14px rgb(0 40 120/.07)}
+.kp small{display:block;color:var(--mute);font-size:12px}.kp b{font-size:18px;direction:ltr;white-space:nowrap}
+.rrow{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:8px;align-items:center;margin:7px 0;font-size:15px}
+.rrow .bar{height:12px;border-radius:99px;background:var(--soft);overflow:hidden}.rrow .bar span{display:block;height:100%}
+.rrow b{direction:ltr;white-space:nowrap}.rrow i{font-style:normal;color:var(--mute);font-size:12px;margin-inline-start:4px}
+.rl{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.rl:last-child{border:0}
+.rl b{direction:ltr;white-space:nowrap}.rl small{color:var(--mute);display:block;font-size:12px}
+.racts{display:grid;gap:8px;margin-top:12px}
+</style>
+<div class="dash rp" id="rep" role="dialog" aria-modal="true" aria-labelledby="rp-t">
+<div class="dh"><b id="rp-t">🧳 דוח גמר טיול</b><button class="x" id="rpX" type="button" aria-label="סגור">×</button></div>
+<div class="dbody" id="rpB"></div></div>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo" type="button">בטל</button></div>
 
 <script>
@@ -495,7 +516,7 @@ const num=()=>{const v=PN($('amt').value);return isFinite(v)?v:0};
 const ok=k=>k&&UNITS().some(u=>u.k===k);
 
 /* ---------- data ---------- */
-const CATS=[['food','🍽️','אוכל'],['shop','🛍️','קניות'],['trans','🚕','תחבורה'],['fun','🎡','אטרקציות'],['sleep','🏨','לינה'],['org','🧭','מארגן הטיול'],['other','📦','אחר']];
+const CATS=[['food','🍽️','אוכל'],['shop','🛍️','קניות'],['trans','🚕','תחבורה'],['fun','🎡','אטרקציות'],['sleep','🏨','לינה'],['flight','✈️','טיסות'],['org','🧭','מארגן הטיול'],['other','📦','אחר']];
 let CUST=G('tr-cust')||[];
 const SUG=[['🎁','מתנות'],['💊','בית מרקחת'],['📱','סים ואינטרנט'],['💁','טיפים'],['☕','קפה ומאפה'],['🧺','כביסה'],['🛡️','ביטוח'],['🍺','בילויים'],['⛽','דלק'],['🅿️','חניה']];
 const catOf=c=>{if(c&&c.startsWith('x:')){const n=c.slice(2),f=CUST.find(x=>x.n===n);return [c,f?f.i:'🏷️',n];}return CATS.find(x=>x[0]===c)||CATS[CATS.length-1];};
@@ -548,6 +569,7 @@ function table(){const one=conv(1,'USD',ctry.k);const p=Math.pow(10,Math.max(0,M
 function qaEq(){const a=PN($('eA').value),W=wallet();$('eW').textContent=a>0?sayText(a,eK):'';const parts=[];if(a>0&&eK!=='ILS')parts.push('≈ '+fmt(conv(a,eK,'ILS'),'ILS'));
  if(BR.length&&eP==='cash'){if(a>0){const r=payFrom(a,eK,W),h=W[r.pk]||0;parts.push((r.pk!==eK?'ייגרע מה'+cnOf(r.pk)+': ':'')+'יש לך '+fmt(h,r.pk)+' ← יישאר '+fmt(h-r.pa,r.pk));}
   else parts.push('יש לך '+fmt(W[eK]||0,eK));}
+ if(eP==='card')parts.push('💳 באשראי – לא יורד מהמזומן');
  $('eEq').textContent=parts.join('  ·  ');}
 function qaRender(){if(!ok(eK))eK=ctry.k;miniK('eK',eK);
  for(const b of $('eP').children)b.setAttribute('aria-pressed',b.dataset.p===eP);
@@ -742,6 +764,40 @@ function detV(id){const x=EX.find(e=>String(e.id)===String(id));if(!x)return;con
 $('mvL').addEventListener('click',e=>{if(e.target.closest('.del'))return;const r=e.target.closest('.mv.det');if(!r)return;detV(r.dataset.id);$('sDet').classList.add('on');});
 $('sDet').addEventListener('click',e=>{if(e.target===$('sDet')||e.target.closest('[data-close]'))$('sDet').classList.remove('on');});
 
+/* ---------- end-of-trip report ---------- */
+function tripStats(){const t=totals(),L=ctry.k;
+ const ev=[...BR.map(x=>x.ts||x.id),...XC.map(x=>x.ts),...EX.map(x=>x.ts)].filter(Boolean).sort((a,b)=>a-b);
+ const d0=ev.length?new Date(ev[0]):null,d1=ev.length?new Date(ev[ev.length-1]):null;
+ const days=d0?Math.max(1,Math.round((new Date(d1.toDateString())-new Date(d0.toDateString()))/864e5)+1):0;
+ const total=t.spentEx+t.fees,cash=EX.filter(e=>(e.p||'cash')==='cash').reduce((a,e)=>a+e.ils,0),card=EX.filter(e=>e.p==='card').reduce((a,e)=>a+e.ils,0);
+ const cats=allCats().map(c=>{const xs=EX.filter(e=>e.c===c[0]);return {c,v:xs.reduce((a,e)=>a+e.ils,0),n:xs.length};}).filter(x=>x.v>0);
+ if(t.fees>0)cats.push({c:['fee','💱','עמלות המרה'],v:t.fees,n:XC.length});cats.sort((a,b)=>b.v-a.v);
+ const byDay={};EX.forEach(e=>{const k=new Date(e.ts).toDateString();byDay[k]=(byDay[k]||0)+e.ils;});
+ const daysL=Object.keys(byDay).sort((a,b)=>new Date(a)-new Date(b)).map(k=>({d:new Date(k),v:byDay[k]}));
+ const top=EX.slice().sort((a,b)=>b.ils-a.ils).slice(0,5);
+ return {t,L,d0,d1,days,total,cash,card,cats,daysL,top};}
+const dShort=d=>d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'});
+function repV(){const R=tripStats(),I=v=>fmt(v,'ILS'),pc=v=>R.total?Math.round(v/R.total*100):0;let h='';
+ h+=`<div class="rhero"><div class="f">${ctry.f}</div><h3>הטיול ל${esc(ctry.n)}</h3><small>${R.d0?esc(dShort(R.d0))+' – '+esc(dShort(R.d1))+' · '+R.days+' ימים':'עוד אין נתונים'}</small><b>${esc(I(R.total))}</b><small>סה"כ עלות הטיול · ≈ ${esc(fmt(conv(R.total,'ILS','USD'),'USD'))}</small></div>`;
+ h+=`<div class="kp"><div><small>💵 במזומן</small><b>${esc(I(R.cash))}</b></div><div><small>💳 באשראי</small><b>${esc(I(R.card))}</b></div><div><small>📅 ממוצע ליום</small><b>${esc(I(R.days?R.total/R.days:0))}</b></div></div>`;
+ h+=`<div class="sec2"><h4>📊 לפי קטגוריה</h4>${R.cats.length?R.cats.map((x,j)=>`<div class="rrow"><span>${x.c[1]} ${esc(x.c[2])}<i>×${x.n}</i></span><div class="bar"><span style="width:${R.cats[0].v?x.v/R.cats[0].v*100:0}%;background:${PAL[j%PAL.length]}"></span></div><b>${esc(I(x.v))} <i>${pc(x.v)}%</i></b></div>`).join(''):'<p class="empty">אין הוצאות</p>'}</div>`;
+ const w=R.t.w,keys=R.t.keys;
+ h+=`<div class="sec2"><h4>👛 המזומן</h4><div class="rl"><span>הבאתי לטיול</span><b>${esc(I(R.t.brought))}</b></div><div class="rl"><span>הוצאתי במזומן</span><b>${esc(I(R.cash))}</b></div><div class="rl"><span>עמלות המרה</span><b>${esc(I(R.t.fees))}</b></div>${keys.map(k=>`<div class="rl"><span>נשאר ב${esc(cnOf(k))}<small>${k==='ILS'?'':'≈ '+esc(I(conv(w[k],k,'ILS')))}</small></span><b>${esc(fmt(w[k],k))}</b></div>`).join('')}<div class="rl"><span><b>סה"כ נשאר במזומן</b></span><b>${esc(I(R.t.left))}</b></div></div>`;
+ if(R.daysL.length){const mx=Math.max(...R.daysL.map(x=>x.v));h+=`<div class="sec2"><h4>📅 הוצאות לפי יום</h4>${R.daysL.map(x=>`<div class="rrow"><span>${esc(x.d.toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'}))}</span><div class="bar"><span style="width:${x.v/mx*100}%;background:var(--sky)"></span></div><b>${esc(I(x.v))}</b></div>`).join('')}</div>`;}
+ if(R.top.length)h+=`<div class="sec2"><h4>🏆 ההוצאות הגדולות</h4>${R.top.map(e=>{const c=catOf(e.c);return `<div class="rl"><span>${c[1]} ${esc(e.n||c[2])}<small>${esc(dShort(new Date(e.ts)))}${e.place?' · 📍 '+esc(e.place):''}${e.p==='card'?' · 💳':''}</small></span><b>${esc(I(e.ils))}<small style="text-align:left">${esc(fmt(e.a,e.k))}</small></b></div>`;}).join('')}</div>`;
+ h+=`<div class="racts"><button class="btn org" id="rpShare" type="button" style="min-height:56px">💬 שלח סיכום בוואטסאפ</button><button class="btn" id="rpXls" type="button" style="min-height:56px;background:#1d8f4e">📤 שלח באקסל</button><button class="btn alt" id="rpPrint" type="button">🖨️ הדפס / שמור PDF</button></div>`;
+ $('rpB').innerHTML=h;
+ $('rpShare').onclick=shareSummary;$('rpXls').onclick=()=>$('xls').click();$('rpPrint').onclick=()=>{try{window.print()}catch(e){toast('הדפסה לא זמינה כאן')}};}
+function summaryText(){const R=tripStats(),I=v=>fmt(v,'ILS');
+ let t=`🧳 סיכום הטיול ל${ctry.n} ${ctry.f}\n`;if(R.d0)t+=`📅 ${dShort(R.d0)} – ${dShort(R.d1)} (${R.days} ימים)\n`;
+ t+=`💰 סה"כ: ${I(R.total)}\n💵 מזומן ${I(R.cash)} · 💳 אשראי ${I(R.card)}\n📅 ממוצע ליום: ${I(R.days?R.total/R.days:0)}\n\n📊 לפי קטגוריה:\n`;
+ R.cats.forEach(x=>{t+=`${x.c[1]} ${x.c[2]}: ${I(x.v)}\n`;});t+=`\n👛 נשאר במזומן: ${I(R.t.left)}`;return t;}
+function shareSummary(){const t=summaryText();
+ if(navigator.share){navigator.share({text:t}).catch(()=>{});return;}
+ window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');}
+$('repB').onclick=()=>{repV();$('rep').classList.add('on');};
+$('rpX').onclick=()=>$('rep').classList.remove('on');
+
 /* ---------- navigation ---------- */
 function go(v){view=v;for(const k of ['c','x','r','t']){$('v-'+k).hidden=k!==v;$('n-'+k).setAttribute('aria-current',k===v);}S('tr-tab',v);window.scrollTo(0,0);}
 function all(){head();chips();render();table();expV();ratesV();tipsV();}
@@ -757,7 +813,7 @@ function closeS(){$('ov').classList.remove('on');}
 $('gear').onclick=openS;$('close').onclick=closeS;
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeS();});
 $('qa').addEventListener('click',e=>{if(e.target===$('qa'))closeQA();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAll();$('dash').classList.remove('on');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAll();$('dash').classList.remove('on');$('rep').classList.remove('on');}});
 $('q').addEventListener('input',list);
 $('list').addEventListener('click',e=>{const b=e.target.closest('.ct');if(!b)return;ctry=C.find(c=>c.n===b.dataset.n);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);all();closeS();});
 $('msave').onclick=()=>{const v=PN($('mrate').value);if(v>0){manual[ctry.k]=v;S('tr-manual',manual);all();list();toast('השער נשמר ✓');}};
@@ -820,6 +876,8 @@ function buildWB(){
  allCats().forEach(c=>{const v=EX.filter(e=>e.c===c[0]).reduce((a,e)=>a+e.ils,0);if(v>0)sum.push([c[2],'','',r2(v)]);});
  if(t.fees>0)sum.push(['עמלות המרה','','',r2(t.fees)]);
  sum.push(['סה"כ הוצאתי','','',r2(t.spentEx+t.fees)]);
+ {const R=tripStats();sum.push([],['דוח גמר טיול'],['תאריכים',R.d0?dShort(R.d0)+' – '+dShort(R.d1):'','ימים',R.days],['שולם במזומן','','',r2(R.cash)],['שולם באשראי','','',r2(R.card)],['ממוצע ליום','','',r2(R.days?R.total/R.days:0)],[],['הוצאות לפי יום','','','בשקלים']);
+  R.daysL.forEach(x=>sum.push([x.d.toLocaleDateString('he-IL'),'','',r2(x.v)]));}
  const mv=[['תאריך','שעה','סוג','תיאור','קטגוריה','תשלום','סכום','מטבע','בשקלים','מקום','כתובת','מפה']];
  const all=[...BR.map(x=>({ts:x.ts||x.id,a:'BR',x})),...XC.map(x=>({ts:x.ts,a:'XC',x})),...EX.map(x=>({ts:x.ts,a:'EX',x}))].sort((a,b)=>a.ts-b.ts);
  all.forEach(({ts,a,x})=>{
