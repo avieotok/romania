@@ -296,6 +296,13 @@ h3.h{font-size:16px;margin:0 0 8px}
 .hw em{display:block;font-style:normal;color:var(--red);font-weight:700;margin-top:4px}
 .spk{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--sky);color:#fff;font-size:20px}
 .hbox:empty{display:none}
+#xB::placeholder{color:var(--mute);opacity:.45;font-size:20px;font-weight:500}
+.rec{background:light-dark(#fff6e8,#2e2108);border:2px solid var(--org);border-radius:14px;padding:10px;font-size:15px;line-height:1.35}
+.rec .rt{display:flex;gap:10px;align-items:flex-start}.rec b{font-size:17px}.rec small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.rec .lv{display:grid;gap:4px;margin-top:8px;font-size:14px;font-weight:700}
+.rec .lv span{border-radius:8px;padding:4px 8px}
+.rec .g{background:light-dark(#dff7ef,#0d3a2c);color:light-dark(#0b6b4b,#8ff0c8)}.rec .m{background:light-dark(#fff4d6,#3d3008);color:light-dark(#7a5a00,#ffd96a)}.rec .b{background:light-dark(#ffe1e1,#4a1414);color:light-dark(#b02020,#ffb3b3)}
+.rec .nt{margin-top:6px}
 </style>
 <div class="ov" id="sIn" role="dialog" aria-modal="true" aria-labelledby="in-t"><div class="sheet">
 <div class="sh-top"><h3 id="in-t">➕ הוספתי כסף לארנק</h3><button class="x" type="button" data-close aria-label="סגור">×</button></div>
@@ -313,6 +320,7 @@ h3.h{font-size:16px;margin:0 0 8px}
 <div class="mini" id="xF"></div><p class="has" id="xHas"></p>
 <div class="arrow">⬇️</div>
 <p class="lbl">קיבלתי:</p>
+<div class="hbox" id="xBr"></div>
 <input class="in big" id="xB" type="text" inputmode="decimal" placeholder="כמה קיבלתי" style="font-size:30px">
 <div class="hbox" id="xBw"></div>
 <div class="mini" id="xT"></div>
@@ -566,7 +574,15 @@ function helpBox(inId,boxId,k,expect){const a=PN($(inId).value),box=$(boxId);
  box.innerHTML=h+'</div></div>';}
 document.addEventListener('click',e=>{const b=e.target.closest('.spk');if(b)speak(b.dataset.say);});
 
-function helpAll(){const a=PN($('xA').value);helpBox('xA','xAw',xF,0);helpBox('xB','xBw',xT,a>0&&xF!==xT?conv(a,xF,xT):0);helpBox('bA','bAw',bK,0);}
+function recBox(){const a=PN($('xA').value),box=$('xBr');
+ if(!(a>0)||xF===xT){box.innerHTML='';$('xB').placeholder='כמה קיבלתי';return;}
+ const fair=conv(a,xF,xT),lv=isLive(xF)&&isLive(xT),OK=lv?3:5,MID=lv?6:12;
+ const R=n=>{const m=Math.pow(10,Math.max(0,String(Math.floor(n)).length-4));return Math.round(n/m)*m;};
+ const good=R(fair*(1-OK/100)),min=R(fair*(1-MID/100)),di=digitsInfo(fair);
+ $('xB').placeholder='הקלד כמה קיבלת בפועל';
+ box.innerHTML=`<div class="rec"><div class="rt"><button type="button" class="spk" data-say="${esc('מגיע לך בערך '+sayText(Math.round(fair),xT))}" aria-label="הקרא">🔊</button><div>💡 <b>מגיע לך בערך: ${esc(Math.round(fair).toLocaleString('en-US'))} ${esc(cnOf(xT))}</b><small>(${esc(heWords(Math.round(fair),femCur(xT)))} · ${di.d} ספרות)</small></div></div>
+ <div class="lv"><span class="g">👍 עסקה טובה: ${esc(good.toLocaleString('en-US'))} ומעלה</span><span class="m">🙂 סביר: ${esc(min.toLocaleString('en-US'))} – ${esc(good.toLocaleString('en-US'))}</span><span class="b">⚠️ פחות מ-${esc(min.toLocaleString('en-US'))} – לא לקחת!</span></div>${lv?'':'<small class="nt">השוואה לשער משוער – כשיש אינטרנט זה מדויק יותר</small>'}</div>`;}
+function helpAll(){const a=PN($('xA').value);recBox();helpBox('xA','xAw',xF,0);helpBox('xB','xBw',xT,a>0&&xF!==xT?conv(a,xF,xT):0);helpBox('bA','bAw',bK,0);}
 for(const id of ['xA','xB','bA']){$(id).addEventListener('input',helpAll);$(id).addEventListener('blur',()=>{const v=PN($(id).value);if(v>0)$(id).value=v.toLocaleString('en-US',{maximumFractionDigits:2});});}
 
 /* ---------- navigation ---------- */
