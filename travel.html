@@ -168,6 +168,7 @@ h3.h{font-size:16px;margin:0 0 6px}
 </div>
 <div class="card" style="margin-top:10px"><h3 class="h">🧾 מה עשיתי עם הכסף</h3><div id="mvL"></div></div>
 <details class="card sec" style="margin-top:10px;padding:2px 14px"><summary>📊 לאן הלך הכסף (לפי קטגוריה)</summary><div class="cats" id="cats" style="padding-bottom:10px"></div></details>
+<button class="btn" id="xls" type="button" style="width:100%;margin-top:10px;min-height:58px;background:#1d8f4e">📤 שלח דוח באקסל (וואטסאפ / מייל)</button>
 <button class="btn alt" id="newT" type="button" style="width:100%;margin-top:10px">🧳 התחל טיול חדש (מחיקת הכול)</button>
 <p class="src">הנתונים נשמרים רק בטלפון הזה</p>
 </section>
@@ -179,6 +180,36 @@ h3.h{font-size:16px;margin:0 0 6px}
 .t-m{background:light-dark(#e6f8f5,#0b2f33)}.t-f{background:light-dark(#fff1e3,#3a240c)}.t-e{background:light-dark(#eaf2ff,#0c1a3e)}.t-g{background:light-dark(#f5f0ff,#1f1640)}
 .foods{display:flex;flex-wrap:wrap;gap:6px}.foods span{background:var(--card);border-radius:999px;padding:5px 12px;font-weight:500;font-size:15px}
 </style>
+<section id="v-r" hidden>
+<style>
+.cv{display:grid;gap:8px}
+.cvr{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:16px;padding:6px 6px 6px 10px;background:var(--card)}
+.cvr:focus-within{border-color:var(--org);box-shadow:0 0 0 3px rgb(255 138 31/.25)}
+.cvr .sy{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:800;background:var(--soft);color:var(--sky);flex:none}
+.cvr.loc .sy{background:var(--teal);color:#fff}
+.cvr .nm{width:5.2em;font-weight:700;line-height:1.15}.cvr .nm small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.cvr input{flex:1;width:100%;border:0;background:transparent;font-size:26px;font-weight:800;text-align:left;direction:ltr;min-height:48px;outline:none}
+.qa2{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.qa2 button{min-height:40px;padding:0 12px;border:2px solid var(--line);border-radius:999px;background:transparent;font-weight:700;font-size:14px}
+.mx{width:100%;border-collapse:separate;border-spacing:4px;margin-top:4px}
+.mx th{font-size:13px;color:var(--mute);font-weight:700;padding:4px}
+.mx td{background:var(--soft);border-radius:10px;padding:10px 4px;text-align:center;direction:ltr;font-weight:700;font-size:15px;white-space:nowrap}
+.mx td.d{background:transparent;color:var(--mute)}
+.mx th.rh{text-align:right}
+.mx button{all:unset;cursor:pointer;display:block;width:100%;font-weight:800;color:var(--sky);padding:6px 2px;text-align:right}
+.up{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h3.h{font-size:16px;margin:0 0 8px}
+</style>
+<div class="card"><h3 class="h">🔄 המרה חופשית – הקלד בכל שורה</h3>
+<div class="cv" id="cv"></div>
+<div class="qa2" id="qa2"></div>
+</div>
+<div class="card" style="margin-top:10px"><h3 class="h">📊 טבלת שערים</h3>
+<p class="src" style="margin:0 0 4px;text-align:right">כל שורה: כמה מקבלים על 1 ממטבע השורה. נגיעה בשם המטבע ממלאת אותו למעלה.</p>
+<div style="overflow-x:auto"><table class="mx" id="mx"></table></div>
+</div>
+<div class="card" style="margin-top:10px"><div class="up"><p class="src" id="rsrc" style="margin:0;text-align:right;flex:1"></p><button class="btn" id="rUp" type="button" style="min-height:44px;font-size:15px">🔄 עדכן שערים</button></div></div>
+</section>
 <section id="v-t" hidden></section>
 </main>
 
@@ -195,8 +226,8 @@ h3.h{font-size:16px;margin:0 0 6px}
 <button class="nb" id="n-c" type="button" aria-current="true"><span>🧮</span>מחשבון</button>
 <button class="nb" id="n-x" type="button"><span>👛</span>ארנק</button>
 <button class="nb plus" id="n-plus" type="button"><span>＋</span>הוצאה</button>
+<button class="nb" id="n-r" type="button"><span>💱</span>שערים</button>
 <button class="nb" id="n-t" type="button"><span>💡</span>המלצות</button>
-<button class="nb" id="n-g" type="button"><span>🌍</span>מדינה</button>
 </div></nav>
 
 <style>
@@ -474,9 +505,31 @@ function tipsV(){const t=T[ctry.n],ul=a=>'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').
   h+=`<div class="tcard t-m"><h3>💰 כסף והמרה ב${esc(ctry.n)}</h3>${ul(m)}</div><div class="tcard t-f"><h3>🍽️ מה לאכול</h3><div class="foods">${f.map(x=>'<span>'+esc(x)+'</span>').join('')}</div></div><div class="tcard t-e"><h3>🤝 כללי התנהגות</h3>${ul(e)}</div>`;}
  h+=`<div class="tcard t-g"><h3>✈️ טיפים לכל טיול</h3>${ul(GEN)}</div><p class="src">המלצות כלליות – כדאי לבדוק עדכונים לפני הנסיעה</p>`;$('v-t').innerHTML=h;}
 
+/* ---------- rates ---------- */
+let cvK=null,cvV=100;
+const rf=(v,k)=>{const u=UNITS().find(x=>x.k===k)||{s:k};const a=Math.abs(v);const t=a>=100?v.toLocaleString('en-US',{maximumFractionDigits:0}):a>=1?v.toLocaleString('en-US',{maximumFractionDigits:2}):Number(v.toPrecision(3)).toString();return /^[A-Za-z]/.test(u.s)&&u.s.length>1?t+' '+u.s:u.s+t;};
+const nf=n=>{const a=Math.abs(n);return n.toLocaleString('en-US',{maximumFractionDigits:a>=1000?0:a>=1?2:4});};
+function cvFill(skip){for(const u of UNITS()){if(u.k===skip)continue;const el=$('cv-'+u.k);if(el)el.value=cvV>0?nf(conv(cvV,cvK,u.k)):'';}}
+function ratesV(){
+ if(!ok(cvK))cvK=ctry.k;const U=UNITS(),symOf=u=>u.s.length>2?u.k.slice(0,1):u.s;
+ $('cv').innerHTML=U.map(u=>`<label class="cvr ${u.k===ctry.k?'loc':''}"><span class="sy">${esc(symOf(u))}</span><span class="nm">${esc(u.cn)}<small>${u.k}</small></span><input id="cv-${u.k}" data-k="${u.k}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(u.cn)}"></label>`).join('');
+ $('cv-'+cvK).value=cvV>0?nf(cvV):'';cvFill(cvK);
+ const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(conv(1,'USD',ctry.k)))));
+ $('qa2').innerHTML=[1,10,100,1000].map(x=>x*p).map(v=>`<button type="button" data-v="${v}">${esc(rf(v,ctry.k))}</button>`).join('')+`<button type="button" data-v="0">✕ נקה</button>`;
+ $('mx').innerHTML='<tr><th></th>'+U.map(u=>`<th>${esc(u.cn)}</th>`).join('')+'</tr>'+U.map(r=>`<tr><th class="rh"><button type="button" data-k="${r.k}">1 ${esc(r.cn)}</button></th>`+U.map(c=>c.k===r.k?'<td class="d">—</td>':`<td>${esc(rf(conv(1,r.k,c.k),c.k))}</td>`).join('')+'</tr>').join('');
+ const src=manual[ctry.k]?'שער ידני ל'+ctry.cn:(live&&live.rates?'שערים מהאינטרנט, עודכנו '+live.date:'שערים משוערים – לא היה חיבור לאינטרנט');
+ $('rsrc').textContent=src;
+}
+$('cv') && 0;
+document.addEventListener('input',e=>{const el=e.target;if(!el.id||!el.id.startsWith('cv-'))return;cvK=el.dataset.k;const v=PN(el.value);cvV=v>0?v:0;cvFill(cvK);});
+document.addEventListener('focusout',e=>{const el=e.target;if(el.id&&el.id.startsWith('cv-')&&cvV>0&&el.dataset.k===cvK)el.value=nf(cvV);});
+document.addEventListener('click',e=>{
+ const q=e.target.closest('#qa2 button');if(q){cvK=ctry.k;cvV=+q.dataset.v;ratesV();return;}
+ const m=e.target.closest('#mx button');if(m){cvK=m.dataset.k;cvV=1;ratesV();$('cv-'+cvK).focus();}});
+
 /* ---------- navigation ---------- */
-function go(v){view=v;for(const k of ['c','x','t']){$('v-'+k).hidden=k!==v;$('n-'+k).setAttribute('aria-current',k===v);}S('tr-tab',v);window.scrollTo(0,0);}
-function all(){head();chips();render();table();expV();tipsV();}
+function go(v){view=v;for(const k of ['c','x','r','t']){$('v-'+k).hidden=k!==v;$('n-'+k).setAttribute('aria-current',k===v);}S('tr-tab',v);window.scrollTo(0,0);}
+function all(){head();chips();render();table();expV();ratesV();tipsV();}
 
 /* ---------- country sheet ---------- */
 function list(){const q=$('q').value.trim();
@@ -500,7 +553,7 @@ $('clr').onclick=()=>{$('amt').value='';render();$('amt').focus();};
 $('buy').onclick=()=>openQA(num(),cur);
 $('n-c').onclick=()=>go('c');$('n-x').onclick=()=>go('x');$('n-t').onclick=()=>go('t');
 $('n-plus').onclick=()=>openQA(view==='c'?num():0,view==='c'?cur:null);
-$('pill').onclick=()=>go('x');$('n-g').onclick=openS;
+$('pill').onclick=()=>go('x');$('n-r').onclick=()=>go('r');
 $('qaX').onclick=closeQA;
 $('eA').addEventListener('input',qaEq);
 $('eK').addEventListener('click',e=>{const b=e.target.closest('button');if(b){eK=b.dataset.k;S('tr-eK',eK);qaRender();}});
@@ -532,10 +585,49 @@ $('undo').onclick=()=>{if(!lastDel)return;
 $('newT').onclick=()=>{const lab='🧳 התחל טיול חדש (מחיקת הכול)';if(!newArm){newArm=1;$('newT').textContent='לחץ שוב לאישור – הכול יימחק';setTimeout(()=>{newArm=0;$('newT').textContent=lab;},4000);return;}
  newArm=0;lastDel={all:[EX,BR,XC]};EX=[];BR=[];XC=[];save();$('newT').textContent=lab;all();toast('התחלנו טיול חדש',1);};
 
+/* ---------- excel export ---------- */
+function loadX(){if(window.XLSX)return Promise.resolve();
+ const tryU=u=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc);});
+ return tryU('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').catch(()=>tryU('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'));}
+function buildWB(){
+ const t=totals(),r2=n=>Math.round(n*100)/100,d=ts=>new Date(ts);
+ const dd=ts=>d(ts).toLocaleDateString('he-IL'),tt=ts=>d(ts).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+ const sum=[['דוח הוצאות טיול – '+ctry.n],['תאריך הדוח',new Date().toLocaleDateString('he-IL')],[],['יתרה בארנק','סכום','מטבע','שווי בשקלים']];
+ t.keys.forEach(k=>sum.push([cnOf(k),r2(t.w[k]),k,r2(conv(t.w[k],k,'ILS'))]));
+ sum.push(['סה"כ בארנק','','',r2(t.left)],[],['הוצאות','','','בשקלים']);
+ CATS.forEach(c=>{const v=EX.filter(e=>e.c===c[0]).reduce((a,e)=>a+e.ils,0);if(v>0)sum.push([c[2],'','',r2(v)]);});
+ if(t.fees>0)sum.push(['עמלות המרה','','',r2(t.fees)]);
+ sum.push(['סה"כ הוצאתי','','',r2(t.spentEx+t.fees)]);
+ const mv=[['תאריך','שעה','סוג','תיאור','קטגוריה','תשלום','סכום','מטבע','בשקלים']];
+ const all=[...BR.map(x=>({ts:x.ts||x.id,a:'BR',x})),...XC.map(x=>({ts:x.ts,a:'XC',x})),...EX.map(x=>({ts:x.ts,a:'EX',x}))].sort((a,b)=>a.ts-b.ts);
+ all.forEach(({ts,a,x})=>{
+  if(a==='BR')mv.push([dd(ts),tt(ts),'הוספתי לארנק','','','מזומן',r2(x.a),x.k,r2(conv(x.a,x.k,'ILS'))]);
+  else if(a==='XC'){mv.push([dd(ts),tt(ts),'המרה – נתתי','','','מזומן',-r2(x.fa),x.fk,'']);mv.push([dd(ts),tt(ts),'המרה – קיבלתי','עמלה ≈ ₪'+r2(Math.max(0,x.loss)),'','מזומן',r2(x.ta),x.tk,'']);}
+  else{const c=CATS.find(y=>y[0]===x.c)||CATS[5];mv.push([dd(ts),tt(ts),'הוצאה',x.n||'',c[2],(x.p||'cash')==='card'?'אשראי':'מזומן',-r2(x.a),x.k,-r2(x.ils)]);}});
+ const wb=XLSX.utils.book_new();
+ const s1=XLSX.utils.aoa_to_sheet(sum);s1['!cols']=[{wch:18},{wch:14},{wch:8},{wch:14}];
+ const s2=XLSX.utils.aoa_to_sheet(mv);s2['!cols']=[{wch:11},{wch:7},{wch:15},{wch:22},{wch:11},{wch:8},{wch:14},{wch:7},{wch:11}];
+ XLSX.utils.book_append_sheet(wb,s1,'סיכום');XLSX.utils.book_append_sheet(wb,s2,'כל התנועות');
+ wb.Workbook={Views:[{RTL:true}]};return wb;}
+$('xls').onclick=async()=>{
+ if(!BR.length&&!EX.length){toast('אין עדיין נתונים לדוח');return;}
+ const btn=$('xls'),lab=btn.textContent;btn.textContent='⏳ מכין קובץ…';
+ try{await loadX();
+  const name=`הוצאות ${ctry.n} ${new Date().toLocaleDateString('he-IL').replace(/\./g,'-')}.xlsx`;
+  const data=XLSX.write(buildWB(),{bookType:'xlsx',type:'array'});
+  const file=new File([data],name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:'דוח הוצאות – '+ctry.n,text:'דוח הוצאות הטיול ל'+ctry.n});}catch(e){if(e&&e.name!=='AbortError')throw e;}
+  }else{const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('הקובץ ירד – אפשר לצרף אותו למייל או לוואטסאפ');}
+ }catch(e){toast('לא הצלחתי ליצור את הקובץ – בדוק חיבור לאינטרנט');}
+ btn.textContent=lab;};
+
 all();go(G('tr-tab')||'c');
 if(!G('tr-ctry'))setTimeout(openS,300);
-const today=new Date().toLocaleDateString('he-IL');
-if(!live||live.date!==today){fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{if(j&&j.rates){live={date:today,rates:j.rates};S('tr-live',live);all();}}).catch(()=>{});}
+function fetchRates(force){const today=new Date().toLocaleDateString('he-IL');if(!force&&live&&live.date===today)return Promise.resolve(false);
+ return fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{if(j&&j.rates){live={date:today+' '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}),rates:j.rates};live.day=today;S('tr-live',live);all();return true;}return false;});}
+if(!(live&&(live.day||live.date)===new Date().toLocaleDateString('he-IL')))fetchRates(true).catch(()=>{});
+$('rUp').onclick=()=>{const b=$('rUp');b.textContent='⏳ מעדכן…';fetchRates(true).then(okk=>toast(okk?'השערים עודכנו ✓':'לא הצלחתי לעדכן')).catch(()=>toast('אין חיבור – נשארים השערים הקודמים')).finally(()=>b.textContent='🔄 עדכן שערים');};
 }
 </script>
 </body>
