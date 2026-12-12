@@ -35,6 +35,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-of
 .big{font-size:30px;font-weight:800;text-align:center;direction:ltr}
 .btn{border:0;border-radius:14px;min-height:50px;padding:0 16px;font-weight:800;font-size:17px;background:var(--sky);color:#fff}
 .btn.org{background:var(--org)}.btn.alt{background:transparent;border:2px solid var(--line);color:var(--ink);font-weight:700}
+.spk{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--sky);color:#fff;font-size:20px}
 .src{font-size:12px;color:var(--mute);text-align:center;margin:8px 0 0}
 .empty{color:var(--mute);text-align:center;padding:12px 0;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -65,8 +66,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-of
 
 <style>
 .aw{position:relative}
-.amt{width:100%;font-size:clamp(30px,9vw,42px);font-weight:800;padding:8px 84px 8px 12px;border:2px solid var(--line);border-radius:16px;background:transparent;text-align:center;direction:ltr;min-height:72px}
+.amt{width:100%;font-size:clamp(28px,8.5vw,42px);font-weight:800;padding:8px 84px 8px 60px;border:2px solid var(--line);border-radius:16px;background:transparent;text-align:center;direction:ltr;min-height:72px}
 .amt:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgb(255 138 31/.45)}
+.sIn{position:absolute;inset-inline-start:8px;top:50%;transform:translateY(-50%)}
+.words{margin:6px 4px 0;font-size:14px;color:var(--mute);text-align:center;min-height:1.2em}
 .clr{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);min-height:44px;padding:0 12px;border:0;border-radius:10px;background:var(--soft);font-weight:700;font-size:14px}
 .lab{font-size:14px;color:var(--mute);margin:0 2px 6px}
 .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:6px;margin-top:10px}
@@ -88,7 +91,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-of
 <section id="v-c">
 <div class="card">
 <p class="lab">כמה כתוב על המחיר?</p>
-<div class="aw"><input id="amt" class="amt" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="סכום"><button class="clr" id="clr" type="button">✕ נקה</button></div>
+<div class="aw"><input id="amt" class="amt" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="סכום"><button class="spk sIn" id="spkAmt" type="button" aria-label="הקרא">🔊</button><button class="clr" id="clr" type="button">✕ נקה</button></div>
+<p class="words" id="amtW"></p>
 <div class="chips" id="chips" role="group" aria-label="באיזה מטבע"></div>
 <div class="hero"><small id="heroN">בשקלים</small><b id="heroV">₪0</b></div>
 <div class="subs" id="subs"></div>
@@ -189,6 +193,7 @@ h3.h{font-size:16px;margin:0 0 6px}
 .cvr .sy{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:800;background:var(--soft);color:var(--sky);flex:none}
 .cvr.loc .sy{background:var(--teal);color:#fff}
 .cvr .nm{width:5.2em;font-weight:700;line-height:1.15}.cvr .nm small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.cvs{width:40px;height:40px;font-size:17px}
 .cvr input{flex:1;width:100%;border:0;background:transparent;font-size:26px;font-weight:800;text-align:left;direction:ltr;min-height:48px;outline:none}
 .qa2{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .qa2 button{min-height:40px;padding:0 12px;border:2px solid var(--line);border-radius:999px;background:transparent;font-weight:700;font-size:14px}
@@ -267,7 +272,7 @@ h3.h{font-size:16px;margin:0 0 8px}
 <div class="ov" id="qa" role="dialog" aria-modal="true" aria-labelledby="qa-t">
 <div class="sheet">
 <div class="sh-top"><h3 id="qa-t">➕ הוצאה חדשה</h3><button class="x" id="qaX" type="button" aria-label="סגור">×</button></div>
-<input class="in big" id="eA" type="text" inputmode="decimal" placeholder="כמה שילמתי?" style="font-size:36px;min-height:64px">
+<div class="aw"><input class="in big" id="eA" type="text" inputmode="decimal" placeholder="כמה שילמתי?" style="font-size:34px;min-height:64px;padding-inline:60px"><button class="spk sIn" id="spkE" type="button" aria-label="הקרא">🔊</button></div>
 <p class="eq" id="eEq"></p>
 <div class="mini" id="eK"></div>
 <div class="seg" id="eP"><button type="button" data-p="cash">💵 מזומן</button><button type="button" data-p="card">💳 אשראי</button></div>
@@ -512,6 +517,7 @@ function render(){
  const heroK=cur==='ILS'?ctry.k:'ILS';
  $('heroN').textContent=cur==='ILS'?'ב'+cnOf(ctry.k):'בשקלים';$('heroV').textContent=fmt(conv(v,cur,heroK),heroK);
  $('subs').innerHTML=other.filter(u=>u.k!==heroK).map(u=>`<div><small>${esc(u.cn)}</small><b>${esc(fmt(conv(v,cur,u.k),u.k))}</b></div>`).join('');
+ $('amtW').textContent=v>0?sayText(v,cur):'';
  const src=manual[ctry.k]?'שער ידני':(live&&live.rates&&live.rates[ctry.k]?'שער מהאינטרנט, '+live.date:'שער משוער (בלי אינטרנט)');
  $('src').textContent=src+' · 1 דולר = '+perUSD(ctry.k).toLocaleString('he-IL',{maximumFractionDigits:4})+' '+ctry.cn;
 }
@@ -587,7 +593,7 @@ const nf=n=>{const a=Math.abs(n);return n.toLocaleString('en-US',{maximumFractio
 function cvFill(skip){for(const u of UNITS()){if(u.k===skip)continue;const el=$('cv-'+u.k);if(el)el.value=cvV>0?nf(conv(cvV,cvK,u.k)):'';}}
 function ratesV(){
  if(!ok(cvK))cvK=ctry.k;const U=UNITS(),symOf=u=>u.s.length>2?u.k.slice(0,1):u.s;
- $('cv').innerHTML=U.map(u=>`<label class="cvr ${u.k===ctry.k?'loc':''}"><span class="sy">${esc(symOf(u))}</span><span class="nm">${esc(u.cn)}<small>${u.k}</small></span><input id="cv-${u.k}" data-k="${u.k}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(u.cn)}"></label>`).join('');
+ $('cv').innerHTML=U.map(u=>`<label class="cvr ${u.k===ctry.k?'loc':''}"><span class="sy">${esc(symOf(u))}</span><span class="nm">${esc(u.cn)}<small>${u.k}</small></span><input id="cv-${u.k}" data-k="${u.k}" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(u.cn)}"><button class="spk cvs" type="button" data-cvk="${u.k}" aria-label="הקרא">🔊</button></label>`).join('');
  $('cv-'+cvK).value=cvV>0?nf(cvV):'';cvFill(cvK);
  const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(conv(1,'USD',ctry.k)))));
  $('qa2').innerHTML=[1,10,100,1000].map(x=>x*p).map(v=>`<button type="button" data-v="${v}">${esc(rf(v,ctry.k))}</button>`).join('')+`<button type="button" data-v="0">✕ נקה</button>`;
@@ -621,7 +627,7 @@ function heWords(num,fem){num=Math.floor(Math.abs(num));if(num===0)return 'אפ�
  if(U){const t=g3(U,fem);if(t.length>1)vav(t);else if(groups.length)t[0]='ו'+t[0];groups.push(t);}
  return groups.map(g=>g.join(' ')).join(' ');}
 const femCur=k=>/^(לירה|קורונה|רופיה|הריבניה)/.test(cnOf(k));
-function sayText(a,k){const i=Math.floor(a),dec=Math.round((a-i)*100);let t=heWords(i,femCur(k))+' '+cnOf(k);if(dec)t+=' ו'+heWords(dec,false)+' מאיות';return t;}
+function sayText(a,k){const i=Math.floor(a),dec=Math.round((a-i)*100);let t=k==='ILS'&&i===1?'שקל אחד':heWords(i,femCur(k))+' '+(k==='ILS'?'שקלים':cnOf(k));if(dec)t+=' ו'+heWords(dec,k==='ILS')+(k==='ILS'?' אגורות':' מאיות');return t;}
 function speak(t){try{const sy=window.speechSynthesis;if(!sy){toast('הטלפון לא תומך בהקראה');return;}sy.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.9;
  const v=(sy.getVoices()||[]).find(x=>/^he|^iw/i.test(x.lang));if(v)u.voice=v;sy.speak(u);}catch(e){toast('הקראה לא זמינה');}}
 const digitsInfo=a=>{const s=String(Math.floor(a));const z=(s.match(/0+$/)||[''])[0].length;return {d:s.length,z};};
@@ -631,7 +637,7 @@ function helpBox(inId,boxId,k,expect){const a=PN($(inId).value),box=$(boxId);
  if(expect>0){const e=digitsInfo(expect),diff=di.d-e.d;h+=`<small>צפוי בערך: ${esc(Math.round(expect).toLocaleString('en-US'))} (${e.d} ספרות)</small>`;
   if(diff)h+=`<em>⚠️ ${diff<0?(diff===-1?'חסרה ספרה אחת':'חסרות '+(-diff)+' ספרות')+' – אולי חסר אפס?':(diff===1?'יש ספרה אחת מיותרת':'יש '+diff+' ספרות מיותרות')+' – אולי יותר מדי אפסים?'}</em>`;}
  box.innerHTML=h+'</div></div>';}
-document.addEventListener('click',e=>{const b=e.target.closest('.spk');if(b)speak(b.dataset.say);});
+document.addEventListener('click',e=>{const b=e.target.closest('.spk[data-say]');if(b)speak(b.dataset.say);});
 
 function recBox(){const a=PN($('xA').value),box=$('xBr');
  if(!(a>0)||xF===xT){box.innerHTML='';$('xB').placeholder='כמה קיבלתי';return;}
@@ -670,6 +676,13 @@ $('dX').onclick=()=>$('dash').classList.remove('on');
 $('dMode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dM=b.dataset.m;dSel=-1;dashV();}});
 const pickSl=e=>{const el=e.target.closest('[data-j]');if(!el)return;const j=+el.dataset.j;dSel=dSel===j?-1:j;dashV();};
 $('pieS').addEventListener('click',pickSl);$('pieL').addEventListener('click',pickSl);
+
+/* ---------- speak buttons everywhere ---------- */
+const sayRound=(v,k)=>sayText(Math.abs(v)>=10?Math.round(v):Math.round(v*100)/100,k);
+$('spkAmt').onclick=()=>{const v=num();if(!(v>0)){speak('לא הוקלד סכום');return;}let t=sayRound(v,cur);
+ if(cur!=='ILS')t+=', שהם בערך '+sayRound(conv(v,cur,'ILS'),'ILS');else t+=', שהם בערך '+sayRound(conv(v,'ILS',ctry.k),ctry.k);speak(t);};
+$('spkE').onclick=()=>{const a=PN($('eA').value);if(!(a>0)){speak('לא הוקלד סכום');return;}let t=sayRound(a,eK);if(eK!=='ILS')t+=', שהם בערך '+sayRound(conv(a,eK,'ILS'),'ILS');speak(t);};
+document.addEventListener('click',e=>{const b=e.target.closest('.cvs');if(!b)return;e.preventDefault();const k=b.dataset.cvk,v=PN($('cv-'+k).value);speak(v>0?sayRound(v,k):'אין סכום');});
 
 /* ---------- navigation ---------- */
 function go(v){view=v;for(const k of ['c','x','r','t']){$('v-'+k).hidden=k!==v;$('n-'+k).setAttribute('aria-current',k===v);}S('tr-tab',v);window.scrollTo(0,0);}
