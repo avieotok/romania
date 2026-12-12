@@ -633,8 +633,21 @@ function heWords(num,fem){num=Math.floor(Math.abs(num));if(num===0)return 'אפ�
  return groups.map(g=>g.join(' ')).join(' ');}
 const femCur=k=>/^(לירה|קורונה|רופיה|הריבניה)/.test(cnOf(k));
 function sayText(a,k){const i=Math.floor(a),dec=Math.round((a-i)*100);let t=k==='ILS'&&i===1?'שקל אחד':heWords(i,femCur(k))+' '+(k==='ILS'?'שקלים':cnOf(k));if(dec)t+=' ו'+heWords(dec,k==='ILS')+(k==='ILS'?' אגורות':' מאיות');return t;}
-function speak(t){try{const sy=window.speechSynthesis;if(!sy){toast('הטלפון לא תומך בהקראה');return;}sy.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.9;
- const v=(sy.getVoices()||[]).find(x=>/^he|^iw/i.test(x.lang));if(v)u.voice=v;sy.speak(u);}catch(e){toast('הקראה לא זמינה');}}
+let heV=null;const pickV=()=>{try{const vs=window.speechSynthesis.getVoices()||[];heV=vs.find(v=>/^he[-_]IL/i.test(v.lang))||vs.find(v=>/^(he|iw)/i.test(v.lang))||null;}catch(e){}};
+try{if(window.speechSynthesis){pickV();window.speechSynthesis.onvoiceschanged=pickV;}}catch(e){}
+let spUnlocked=false;
+document.addEventListener('touchend',()=>{if(spUnlocked||!window.speechSynthesis)return;spUnlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;window.speechSynthesis.speak(u);}catch(e){}},{once:true,passive:true});
+function speak(t){const sy=window.speechSynthesis;
+ if(!sy||!window.SpeechSynthesisUtterance){toast('🔇 הדפדפן לא תומך בהקראה');return;}
+ if(!heV)pickV();
+ const go=()=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.95;u.volume=1;u.pitch=1;if(heV)u.voice=heV;
+   let started=false;u.onstart=()=>{started=true;};u.onerror=e=>{if(e&&e.error!=='interrupted'&&e.error!=='canceled')toast('🔇 ההקראה נכשלה ('+(e.error||'')+')');};
+   window._utt=u;/* keep a reference – Safari drops unreferenced utterances */
+   sy.speak(u);if(sy.paused&&sy.resume)sy.resume();
+   setTimeout(()=>{if(!started&&!sy.speaking)toast('🔇 לא שומע? באייפון: כבה את מתג השקט בצד הטלפון והגבר ווליום');},1800);
+  }catch(e){toast('🔇 הקראה לא זמינה');}};
+ toast('🔊 '+t);
+ if(sy.speaking||sy.pending){sy.cancel();setTimeout(go,150);}else go();}
 const digitsInfo=a=>{const s=String(Math.floor(a));const z=(s.match(/0+$/)||[''])[0].length;return {d:s.length,z};};
 function helpBox(inId,boxId,k,expect){const a=PN($(inId).value),box=$(boxId);
  if(!(a>0)){box.innerHTML='';return;}
