@@ -176,6 +176,24 @@ h3.h{font-size:16px;margin:0 0 6px}
 <div class="acts"><button class="btn" type="button" data-open="in"><span>➕</span>הוספתי כסף</button><button class="btn org" type="button" data-open="xc"><span>💱</span>המרתי כסף</button></div>
 <p class="tot" id="tot"></p>
 </div>
+<style>
+.org{display:flex;align-items:center;gap:12px}
+.org .av{width:52px;height:52px;border-radius:50%;background:var(--org);color:#fff;display:grid;place-items:center;font-size:24px;flex:none}
+.org .nm{flex:1}.org .nm b{display:block;font-size:19px}.org .nm small{color:var(--mute);direction:ltr;display:block;text-align:right}
+.ob{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ob a,.ob button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;border-radius:14px;text-decoration:none;font-weight:800;font-size:16px;border:0}
+.wa{background:#25d366;color:#06301a}.tel{background:var(--soft);color:var(--ink)}
+.oe{display:grid;gap:8px;margin-top:10px}
+.pl .mv{cursor:pointer}
+.pt{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:800}
+.pt b{direction:ltr}
+</style>
+<div class="card" style="margin-top:10px"><h3 class="h">🇮🇱 הוצאות לפני הטיול (שולם בארץ)</h3>
+<div class="pl" id="preL"></div>
+<div class="pt" id="preT"></div>
+<button class="btn org" type="button" id="preB" style="width:100%;margin-top:10px;min-height:54px">➕ הוספת הוצאה מהארץ</button>
+<p class="src">טיסות, מקדמה למארגן, ביטוח… נכנס לדוח גמר הטיול ולא יורד מהמזומן של הטיול</p>
+</div>
 <div class="card" style="margin-top:10px"><h3 class="h">🧾 מה עשיתי עם הכסף</h3><div id="mvL"></div></div>
 <details class="card sec" style="margin-top:10px;padding:2px 14px"><summary>📊 לאן הלך הכסף (לפי קטגוריה)</summary><div class="cats" id="cats" style="padding-bottom:10px"></div></details>
 <button class="btn org" id="repB" type="button" style="width:100%;margin-top:10px;min-height:60px;font-size:18px">🧳 דוח גמר טיול</button>
@@ -225,13 +243,63 @@ h3.h{font-size:16px;margin:0 0 8px}
 </div>
 <div class="card" style="margin-top:10px"><div class="up"><p class="src" id="rsrc" style="margin:0;text-align:right;flex:1"></p><button class="btn" id="rUp" type="button" style="min-height:44px;font-size:15px">🔄 עדכן שערים</button></div></div>
 </section>
+<section id="v-p" hidden>
+<style>
+.ph{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ph:last-child{border:0}
+.ph .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:22px;flex:none;background:var(--soft)}
+.ph .nm{flex:1}.ph .nm b{display:block;font-size:17px}.ph .nm small{display:block;color:var(--mute);font-size:13px}
+.ph .nm .no{direction:ltr;text-align:right;color:var(--ink);font-weight:700;font-size:15px}
+.pa{display:flex;gap:6px;flex:none}
+.pa a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font-size:20px}
+.pa .c{background:var(--sky);color:#fff}.pa .w{background:#25d366;color:#06301a}
+.ph .ad{color:var(--ink)!important;margin-top:2px}
+.nv{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.nv a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:999px;background:#1d8f4e;color:#fff;text-decoration:none;font-weight:700;font-size:14px}.nv a+a{background:#33ccff;color:#06263a}
+.ph{align-items:flex-start}
+.pdel{width:36px;height:36px;border:0;border-radius:10px;background:var(--soft);color:var(--mute)}
+.em{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.em a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:78px;border-radius:16px;text-decoration:none;color:#fff;font-weight:800;font-size:14px}
+.em a b{font-size:26px;direction:ltr}
+.e1{background:#1f5fd1}.e2{background:#e5484d}.e3{background:#ff8a1f}
+.addc{display:grid;gap:8px;margin-top:10px}
+</style>
+<style>
+.ht{background:linear-gradient(150deg,#12b5a5,#0a8f84);color:#fff;border-radius:20px;padding:14px;box-shadow:0 8px 24px rgb(0 40 120/.12)}
+.ht h3{margin:0 0 6px;font-size:18px}.ht .hn{font-size:20px;font-weight:800}.ht .ha{font-size:14px;opacity:.95;margin-top:2px}
+.ht .hgo{display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;border-radius:16px;background:#fff;color:#0a6b62;font-weight:800;font-size:19px;text-decoration:none;margin-top:12px}
+.ht .hrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.ht .hrow a,.ht .hrow button{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:0;background:rgb(255 255 255/.2);color:#fff;font-weight:700;font-size:14px;text-decoration:none;text-align:center;padding:0 4px}
+.ht .hset{display:grid;gap:8px;margin-top:10px}
+.ht .hset .in{background:#fff;color:#0d1b3a;border-color:transparent}
+.ht .hset .btn{background:#fff;color:#0a6b62}
+.ht details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;font-size:14px;opacity:.95}
+.taxi{position:fixed;inset:0;z-index:30;background:#fff;color:#000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:16px}
+.taxi.on{display:flex}.taxi .tn{font-size:clamp(30px,9vw,48px);font-weight:800;line-height:1.15}.taxi .ta{font-size:clamp(22px,6.5vw,34px);font-weight:700;line-height:1.3;direction:ltr}
+.taxi small{color:#555;font-size:16px}.taxi button{min-height:52px;padding:0 28px;border-radius:14px;border:0;background:#0d1b3a;color:#fff;font-size:18px;font-weight:700}
+</style>
+<div class="ht" id="htC"><h3>🏨 המלון שלי</h3><div id="htV"></div>
+<details id="htD"><summary>⚙️ הגדרת המלון</summary><div class="hset">
+<input class="in" id="hN" type="text" placeholder="שם המלון" maxlength="50">
+<button class="btn" id="hHere" type="button" style="min-height:52px">📍 אני במלון עכשיו – שמור את המיקום</button>
+<input class="in" id="hA" type="text" placeholder="או: כתובת המלון (מהאישור של ההזמנה)" maxlength="140">
+<button class="btn" id="hSave" type="button">שמור</button>
+</div></details></div>
+<div class="taxi" id="taxi" role="dialog" aria-modal="true"><small id="txL">Please take me to</small><div class="tn" id="txN"></div><div class="ta" id="txA"></div><button type="button" id="txX">סגור</button></div>
+<div class="card" id="emC" style="margin-top:10px"><h3 class="h">🚨 חירום מקומי – <span id="emCn"></span></h3><div class="em" id="em"></div><p class="src" id="emN"></p></div>
+<div class="card" style="margin-top:10px"><h3 class="h">📞 טלפונים חיוניים</h3><div id="phL"></div>
+<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center">➕ הוסף טלפון</summary>
+<div class="addc"><input class="in" id="cN" type="text" placeholder="שם, למשל: המלון בהאנוי" maxlength="40"><input class="in" id="cR" type="text" placeholder="תיאור (לא חובה)" maxlength="60"><input class="in" id="cA" type="text" placeholder="כתובת לניווט (לא חובה)" maxlength="120">
+<input class="in" id="cP" type="tel" inputmode="tel" placeholder="טלפון עם קידומת מדינה, למשל 972501234567" style="direction:ltr;text-align:right"><button class="btn org" id="cAdd" type="button">שמור</button></div></details>
+</div>
+<p class="src">הטלפונים נשמרים בטלפון הזה. כדאי לשמור אותם גם באנשי הקשר.</p>
+</section>
 <section id="v-t" hidden></section>
 </main>
 
 <style>
 .nav{position:fixed;inset:auto 0 0 0;z-index:6;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgb(0 40 120/.1);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-.nav .in3{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.25fr) repeat(2,minmax(0,1fr));gap:2px;align-items:end}
-.nb{border:0;background:transparent;border-radius:12px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--mute)}
+.nav .in3{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.2fr) repeat(3,minmax(0,1fr));gap:2px;align-items:end}
+.nb{border:0;background:transparent;border-radius:12px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;padding:0;font-weight:700;color:var(--mute)}
 .nb span{font-size:22px;line-height:1}
 .nb[aria-current=true]{color:var(--sky);background:var(--soft)}
 .nb.plus{background:var(--org);color:#fff;border-radius:18px;min-height:64px;margin-top:-18px;box-shadow:0 6px 16px rgb(255 138 31/.45);font-size:13px}
@@ -242,6 +310,7 @@ h3.h{font-size:16px;margin:0 0 8px}
 <button class="nb" id="n-x" type="button"><span>👛</span>ארנק</button>
 <button class="nb plus" id="n-plus" type="button"><span>＋</span>הוצאה</button>
 <button class="nb" id="n-r" type="button"><span>💱</span>שערים</button>
+<button class="nb" id="n-p" type="button"><span>📞</span>טלפונים</button>
 <button class="nb" id="n-t" type="button"><span>💡</span>המלצות</button>
 </div></nav>
 
@@ -259,6 +328,7 @@ h3.h{font-size:16px;margin:0 0 8px}
 .cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cg button{min-height:74px;border:2px solid var(--line);border-radius:16px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:15px}
 .cg button span{font-size:28px;line-height:1}
+.cg button[aria-pressed=true]{background:var(--org);border-color:var(--org);color:#fff}
 .cg button:active{transform:scale(.96);background:var(--org);color:#fff}
 .subh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.subh b{flex:1;font-size:15px}
 .back{border:0;background:var(--soft);border-radius:10px;min-height:44px;padding:0 12px;font-weight:700}
@@ -414,6 +484,17 @@ h3.h{font-size:16px;margin:0 0 8px}
 <div class="dash rp" id="rep" role="dialog" aria-modal="true" aria-labelledby="rp-t">
 <div class="dh"><b id="rp-t">🧳 דוח גמר טיול</b><button class="x" id="rpX" type="button" aria-label="סגור">×</button></div>
 <div class="dbody" id="rpB"></div></div>
+<div class="ov" id="sPre" role="dialog" aria-modal="true" aria-labelledby="pre-t"><div class="sheet">
+<div class="sh-top"><h3 id="pre-t">🇮🇱 הוצאה מהארץ</h3><button class="x" type="button" data-close aria-label="סגור">×</button></div>
+<div class="cg" id="pC"></div>
+<div class="aw"><input class="in big" id="pA" type="text" inputmode="decimal" placeholder="כמה שילמתי?" style="font-size:32px;min-height:62px;padding-right:58px;padding-left:12px"><span class="btns"><button class="spk" id="spkP" type="button" aria-label="הקרא">🔊</button></span></div>
+<p class="words" id="pW"></p>
+<div class="mini" id="pK"></div>
+<div class="seg" id="pP"><button type="button" data-p="card">💳 אשראי</button><button type="button" data-p="cash">💵 מזומן / העברה</button></div>
+<label class="lbl" for="pD">תאריך התשלום:</label><input class="in" id="pD" type="date" style="direction:ltr">
+<input class="in" id="pN" type="text" placeholder="פירוט (לא חובה), למשל: טיסה הלוך-חזור להאנוי" maxlength="60">
+<button class="btn org" id="pSave" type="button" style="min-height:56px">שמור הוצאה</button>
+</div></div>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo" type="button">בטל</button></div>
 
 <script>
@@ -528,14 +609,14 @@ let eK=G('tr-eK'),eP=G('tr-eP')||'cash',bK=null,xF=null,xT=null,lastDel=null,tmo
 const save=()=>{S('tr-exp',EX);S('tr-br',BR);S('tr-xc',XC);};
 const miniK=(id,sel)=>{$(id).innerHTML=UNITS().map(u=>`<button type="button" data-k="${u.k}" aria-pressed="${u.k===sel}">${esc(u.s)} ${esc(u.cn)}</button>`).join('')};
 function wallet(){const w={};const add=(k,v)=>w[k]=(w[k]||0)+v;
- BR.forEach(b=>add(b.k,b.a));XC.forEach(x=>{add(x.fk,-x.fa);add(x.tk,x.ta);});EX.filter(e=>(e.p||'cash')==='cash').forEach(e=>add(e.pk||e.k,-(e.pa!=null?e.pa:e.a)));return w;}
+ BR.forEach(b=>add(b.k,b.a));XC.forEach(x=>{add(x.fk,-x.fa);add(x.tk,x.ta);});EX.filter(e=>!e.pre&&(e.p||'cash')==='cash').forEach(e=>add(e.pk||e.k,-(e.pa!=null?e.pa:e.a)));return w;}
 function payFrom(a,k,w){const have=w[k]||0;if(have>=a-1e-9)return {pk:k,pa:a};
  const L=ctry.k,need=conv(a,k,L);if(k!==L&&(w[L]||0)>=need-1e-9)return {pk:L,pa:need};
  // otherwise take from the currency with the most value that can cover it
  const c=Object.keys(w).filter(x=>x!==k&&w[x]>=conv(a,k,x)-1e-9).sort((x,y)=>conv(w[y],y,'ILS')-conv(w[x],x,'ILS'))[0];
  return c?{pk:c,pa:conv(a,k,c)}:{pk:k,pa:a};}
 function normalize(){let ch=0;const w={};const add=(k,v)=>w[k]=(w[k]||0)+v;
- const ev=[...BR.map(x=>({t:x.ts||x.id,a:'BR',x})),...XC.map(x=>({t:x.ts,a:'XC',x})),...EX.map(x=>({t:x.ts,a:'EX',x}))].sort((a,b)=>a.t-b.t);
+ const ev=[...BR.map(x=>({t:x.ts||x.id,a:'BR',x})),...XC.map(x=>({t:x.ts,a:'XC',x})),...EX.filter(x=>!x.pre).map(x=>({t:x.ts,a:'EX',x}))].sort((a,b)=>a.t-b.t);
  for(const {a,x} of ev){if(a==='BR')add(x.k,x.a);else if(a==='XC'){add(x.fk,-x.fa);add(x.tk,x.ta);}
   else if((x.p||'cash')==='cash'){if(!x.pk){const r=payFrom(x.a,x.k,w);x.pk=r.pk;x.pa=r.pa;ch=1;}add(x.pk,-x.pa);}}
  if(ch)save();}
@@ -608,7 +689,7 @@ function expV(){
  const spent=t.spentEx+t.fees;
  $('tot').textContent=has?`סה"כ בארנק ≈ ${fmt(t.left,'ILS')} · הוצאתי עד עכשיו ${fmt(spent,'ILS')}`:'';
  // movements list: money in, exchanges, expenses – newest first
- const mv=[...BR.map(x=>({ts:x.ts||x.id,arr:'BR',x})),...XC.map(x=>({ts:x.ts,arr:'XC',x})),...EX.map(x=>({ts:x.ts,arr:'EX',x}))].sort((a,b)=>b.ts-a.ts);
+ const mv=[...BR.map(x=>({ts:x.ts||x.id,arr:'BR',x})),...XC.map(x=>({ts:x.ts,arr:'XC',x})),...EX.filter(x=>!x.pre).map(x=>({ts:x.ts,arr:'EX',x}))].sort((a,b)=>b.ts-a.ts);
  const dt=ts=>{const d=new Date(ts);return d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})};
  const del=(arr,id)=>`<button class="del" type="button" data-arr="${arr}" data-id="${id}" aria-label="מחק">✕</button>`;
  $('mvL').innerHTML=mv.length?mv.map(({arr,x})=>{
@@ -621,7 +702,7 @@ function expV(){
  $('cats').innerHTML=bs.length?bs.map(([c,v])=>`<div class="r"><span>${c[1]} ${c[2]}</span><div class="bar"><span style="width:${v/mx*100}%"></span></div><b>${esc(fmt(v,'ILS'))}</b></div>`).join(''):'<p class="empty">עוד אין הוצאות</p>';
 }
 const openSh=id=>{$(id).classList.add('on');};
-const closeAll=()=>{for(const id of ['sIn','sXc','qa','ov','sDet'])$(id).classList.remove('on');};
+const closeAll=()=>{for(const id of ['sIn','sXc','qa','ov','sDet','sPre'])$(id).classList.remove('on');};
 /* ---------- tips ---------- */
 function tipsV(){const t=T[ctry.n],ul=a=>'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';let h='';
  if(t){const [m,f,e]=t.map(x=>x.split('|'));
@@ -757,29 +838,57 @@ function detV(id){const x=EX.find(e=>String(e.id)===String(id));if(!x)return;con
  <div class="dr"><span class="i">📅</span><div><small>תאריך</small><b>${esc(day)}</b></div></div>
  <div class="dr"><span class="i">🕒</span><div><small>שעה</small><b>${esc(hr)}</b></div></div>
  <div class="dr"><span class="i">${(x.p||'cash')==='card'?'💳':'💵'}</span><div><small>תשלום</small><b>${(x.p||'cash')==='card'?'אשראי':'מזומן'}</b></div></div>`;
- if(x.lat){h+=`<div class="dr"><span class="i">📍</span><div><small>מיקום${x.acc?' (דיוק ~'+x.acc+' מ\')':''}</small><b>${esc(x.place||x.addr||'נשמרו נקודות GPS')}</b>${x.place&&x.addr?`<small>${esc(x.addr)}</small>`:''}<small style="direction:ltr;text-align:right">${x.lat}, ${x.lon}</small></div></div>
+ if(x.pre)h+=`<div class="dr"><span class="i">🇮🇱</span><div><small>סוג</small><b>הוצאה מהארץ, לפני הטיול</b></div></div>`;
+ else if(x.lat){h+=`<div class="dr"><span class="i">📍</span><div><small>מיקום${x.acc?' (דיוק ~'+x.acc+' מ\')':''}</small><b>${esc(x.place||x.addr||'נשמרו נקודות GPS')}</b>${x.place&&x.addr?`<small>${esc(x.addr)}</small>`:''}<small style="direction:ltr;text-align:right">${x.lat}, ${x.lon}</small></div></div>
   <a class="mapb" href="${mapUrl(x)}" target="_blank" rel="noopener">🗺️ פתח במפות</a>`;}
  else h+=`<div class="dr"><span class="i">📍</span><div><small>מיקום</small><b>לא נשמר מיקום</b><small>אם אתה עדיין במקום – אפשר לשמור עכשיו</small></div></div><button class="btn" type="button" id="locNow" style="min-height:52px">📍 שמור את המיקום הנוכחי</button>`;
  $('detB').innerHTML=h+'</div>';const ln=$('locNow');if(ln)ln.onclick=()=>{ln.textContent='⏳ מאתר מיקום…';attachLoc(x,false);};}
 $('mvL').addEventListener('click',e=>{if(e.target.closest('.del'))return;const r=e.target.closest('.mv.det');if(!r)return;detV(r.dataset.id);$('sDet').classList.add('on');});
 $('sDet').addEventListener('click',e=>{if(e.target===$('sDet')||e.target.closest('[data-close]'))$('sDet').classList.remove('on');});
 
+/* ---------- pre-trip expenses ---------- */
+const PCATS=[['flight','✈️','טיסות'],['org','🧭','מקדמה למארגן'],['x:ביטוח','🛡️','ביטוח'],['x:ציוד לטיול','🧳','ציוד'],['trans','🚕','הסעה לשדה'],['sleep','🏨','לינה'],['other','📦','אחר']];
+let pc='flight',pK='ILS',pP='card';
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function preRender(){$('pC').innerHTML=PCATS.map(c=>`<button type="button" data-c="${esc(c[0])}" aria-pressed="${c[0]===pc}"><span>${c[1]}</span>${esc(c[2])}</button>`).join('');
+ miniK('pK',pK);for(const b of $('pP').children)b.setAttribute('aria-pressed',b.dataset.p===pP);const a=PN($('pA').value);$('pW').textContent=a>0?sayText(a,pK)+(pK!=='ILS'?' ≈ '+fmt(conv(a,pK,'ILS'),'ILS'):''):'';}
+function openPre(){pc='flight';pK='ILS';pP='card';$('pA').value='';$('pN').value='';$('pD').value=todayISO();preRender();$('sPre').classList.add('on');}
+$('preB').onclick=openPre;
+$('sPre').addEventListener('click',e=>{if(e.target===$('sPre')||e.target.closest('[data-close]'))$('sPre').classList.remove('on');});
+$('pC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pc=b.dataset.c;if(pc==='org'&&!$('pN').value)$('pN').value='מקדמה למארגן הטיול';preRender();});
+$('pK').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pK=b.dataset.k;preRender();}});
+$('pP').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pP=b.dataset.p;preRender();}});
+$('pA').addEventListener('input',preRender);
+$('spkP').onclick=()=>{const a=PN($('pA').value);speak(a>0?sayRound(a,pK)+(pK!=='ILS'?', שהם בערך '+sayRound(conv(a,pK,'ILS'),'ILS'):''):'לא הוקלד סכום');};
+$('pSave').onclick=()=>{const a=PN($('pA').value);if(!(a>0)){$('pA').focus();toast('רשום כמה שילמת');return;}
+ const pcat=PCATS.find(x=>x[0]===pc);let code=pc;if(pc.startsWith('x:'))code=addCust(pc.slice(2),pcat[1]);
+ const dv=$('pD').value,ts=dv?new Date(dv+'T12:00').getTime():Date.now();
+ EX.push({id:Date.now(),a,k:pK,ils:conv(a,pK,'ILS'),c:code,p:pP,pre:true,n:$('pN').value.trim(),ts});save();$('sPre').classList.remove('on');all();
+ toast(`${pcat[1]} ${pcat[2]} נשמר ✓ ${fmt(conv(a,pK,'ILS'),'ILS')}`);};
+function preV(){const P=EX.filter(e=>e.pre).sort((a,b)=>a.ts-b.ts),tot=P.reduce((a,e)=>a+e.ils,0);
+ $('preL').innerHTML=P.length?P.map(x=>{const c=catOf(x.c);return `<div class="mv det" data-id="${x.id}"><span class="ic">${c[1]}</span><div class="t">${esc(x.n||c[2])}<small>${esc(new Date(x.ts).toLocaleDateString('he-IL'))} · ${x.p==='card'?'💳 אשראי':'💵 מזומן'}</small></div><div class="am">−${esc(fmt(x.a,x.k))}${x.k!=='ILS'?'<small>'+esc(fmt(x.ils,'ILS'))+'</small>':''}</div><button class="del" type="button" data-arr="EX" data-id="${x.id}" aria-label="מחק">✕</button></div>`;}).join(''):'<p class="empty">עוד לא נרשמו הוצאות מהארץ</p>';
+ $('preT').innerHTML=P.length?`<span>סה"כ שולם בארץ</span><b>${esc(fmt(tot,'ILS'))}</b>`:'';}
+$('preL').addEventListener('click',e=>{if(e.target.closest('.del'))return;const r=e.target.closest('.mv.det');if(!r)return;detV(r.dataset.id);$('sDet').classList.add('on');});
+
 /* ---------- end-of-trip report ---------- */
 function tripStats(){const t=totals(),L=ctry.k;
- const ev=[...BR.map(x=>x.ts||x.id),...XC.map(x=>x.ts),...EX.map(x=>x.ts)].filter(Boolean).sort((a,b)=>a-b);
+ const ev=[...BR.map(x=>x.ts||x.id),...XC.map(x=>x.ts),...EX.filter(x=>!x.pre).map(x=>x.ts)].filter(Boolean).sort((a,b)=>a-b);
  const d0=ev.length?new Date(ev[0]):null,d1=ev.length?new Date(ev[ev.length-1]):null;
  const days=d0?Math.max(1,Math.round((new Date(d1.toDateString())-new Date(d0.toDateString()))/864e5)+1):0;
  const total=t.spentEx+t.fees,cash=EX.filter(e=>(e.p||'cash')==='cash').reduce((a,e)=>a+e.ils,0),card=EX.filter(e=>e.p==='card').reduce((a,e)=>a+e.ils,0);
  const cats=allCats().map(c=>{const xs=EX.filter(e=>e.c===c[0]);return {c,v:xs.reduce((a,e)=>a+e.ils,0),n:xs.length};}).filter(x=>x.v>0);
  if(t.fees>0)cats.push({c:['fee','💱','עמלות המרה'],v:t.fees,n:XC.length});cats.sort((a,b)=>b.v-a.v);
- const byDay={};EX.forEach(e=>{const k=new Date(e.ts).toDateString();byDay[k]=(byDay[k]||0)+e.ils;});
+ const PRE=EX.filter(e=>e.pre).sort((a,b)=>a.ts-b.ts),preT=PRE.reduce((a,e)=>a+e.ils,0),tripT=total-preT;
+ const byDay={};EX.filter(e=>!e.pre).forEach(e=>{const k=new Date(e.ts).toDateString();byDay[k]=(byDay[k]||0)+e.ils;});
  const daysL=Object.keys(byDay).sort((a,b)=>new Date(a)-new Date(b)).map(k=>({d:new Date(k),v:byDay[k]}));
  const top=EX.slice().sort((a,b)=>b.ils-a.ils).slice(0,5);
- return {t,L,d0,d1,days,total,cash,card,cats,daysL,top};}
+ return {t,L,d0,d1,days,total,cash,card,cats,daysL,top,PRE,preT,tripT};}
 const dShort=d=>d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'});
 function repV(){const R=tripStats(),I=v=>fmt(v,'ILS'),pc=v=>R.total?Math.round(v/R.total*100):0;let h='';
- h+=`<div class="rhero"><div class="f">${ctry.f}</div><h3>הטיול ל${esc(ctry.n)}</h3><small>${R.d0?esc(dShort(R.d0))+' – '+esc(dShort(R.d1))+' · '+R.days+' ימים':'עוד אין נתונים'}</small><b>${esc(I(R.total))}</b><small>סה"כ עלות הטיול · ≈ ${esc(fmt(conv(R.total,'ILS','USD'),'USD'))}</small></div>`;
- h+=`<div class="kp"><div><small>💵 במזומן</small><b>${esc(I(R.cash))}</b></div><div><small>💳 באשראי</small><b>${esc(I(R.card))}</b></div><div><small>📅 ממוצע ליום</small><b>${esc(I(R.days?R.total/R.days:0))}</b></div></div>`;
+ h+=`<div class="rhero"><div class="f">${ctry.f}</div><h3>הטיול ל${esc(ctry.n)}</h3><small>${R.d0?esc(dShort(R.d0))+' – '+esc(dShort(R.d1))+' · '+(R.days===1?'יום אחד':R.days+' ימים'):'עוד אין נתונים'}</small><b>${esc(I(R.total))}</b><small>סה"כ עלות הטיול · ≈ ${esc(fmt(conv(R.total,'ILS','USD'),'USD'))}</small></div>`;
+ h+=`<div class="kp"><div><small>💵 במזומן</small><b>${esc(I(R.cash))}</b></div><div><small>💳 באשראי</small><b>${esc(I(R.card))}</b></div><div><small>📅 ממוצע ליום בטיול</small><b>${esc(I(R.days?R.tripT/R.days:0))}</b></div></div>`;
+ if(R.PRE.length)h+=`<div class="sec2"><h4>🇮🇱 שולם בארץ לפני הטיול</h4>${R.PRE.map(e=>{const c=catOf(e.c);return `<div class="rl"><span>${c[1]} ${esc(e.n||c[2])}<small>${esc(dShort(new Date(e.ts)))}${e.p==='card'?' · 💳':''}</small></span><b>${esc(I(e.ils))}</b></div>`;}).join('')}<div class="rl"><span><b>סה"כ לפני הטיול</b></span><b>${esc(I(R.preT))}</b></div><div class="rl"><span><b>סה"כ במהלך הטיול</b></span><b>${esc(I(R.tripT))}</b></div></div>`;
+
  h+=`<div class="sec2"><h4>📊 לפי קטגוריה</h4>${R.cats.length?R.cats.map((x,j)=>`<div class="rrow"><span>${x.c[1]} ${esc(x.c[2])}<i>×${x.n}</i></span><div class="bar"><span style="width:${R.cats[0].v?x.v/R.cats[0].v*100:0}%;background:${PAL[j%PAL.length]}"></span></div><b>${esc(I(x.v))} <i>${pc(x.v)}%</i></b></div>`).join(''):'<p class="empty">אין הוצאות</p>'}</div>`;
  const w=R.t.w,keys=R.t.keys;
  h+=`<div class="sec2"><h4>👛 המזומן</h4><div class="rl"><span>הבאתי לטיול</span><b>${esc(I(R.t.brought))}</b></div><div class="rl"><span>הוצאתי במזומן</span><b>${esc(I(R.cash))}</b></div><div class="rl"><span>עמלות המרה</span><b>${esc(I(R.t.fees))}</b></div>${keys.map(k=>`<div class="rl"><span>נשאר ב${esc(cnOf(k))}<small>${k==='ILS'?'':'≈ '+esc(I(conv(w[k],k,'ILS')))}</small></span><b>${esc(fmt(w[k],k))}</b></div>`).join('')}<div class="rl"><span><b>סה"כ נשאר במזומן</b></span><b>${esc(I(R.t.left))}</b></div></div>`;
@@ -789,8 +898,8 @@ function repV(){const R=tripStats(),I=v=>fmt(v,'ILS'),pc=v=>R.total?Math.round(v
  $('rpB').innerHTML=h;
  $('rpShare').onclick=shareSummary;$('rpXls').onclick=()=>$('xls').click();$('rpPrint').onclick=()=>{try{window.print()}catch(e){toast('הדפסה לא זמינה כאן')}};}
 function summaryText(){const R=tripStats(),I=v=>fmt(v,'ILS');
- let t=`🧳 סיכום הטיול ל${ctry.n} ${ctry.f}\n`;if(R.d0)t+=`📅 ${dShort(R.d0)} – ${dShort(R.d1)} (${R.days} ימים)\n`;
- t+=`💰 סה"כ: ${I(R.total)}\n💵 מזומן ${I(R.cash)} · 💳 אשראי ${I(R.card)}\n📅 ממוצע ליום: ${I(R.days?R.total/R.days:0)}\n\n📊 לפי קטגוריה:\n`;
+ let t=`🧳 סיכום הטיול ל${ctry.n} ${ctry.f}\n`;if(R.d0)t+=`📅 ${dShort(R.d0)} – ${dShort(R.d1)} (${R.days===1?'יום אחד':R.days+' ימים'})\n`;
+ t+=`💰 סה"כ עלות הטיול: ${I(R.total)}\n🇮🇱 שולם בארץ לפני הטיול: ${I(R.preT)}\n🌍 במהלך הטיול: ${I(R.tripT)}\n💵 מזומן ${I(R.cash)} · 💳 אשראי ${I(R.card)}\n📅 ממוצע ליום בטיול: ${I(R.days?R.tripT/R.days:0)}\n\n📊 לפי קטגוריה:\n`;
  R.cats.forEach(x=>{t+=`${x.c[1]} ${x.c[2]}: ${I(x.v)}\n`;});t+=`\n👛 נשאר במזומן: ${I(R.t.left)}`;return t;}
 function shareSummary(){const t=summaryText();
  if(navigator.share){navigator.share({text:t}).catch(()=>{});return;}
@@ -798,9 +907,45 @@ function shareSummary(){const t=summaryText();
 $('repB').onclick=()=>{repV();$('rep').classList.add('on');};
 $('rpX').onclick=()=>$('rep').classList.remove('on');
 
+/* ---------- essential phones ---------- */
+const PH_DEF=[
+ {id:'ofek',n:'אופק',r:'מארגן הטיול',p:'972526506677',i:'🧭',wa:1},
+ {id:'emb-vn',n:'שגרירות ישראל בווייטנאם',r:'ימים א׳–ה׳ בשעות העבודה',p:'842437187500',i:'🇮🇱',wa:0,addr:'Hanoi Towers, קומה 10, 49 Hai Ba Trung, Hoan Kiem, Hanoi',nav:'Hanoi Towers, 49 Hai Ba Trung, Hoan Kiem, Hanoi, Vietnam',ll:'21.025701,105.846145'},
+ {id:'mfa',n:'חדר המצב של משרד החוץ',r:'לישראלים בחו"ל, 24/7 – אם אין מענה בשגרירות',p:'97225303155',i:'🏛️',wa:0}];
+let PH=G('tr-ph');if(!PH){PH=PH_DEF.slice();S('tr-ph',PH);}else{const e=PH.find(x=>x.id==='emb-vn'),d=PH_DEF[1];if(e&&!e.addr){Object.assign(e,{r:d.r,addr:d.addr,nav:d.nav,ll:d.ll,wa:0});S('tr-ph',PH);}}
+const EMERG={'וייטנאם':[['משטרה','113','e1'],['כיבוי אש','114','e2'],['אמבולנס','115','e3']]};
+const intlP=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='972'+d.slice(1);return d;};
+const showP=p=>{const d=intlP(p);if(d.startsWith('972')){const l='0'+d.slice(3);return (l.length===10?l.slice(0,3)+'-'+l.slice(3,6)+'-'+l.slice(6):l.length===9?l.slice(0,2)+'-'+l.slice(2,5)+'-'+l.slice(5):l);}if(d.startsWith('8424')&&d.length===12)return '+84 24 '+d.slice(4,8)+' '+d.slice(8);return '+'+d.slice(0,2)+' '+d.slice(2);};
+function phV(){const E=EMERG[ctry.n];$('emC').hidden=!E;if(E){$('emCn').textContent=ctry.n;$('em').innerHTML=E.map(x=>`<a class="${x[2]}" href="tel:${x[1]}"><b>${x[1]}</b>${esc(x[0])}</a>`).join('');$('emN').textContent='מחייגים ישר מהטלפון המקומי';}
+ $('phL').innerHTML=PH.map(c=>`<div class="ph"><span class="av">${c.i||'📞'}</span><div class="nm"><b>${esc(c.n)}</b>${c.r?`<small>${esc(c.r)}</small>`:''}<small class="no">${esc(showP(c.p))}</small>${c.addr?`<small class="ad">📍 ${esc(c.addr)}</small><span class="nv"><a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.nav||c.addr)}" target="_blank" rel="noopener">🗺️ ניווט במפות</a>${c.ll?`<a href="https://waze.com/ul?ll=${c.ll}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a>`:''}</span>`:''}</div><div class="pa"><a class="c" href="tel:+${intlP(c.p)}" aria-label="התקשר ל${esc(c.n)}">📞</a>${c.wa!==0?`<a class="w" href="https://wa.me/${intlP(c.p)}" target="_blank" rel="noopener" aria-label="וואטסאפ ל${esc(c.n)}">💬</a>`:''}</div><button class="pdel" type="button" data-pid="${esc(c.id)}" aria-label="מחק">✕</button></div>`).join('')||'<p class="empty">אין טלפונים שמורים</p>';}
+$('phL').addEventListener('click',e=>{const b=e.target.closest('.pdel');if(!b)return;const i=PH.findIndex(x=>x.id===b.dataset.pid);if(i<0)return;lastPh={c:PH[i],i};PH.splice(i,1);S('tr-ph',PH);phV();toast('נמחק',1);});
+let lastPh=null;
+$('cAdd').onclick=()=>{const n=$('cN').value.trim(),p=intlP($('cP').value);if(!n){$('cN').focus();return;}if(p.length<8){$('cP').focus();toast('בדוק את מספר הטלפון');return;}
+ const ad=$('cA').value.trim();PH.push({id:'c'+Date.now(),n,r:$('cR').value.trim(),p,i:'📞',wa:1,addr:ad||undefined});S('tr-ph',PH);$('cN').value=$('cR').value=$('cP').value=$('cA').value='';phV();toast('הטלפון נשמר ✓');};
+
+/* ---------- my hotel ---------- */
+let HT=G('tr-hotel')||{};
+const htDest=()=>HT.lat?HT.lat+','+HT.lon:(HT.addr||'');
+function htV(){const has=HT.lat||HT.addr;
+ if(!has){$('htV').innerHTML='<div class="ha">שמור את מיקום המלון כשאתה בו – ואז תוכל לנווט אליו מכל מקום בעיר.</div>';$('htD').open=true;}
+ else{const d=encodeURIComponent(htDest());
+  $('htV').innerHTML=`<div class="hn">${esc(HT.n||'המלון')}</div>${HT.addr?`<div class="ha">📍 ${esc(HT.addr)}</div>`:''}
+  <a class="hgo" href="https://www.google.com/maps/dir/?api=1&destination=${d}&travelmode=walking" target="_blank" rel="noopener">🧭 נווט חזרה למלון</a>
+  <div class="hrow"><a href="https://www.google.com/maps/dir/?api=1&destination=${d}&travelmode=driving" target="_blank" rel="noopener">🚗 ברכב</a>${HT.lat?`<a href="https://waze.com/ul?ll=${HT.lat},${HT.lon}&navigate=yes" target="_blank" rel="noopener">Waze</a>`:'<span></span>'}<button type="button" id="htTaxi">🚕 הצג לנהג</button></div>`;
+  $('htTaxi').onclick=()=>{const TX={'וייטנאם':'Xin đưa tôi đến','תאילנד':'กรุณาพาฉันไปที่','רומניה':'Vă rog să mă duceți la','יפן':'ここに行ってください','סין':'请带我去','יוון':'Παρακαλώ πηγαίνετέ με εδώ','איטליה':'Mi porti qui, per favore','ספרד':'Lléveme aquí, por favor','מקסיקו':'Lléveme aquí, por favor','ארגנטינה':'Lléveme aquí, por favor','צרפת':'Emmenez-moi ici, s\'il vous plaît','גרמניה':'Bitte bringen Sie mich hierher','אוסטריה':'Bitte bringen Sie mich hierher','טורקיה':'Lütfen beni buraya götürün','פורטוגל':'Leve-me aqui, por favor','ברזיל':'Leve-me aqui, por favor'};$('txL').textContent='Please take me to'+(TX[ctry.n]?' · '+TX[ctry.n]:'');$('txN').textContent=HT.n||'';$('txA').textContent=HT.addrLocal||HT.addr||(HT.lat?HT.lat+', '+HT.lon:'');$('taxi').classList.add('on');};}
+ $('hN').value=HT.n||'';$('hA').value=HT.addrTyped||'';}
+$('txX').onclick=()=>$('taxi').classList.remove('on');
+function htGeo(){fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${HT.lat}&lon=${HT.lon}&zoom=18&addressdetails=1&accept-language=he,en`).then(r=>r.json()).then(j=>{const p=placeName(j);if(!HT.n&&p.place)HT.n=p.place;if(p.addr)HT.addr=p.addr;S('tr-hotel',HT);htV();}).catch(()=>{});
+ fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${HT.lat}&lon=${HT.lon}&zoom=18`).then(r=>r.json()).then(j=>{if(j&&j.display_name){HT.addrLocal=j.display_name.split(',').slice(0,4).join(',');S('tr-hotel',HT);}}).catch(()=>{});}
+$('hHere').onclick=()=>{if(!navigator.geolocation){toast('אין GPS בדפדפן הזה');return;}const b=$('hHere');b.textContent='⏳ מאתר מיקום…';
+ navigator.geolocation.getCurrentPosition(p=>{HT={n:$('hN').value.trim(),lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),addrTyped:$('hA').value.trim(),addr:$('hA').value.trim()};S('tr-hotel',HT);b.textContent='📍 אני במלון עכשיו – שמור את המיקום';$('htD').open=false;htV();htGeo();toast('🏨 מיקום המלון נשמר ✓');},
+  e=>{b.textContent='📍 אני במלון עכשיו – שמור את המיקום';toast(e.code===1?'צריך לאשר גישה למיקום בהגדרות הטלפון':'לא הצלחתי לקבל מיקום – נסה שוב או רשום כתובת');},{enableHighAccuracy:true,timeout:20000,maximumAge:0});};
+$('hSave').onclick=()=>{const n=$('hN').value.trim(),a=$('hA').value.trim();if(!n&&!a&&!HT.lat){toast('רשום שם או כתובת');return;}
+ HT=Object.assign({},HT,{n:n||HT.n,addrTyped:a});if(a){HT.addr=a;HT.addrLocal=a;}S('tr-hotel',HT);$('htD').open=false;htV();toast('🏨 נשמר ✓');};
+
 /* ---------- navigation ---------- */
-function go(v){view=v;for(const k of ['c','x','r','t']){$('v-'+k).hidden=k!==v;$('n-'+k).setAttribute('aria-current',k===v);}S('tr-tab',v);window.scrollTo(0,0);}
-function all(){head();chips();render();table();expV();ratesV();tipsV();}
+function go(v){view=v;for(const k of ['c','x','r','p','t']){$('v-'+k).hidden=k!==v;$('n-'+k).setAttribute('aria-current',k===v);}S('tr-tab',v);window.scrollTo(0,0);}
+function all(){head();chips();render();table();expV();preV();ratesV();phV();htV();tipsV();}
 
 /* ---------- country sheet ---------- */
 function list(){const q=$('q').value.trim();
@@ -824,7 +969,7 @@ $('clr').onclick=()=>{$('amt').value='';render();$('amt').focus();};
 $('buy').onclick=()=>openQA(num(),cur);
 $('n-c').onclick=()=>go('c');$('n-x').onclick=()=>go('x');$('n-t').onclick=()=>go('t');
 $('n-plus').onclick=()=>openQA(view==='c'?num():0,view==='c'?cur:null);
-$('pill').onclick=()=>go('x');$('n-r').onclick=()=>go('r');
+$('pill').onclick=()=>go('x');$('n-r').onclick=()=>go('r');$('n-p').onclick=()=>go('p');
 $('qaX').onclick=closeQA;
 $('eA').addEventListener('input',qaEq);
 $('eK').addEventListener('click',e=>{const b=e.target.closest('button');if(b){eK=b.dataset.k;S('tr-eK',eK);qaRender();}});
@@ -855,7 +1000,7 @@ $('v-x').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if
 for(const id of ['sIn','sXc'])$(id).addEventListener('click',e=>{if(e.target===$(id)||e.target.closest('[data-close]'))$(id).classList.remove('on');});
 $('v-x').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const A={EX,BR,XC}[b.dataset.arr];const i=A.findIndex(x=>String(x.id)===b.dataset.id);if(i<0)return;
  lastDel={arr:b.dataset.arr,e:A[i],i};A.splice(i,1);save();all();toast('נמחק',1);});
-$('undo').onclick=()=>{if(!lastDel)return;
+$('undo').onclick=()=>{if(lastPh){PH.splice(lastPh.i,0,lastPh.c);S('tr-ph',PH);lastPh=null;phV();$('toast').classList.remove('on');return;}if(!lastDel)return;
  if(lastDel.all)[EX,BR,XC]=lastDel.all;
  else if(lastDel.added){const A={EX,BR,XC}[lastDel.arr],i=A.indexOf(lastDel.e);if(i>-1)A.splice(i,1);}
  else ({EX,BR,XC})[lastDel.arr].splice(lastDel.i,0,lastDel.e);
@@ -883,7 +1028,7 @@ function buildWB(){
  all.forEach(({ts,a,x})=>{
   if(a==='BR')mv.push([dd(ts),tt(ts),'הוספתי לארנק','','','מזומן',r2(x.a),x.k,r2(conv(x.a,x.k,'ILS'))]);
   else if(a==='XC'){mv.push([dd(ts),tt(ts),'המרה – נתתי','','','מזומן',-r2(x.fa),x.fk,'']);mv.push([dd(ts),tt(ts),'המרה – קיבלתי','עמלה ≈ ₪'+r2(Math.max(0,x.loss)),'','מזומן',r2(x.ta),x.tk,'']);}
-  else{const c=catOf(x.c);mv.push([dd(ts),tt(ts),'הוצאה',x.n||'',c[2],(x.p||'cash')==='card'?'אשראי':'מזומן',-r2(x.a),x.k,-r2(x.ils),x.place||'',x.addr||'',x.lat?mapUrl(x):'']);}});
+  else{const c=catOf(x.c);mv.push([dd(ts),tt(ts),x.pre?'הוצאה מהארץ':'הוצאה',x.n||'',c[2],(x.p||'cash')==='card'?'אשראי':'מזומן',-r2(x.a),x.k,-r2(x.ils),x.place||'',x.addr||'',x.lat?mapUrl(x):'']);}});
  const wb=XLSX.utils.book_new();
  const s1=XLSX.utils.aoa_to_sheet(sum);s1['!cols']=[{wch:18},{wch:14},{wch:8},{wch:14}];
  const s2=XLSX.utils.aoa_to_sheet(mv);s2['!cols']=[{wch:11},{wch:7},{wch:15},{wch:22},{wch:11},{wch:8},{wch:14},{wch:7},{wch:11},{wch:20},{wch:30},{wch:40}];
