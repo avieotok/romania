@@ -2,7 +2,7 @@
    The page is served from the cache at once and refreshed in the background,
    so a new version shows up on the next open. Exchange rates, maps and
    addresses still need internet and are never cached here. */
-const CACHE = 'travel-v1';
+const CACHE = 'travel-v3';
 const SHELL = ['./travel.html', './travel-icon.png'];
 
 self.addEventListener('install', e => {
