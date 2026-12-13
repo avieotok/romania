@@ -3,6 +3,7 @@
 if(window.__gpsGuide)return;window.__gpsGuide=1;
 
 const css=`
+#gpsBox *,#gpsBox *::before,#gpsBox *::after{box-sizing:border-box}
 #gpsFab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9998;width:62px;height:62px;border-radius:50%;border:3px solid #fff;
  background:linear-gradient(135deg,#ff6a3d,#ff2e88 55%,#8a2be2);color:#fff;font-size:28px;box-shadow:0 6px 18px rgba(255,46,136,.45);cursor:pointer;animation:gpsPulse 2.4s infinite}
 @keyframes gpsPulse{0%,100%{box-shadow:0 6px 18px rgba(255,46,136,.45),0 0 0 0 rgba(255,46,136,.45)}50%{box-shadow:0 6px 18px rgba(255,46,136,.45),0 0 0 12px rgba(255,46,136,0)}}
@@ -228,3 +229,5 @@ function svcSearch(id){mode='svc';svcCat=id;cleared=false;const c=CATS.find(x=>x
 
 fab.onclick=open;box.querySelector('#gpsX').onclick=close;BK.onclick=()=>{if(mode==='svc')svcView();else list();};
 })();
+/* טוען גם את הכלים לטיול (✨) */
+(function(){if(document.querySelector('script[src*="tools.js"]'))return;var s=document.createElement('script');s.src='tools.js';document.body.appendChild(s);})();
