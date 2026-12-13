@@ -846,6 +846,8 @@ h3.h{font-size:16px;margin:0 0 8px}</style>
 .trd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.trd label{display:grid;gap:2px;font-size:13px;color:#6b6890;font-weight:700}
 .trd input{min-height:44px;border:2px solid #e4e0f5;border-radius:12px;padding:0 8px;font-size:15px;font-family:inherit;background:#fbfaff;color:#2b2350;width:100%;box-sizing:border-box}
 .mvT{display:block;width:100%;margin:0 0 10px;padding:12px;border-radius:14px;border:2px dashed var(--teal);background:#e8fbf7;color:#0b6b5c;font-weight:700;font-size:15px}.mvT.on{background:#fff4d6;border-color:#f0a500;color:#8a5a00}.mvC{background:#fff4d6;border:2px solid #f0a500;border-radius:14px;padding:12px;margin:0 0 10px;font-weight:600}.mvC p{margin:0 0 10px;line-height:1.5}.mvC .r{display:flex;gap:8px}.mvC .btn{flex:1}
+.prt{background:#eef8ff;border:2px solid #cde6fb;border-radius:14px;padding:10px 12px}.prt p{margin:0 0 8px;font-weight:700;color:#0b4f7a;line-height:1.5}.prt small{font-weight:500;color:#5c6b80}
+.rfx{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px}
 .cup{display:flex;align-items:center;gap:8px;margin-top:10px}.cup .src{flex:1;margin:0;text-align:right}
 .cupB{flex:none;border:0;border-radius:14px;min-height:46px;padding:0 14px;background:linear-gradient(135deg,#00b4d8,#7b5cff);color:#fff;font-weight:800;font-size:15px;font-family:inherit;box-shadow:0 4px 12px rgb(0 120 200/.25)}.cupB:disabled{opacity:.7}
 .hasd.trp{background:#7b5cff}
@@ -1028,6 +1030,7 @@ h3.h{font-size:16px;margin:0 0 8px}</style>
 <div class="mini" id="pK"></div>
 <div class="seg" id="pP"><button type="button" data-p="card">💳 אשראי</button><button type="button" data-p="cash">💵 מזומן / העברה</button></div>
 <label class="lbl" for="pD">תאריך התשלום:</label><input class="in" id="pD" type="date" style="direction:ltr">
+<div class="prt" id="pRt" hidden><p id="pRtT"></p><label class="lbl" for="pI">💳 כמה ירד בשקלים? <small>(לא חובה – לפי דף האשראי, הכי מדויק)</small></label><input class="in" id="pI" type="text" inputmode="decimal" placeholder="למשל 15,180"></div>
 <input class="in" id="pN" type="text" placeholder="פירוט (לא חובה), למשל: טיסה הלוך-חזור להאנוי" maxlength="60">
 <button class="btn org" id="pSave" type="button" style="min-height:56px">שמור הוצאה</button>
 </div></div>
@@ -1929,12 +1932,14 @@ function detV(id){const x=EX.find(e=>String(e.id)===String(id));if(!x)return;con
  <div class="dr"><span class="i">📅</span><div><small>תאריך</small><b>${esc(day)}</b></div></div>
  <div class="dr"><span class="i">🕒</span><div><small>שעה</small><b>${esc(hr)}</b></div></div>
  <div class="dr"><span class="i">${(x.p||'cash')==='card'?'💳':'💵'}</span><div><small>תשלום</small><b>${(x.p||'cash')==='card'?'אשראי':'מזומן'}</b></div></div>`;
- if(x.pre)h+=`<div class="dr"><span class="i">🇮🇱</span><div><small>סוג</small><b>הוצאה מהארץ, לפני הטיול</b></div></div>`;
+ if(x.pre){h+=`<div class="dr"><span class="i">🇮🇱</span><div><small>סוג</small><b>הוצאה מהארץ, לפני הטיול</b></div></div>`;
+  if(x.k!=='ILS')h+=`<div class="dr"><span class="i">💱</span><div><small>השער שנרשם</small><b>1 ${esc(cnOf(x.k))} = ${(x.ils/x.a).toFixed(3)} ₪</b><small>${x.rs==='card'?'הסכום שהקלדת מדף האשראי':x.rs==='day'?'שער של יום העסקה – קבוע, לא משתנה':'שער של היום שבו נרשם'}</small></div></div>
+   <div><label class="lbl" for="fxI">💳 כמה ירד בשקלים בפועל?</label><div class="rfx"><input class="in" id="fxI" type="text" inputmode="decimal" placeholder="${esc(String(Math.round(x.ils)))}"><button class="btn" type="button" id="fxS" style="min-height:50px">שמור</button></div></div>`;}
  else if(x.lat){h+=`<div class="dr"><span class="i">📍</span><div><small>מיקום${x.acc?' (דיוק ~'+x.acc+' מ\')':''}</small><b>${esc(x.place||x.addr||'נשמרו נקודות GPS')}</b>${x.place&&x.addr?`<small>${esc(x.addr)}</small>`:''}<small style="direction:ltr;text-align:right">${x.lat}, ${x.lon}</small></div></div>
   <a class="mapb" href="${mapUrl(x)}" target="_blank" rel="noopener">🗺️ פתח במפות</a>`;}
  else h+=`<div class="dr"><span class="i">📍</span><div><small>מיקום</small><b>לא נשמר מיקום</b><small>אם אתה עדיין במקום – אפשר לשמור עכשיו</small></div></div><button class="btn" type="button" id="locNow" style="min-height:52px">📍 שמור את המיקום הנוכחי</button>`;
  if(isVN()&&!x.pre)h+=x.rc?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" type="button" id="rcView" style="min-height:52px">🧾 הצג קבלה</button><button class="btn alt" type="button" id="rcAdd" style="min-height:52px">📸 החלף</button></div>`:`<button class="btn alt" type="button" id="rcAdd" style="min-height:52px">📸 צרף צילום קבלה</button>`;
- $('detB').innerHTML=h+'</div>';{const ra=$('rcAdd');if(ra)ra.onclick=()=>{$('rcF').dataset.id=x.id;$('rcF').click();};const rv=$('rcView');if(rv)rv.onclick=()=>showImg('rc:'+x.id,'קבלה – '+(x.n||catOf(x.c)[2]));}const ln=$('locNow');if(ln)ln.onclick=()=>{ln.textContent='⏳ מאתר מיקום…';attachLoc(x,false);};}
+ $('detB').innerHTML=h+'</div>';{const ra=$('rcAdd');if(ra)ra.onclick=()=>{$('rcF').dataset.id=x.id;$('rcF').click();};const rv=$('rcView');if(rv)rv.onclick=()=>showImg('rc:'+x.id,'קבלה – '+(x.n||catOf(x.c)[2]));}const fs=$('fxS');if(fs)fs.onclick=()=>{const v=PN($('fxI').value);if(!(v>0)){$('fxI').focus();return;}x.ils=v;x.rs='card';save();all();detV(x.id);toast('✓ נרשם '+fmt(v,'ILS'));};const ln=$('locNow');if(ln)ln.onclick=()=>{ln.textContent='⏳ מאתר מיקום…';attachLoc(x,false);};}
 $('mvL').addEventListener('click',e=>{if(e.target.closest('.del'))return;const r=e.target.closest('.mv.det');if(!r)return;detV(r.dataset.id);$('sDet').classList.add('on');});
 $('sDet').addEventListener('click',e=>{if(e.target===$('sDet')||e.target.closest('[data-close]'))$('sDet').classList.remove('on');});
 
@@ -1942,21 +1947,37 @@ $('sDet').addEventListener('click',e=>{if(e.target===$('sDet')||e.target.closest
 const PCATS=[['flight','✈️','טיסות'],['org','🧭','מקדמה למארגן'],['x:ביטוח','🛡️','ביטוח'],['x:ציוד לטיול','🧳','ציוד'],['trans','🚕','הסעה לשדה'],['sleep','🏨','לינה'],['other','📦','אחר']];
 let pc='flight',pK='ILS',pP='card';
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+/* rate on the day of the transaction (ECB data via frankfurter; cached) */
+let HIST=G('tr-hist')||{};
+function histRate(k,date){if(k==='ILS')return Promise.resolve(1);const key=k+'|'+date;if(HIST[key])return Promise.resolve(HIST[key]);
+ if(date>=todayISO())return Promise.resolve(null);
+ return fetch('https://api.frankfurter.dev/v1/'+date+'?from='+k+'&to=ILS').then(r=>r.ok?r.json():null).then(j=>{const v=j&&j.rates&&j.rates.ILS;if(v){HIST[key]=v;S('tr-hist',HIST);}return v||null;}).catch(()=>null);}
+let pHist=null,pHistKey='';
+function preRate(){const show=pK!=='ILS';$('pRt').hidden=!show;if(!show)return;const d=$('pD').value||todayISO(),key=pK+'|'+d,a=PN($('pA').value),dl=d.split('-').reverse().join('.');
+ const paint=()=>{const r=pHistKey===key?pHist:null,man=PN($('pI').value);
+  $('pRtT').innerHTML=man>0?`✓ יירשם בדיוק <b>${fmt(man,'ILS')}</b> – כמו שירד באשראי`:r?`📅 שער ביום העסקה (${dl}): 1 ${esc(cnOf(pK))} = ${r.toFixed(3)} ₪${a>0?` → <b>${fmt(a*r,'ILS')}</b>`:''}`:(d>=todayISO()?`שער של היום: ${a>0?'<b>'+fmt(conv(a,pK,'ILS'),'ILS')+'</b>':''}`:`⏳ מחפש את השער של ${dl}… (בלי אינטרנט יירשם לפי השער של היום)`);};
+ paint();if(pHistKey!==key){pHistKey=key;pHist=null;histRate(pK,d).then(r=>{if(pHistKey===key){pHist=r;if(!r&&d<todayISO())$('pRtT').textContent='לא מצאתי שער ל־'+dl+' – יירשם לפי השער של היום. אפשר לרשום למטה כמה ירד בשקלים.';else paint();}});}}
 function preRender(){$('pC').innerHTML=PCATS.map(c=>`<button type="button" data-c="${esc(c[0])}" aria-pressed="${c[0]===pc}"><span>${c[1]}</span>${esc(c[2])}</button>`).join('');
- miniK('pK',pK);for(const b of $('pP').children)b.setAttribute('aria-pressed',b.dataset.p===pP);const a=PN($('pA').value);$('pW').textContent=a>0?sayText(a,pK)+(pK!=='ILS'?' ≈ '+fmt(conv(a,pK,'ILS'),'ILS'):''):'';}
-function openPre(){pc='flight';pK='ILS';pP='card';$('pA').value='';$('pN').value='';$('pD').value=todayISO();preRender();$('sPre').classList.add('on');}
+ miniK('pK',pK);for(const b of $('pP').children)b.setAttribute('aria-pressed',b.dataset.p===pP);const a=PN($('pA').value);$('pW').textContent=a>0?sayText(a,pK):'';preRate();}
+function openPre(){pc='flight';pK='ILS';pP='card';$('pA').value='';$('pN').value='';$('pI').value='';$('pD').value=todayISO();preRender();$('sPre').classList.add('on');}
 $('preB').onclick=openPre;
 $('sPre').addEventListener('click',e=>{if(e.target===$('sPre')||e.target.closest('[data-close]'))$('sPre').classList.remove('on');});
 $('pC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pc=b.dataset.c;if(pc==='org'&&!$('pN').value)$('pN').value='מקדמה למארגן הטיול';preRender();});
 $('pK').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pK=b.dataset.k;preRender();}});
 $('pP').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pP=b.dataset.p;preRender();}});
-$('pA').addEventListener('input',preRender);
+$('pA').addEventListener('input',preRender);$('pD').addEventListener('change',preRender);$('pI').addEventListener('input',preRate);
 $('spkP').onclick=()=>{const a=PN($('pA').value);speak(a>0?sayRound(a,pK)+(pK!=='ILS'?', שהם בערך '+sayRound(conv(a,pK,'ILS'),'ILS'):''):'לא הוקלד סכום');};
 $('pSave').onclick=()=>{const a=PN($('pA').value);if(!(a>0)){$('pA').focus();toast('רשום כמה שילמת');return;}
  const pcat=PCATS.find(x=>x[0]===pc);let code=pc;if(pc.startsWith('x:'))code=addCust(pc.slice(2),pcat[1]);
  const dv=$('pD').value,ts=dv?new Date(dv+'T12:00').getTime():Date.now();
- EX.push({id:Date.now(),a,k:pK,ils:conv(a,pK,'ILS'),c:code,p:pP,pre:true,n:$('pN').value.trim(),ts});save();$('sPre').classList.remove('on');all();
- toast(`${pcat[1]} ${pcat[2]} נשמר ✓ ${fmt(conv(a,pK,'ILS'),'ILS')}`);};
+ const man=PN($('pI').value),d=dv||todayISO(),hr=pHistKey===pK+'|'+d?pHist:null;let ils,rs;
+ if(pK==='ILS'){ils=a;rs='ils';}else if(man>0){ils=man;rs='card';}else if(hr){ils=a*hr;rs='day';}else{ils=conv(a,pK,'ILS');rs=d<todayISO()?'now?':'now';}
+ const x={id:Date.now(),a,k:pK,ils,rs,c:code,p:pP,pre:true,n:$('pN').value.trim(),ts};EX.push(x);save();$('sPre').classList.remove('on');all();
+ toast(`${pcat[1]} ${pcat[2]} נשמר ✓ ${fmt(ils,'ILS')}`+(rs==='day'?' (לפי שער יום העסקה)':''));if(rs==='now?')fixPreRates();};
+/* existing pre-trip expenses: move to the rate of the transaction day (once, when online) */
+function fixPreRates(){const L=EX.filter(e=>e.pre&&e.k!=='ILS'&&(!e.rs||e.rs==='now?'));if(!L.length)return;let n=0;
+ Promise.all(L.map(e=>{const d=isoOf(new Date(e.ts));return histRate(e.k,d).then(r=>{if(r){e.ils=e.a*r;e.rs='day';n++;}});})).then(()=>{if(n){save();all();toast('📅 '+n+' הוצאות מהארץ עודכנו לשער של יום העסקה');}});}
+setTimeout(fixPreRates,1500);
 function preV(){const P=EX.filter(e=>e.pre).sort((a,b)=>a.ts-b.ts),tot=P.reduce((a,e)=>a+e.ils,0);
  $('preL').innerHTML=P.length?P.map(x=>{const c=catOf(x.c);return `<div class="mv det" data-id="${x.id}"><span class="ic">${c[1]}</span><div class="t">${esc(x.n||c[2])}<small>${esc(new Date(x.ts).toLocaleDateString('he-IL'))} · ${x.p==='card'?'💳 אשראי':'💵 מזומן'}</small></div><div class="am">−${esc(fmt(x.a,x.k))}${x.k!=='ILS'?'<small>'+esc(fmt(x.ils,'ILS'))+'</small>':''}</div><button class="del" type="button" data-arr="EX" data-id="${x.id}" aria-label="מחק">✕</button></div>`;}).join(''):'<p class="empty">עוד לא נרשמו הוצאות מהארץ</p>';
  $('preT').innerHTML=P.length?`<span>סה"כ שולם בארץ</span><b>${esc(fmt(tot,'ILS'))}</b>`:'';}
