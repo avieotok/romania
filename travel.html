@@ -836,6 +836,8 @@ h3.h{font-size:16px;margin:0 0 8px}</style>
 .ct .cc{color:var(--mute);font-size:13px;direction:ltr}
 .ct[aria-current=true]{border-color:var(--org)}
 .trO{display:block;width:100%;margin:0 0 8px;padding:12px;border-radius:14px;border:0;background:linear-gradient(135deg,#7b5cff,#ff6fb1);color:#fff;font-weight:800;font-size:15px;font-family:inherit}
+.trDel{display:block;width:100%;margin-top:14px;min-height:50px;border:2px solid #f3b4b4;border-radius:14px;background:#fff0f0;color:#c62828;font-weight:800;font-size:15px;font-family:inherit}.trDel.armed{background:#e53935;color:#fff;border-color:#e53935}
+.trDn{margin:6px 0 0;font-size:13px;color:#c62828;line-height:1.5;text-align:center}
 .trn{margin:0 0 10px;font-size:14px;line-height:1.5;color:#4a4870;background:#f3f0ff;border-radius:12px;padding:10px}
 .trr{background:#fff;border:2px solid #ece6ff;border-radius:16px;padding:10px 12px;margin-bottom:8px}
 .trr.now{border-color:#7b5cff}
@@ -876,6 +878,8 @@ h3.h{font-size:16px;margin:0 0 8px}</style>
 <p class="trn">אפשר כמה מדינות בטיול אחד. כולן חולקות <b>ארנק אחד</b>, טלפונים ומחברת. כשעוברים מדינה משתנה רק המטבע של המחשבון. לפי התאריכים, האפליקציה עוברת לבד למדינה שאתה בה.</p>
 <div id="trL"></div>
 <button class="btn org" id="trAdd" type="button" style="width:100%;margin-top:10px">➕ הוסף מדינה לטיול</button>
+<button class="trDel" id="trDel" type="button">🗑️ מחק את הטיול</button>
+<p class="trDn" id="trDn" hidden></p>
 </div></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="sh-t">
 <div class="sheet">
@@ -2005,7 +2009,7 @@ const showP=p=>{const d=intlP(p);if(d.startsWith('972')){const l='0'+d.slice(3);
 function phV(){const E=EMERG[ctry.n];$('emC').hidden=!E;if(E){$('emCn').textContent=ctry.n;$('em').innerHTML=E.map(x=>`<a class="${x[2]}" href="tel:${x[1]}"><b>${x[1]}</b>${esc(x[0])}</a>`).join('');$('emN').textContent='מחייגים ישר מהטלפון המקומי';}
  $('phL').innerHTML=PH.map(c=>`<div class="ph${c.id===phEdit?' editing':''}"><span class="av">${c.i||'📞'}</span><div class="nm"><b>${esc(c.n)}</b>${c.r?`<small>${esc(c.r)}</small>`:''}<small class="no">${esc(showP(c.p))}</small>${c.addr?`<small class="ad">📍 ${esc(c.addr)}</small><span class="nv"><a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.nav||c.addr)}" target="_blank" rel="noopener">🗺️ ניווט במפות</a>${c.ll?`<a href="https://waze.com/ul?ll=${c.ll}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a>`:''}</span>`:''}</div><div class="pa"><a class="c" href="tel:+${intlP(c.p)}" aria-label="התקשר ל${esc(c.n)}">📞</a>${c.wa!==0?`<a class="w" href="https://wa.me/${intlP(c.p)}" target="_blank" rel="noopener" aria-label="וואטסאפ ל${esc(c.n)}">💬</a>`:''}</div><div class="pe"><button class="ped" type="button" data-eid="${esc(c.id)}" aria-label="ערוך">✏️</button><button class="pdel" type="button" data-pid="${esc(c.id)}" aria-label="מחק">✕</button></div></div>`).join('')||'<p class="empty">אין טלפונים שמורים</p>';}
 $('phL').addEventListener('click',e=>{const eb=e.target.closest('.ped');if(eb){const c=PH.find(x=>x.id===eb.dataset.eid);if(!c)return;phEdit=c.id;$('cN').value=c.n||'';$('cR').value=c.r||'';$('cA').value=c.addr||'';$('cP').value=c.p||'';$('phS').textContent='✏️ עריכת: '+c.n;$('cAdd').textContent='עדכן ✓';$('cCancel').hidden=false;$('phD').open=true;phV();$('phD').scrollIntoView({behavior:'smooth',block:'center'});return;}
- const b=e.target.closest('.pdel');if(!b)return;if(b.dataset.pid===phEdit)phReset();const i=PH.findIndex(x=>x.id===b.dataset.pid);if(i<0)return;lastHt=null;lastPh={c:PH[i],i};PH.splice(i,1);save();phV();toast('נמחק',1);});
+ const b=e.target.closest('.pdel');if(!b)return;if(b.dataset.pid===phEdit)phReset();const i=PH.findIndex(x=>x.id===b.dataset.pid);if(i<0)return;lastTrip=null;lastHt=null;lastPh={c:PH[i],i};PH.splice(i,1);save();phV();toast('נמחק',1);});
 let lastPh=null,phEdit=null;
 function phReset(){phEdit=null;$('cN').value=$('cR').value=$('cP').value=$('cA').value='';$('phS').textContent='➕ הוסף טלפון';$('cAdd').textContent='שמור';$('cCancel').hidden=true;}
 $('cCancel').onclick=()=>{phReset();$('phD').open=false;phV();};
@@ -2036,7 +2040,7 @@ $('hHere').onclick=()=>{if(!navigator.geolocation){toast('אין GPS בדפדפ�
 let lastHt=null;
 $('hSt').addEventListener('click',e=>{const b=e.target.closest('[data-hs]');if(!b||b.dataset.hs===HS.cur)return;HS.m[HS.cur]=HT;HS.cur=b.dataset.hs;HT=HS.m[HS.cur]||{};lastHt=null;save();$('htD').open=false;htV();b.scrollIntoView({inline:'center',block:'nearest'});});
 $('hDel').onclick=()=>{const b=$('hDel');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.classList.add('armed');b.textContent='לחץ שוב כדי למחוק';setTimeout(()=>{if(b.dataset.armed==='1'){b.dataset.armed='';b.classList.remove('armed');b.textContent='🗑️ מחק את המלון';}},3000);return;}
- b.dataset.armed='';b.classList.remove('armed');b.textContent='🗑️ מחק את המלון';lastPh=null;lastHt=HT;HT={};save();htV();toast('🏨 המלון נמחק',1);};
+ b.dataset.armed='';b.classList.remove('armed');b.textContent='🗑️ מחק את המלון';lastTrip=null;lastPh=null;lastHt=HT;HT={};save();htV();toast('🏨 המלון נמחק',1);};
 $('hSave').onclick=()=>{const n=$('hN').value.trim(),a=$('hA').value.trim();if(!n&&!a&&!HT.lat){toast('רשום שם או כתובת');return;}
  HT=Object.assign({},HT,{n:n||HT.n,addrTyped:a});if(a){HT.addr=a;HT.addrLocal=a;}save();$('htD').open=false;htV();toast('🏨 נשמר ✓');};
 
@@ -2399,7 +2403,14 @@ $('mvT').addEventListener('click',()=>{if(mvFrom){mvFrom=null;mvTo=null;}else{mv
 function trV(){const M=tripMembers();
  $('trL').innerHTML=M.map(c=>{const s=CS[c.n]||{};return `<div class="trr${c===ctry?' now':''}"><div class="trh"><span class="f">${c.f}</span><b>${esc(c.n)}</b>${c===ctry?'<em>עכשיו</em>':''}${M.length>1?`<button type="button" data-trx="${esc(c.n)}" aria-label="הוצא מהטיול">✕</button>`:''}</div>
   <div class="trd"><label>מתאריך<input type="date" data-trf="${esc(c.n)}" value="${s.f||''}"></label><label>עד תאריך<input type="date" data-trt="${esc(c.n)}" value="${s.t||''}"></label></div></div>`;}).join('');}
-function openTr(){closeS();trV();$('trS').classList.add('on');}
+let lastTrip=null;
+function trDelReset(){const b=$('trDel');b.dataset.armed='';b.classList.remove('armed');b.textContent='🗑️ מחק את הטיול';$('trDn').hidden=true;}
+$('trDel').onclick=()=>{const b=$('trDel'),M=tripMembers(),names=M.map(c=>c.f+' '+c.n).join(', ');
+ if(b.dataset.armed!=='1'){b.dataset.armed='1';b.classList.add('armed');b.textContent='לחץ שוב כדי למחוק';$('trDn').textContent='יימחקו כל ההוצאות, היתרות, ההמרות, המלונות, הטלפונים ודפי המחברת של: '+names;$('trDn').hidden=false;setTimeout(()=>{if(b.dataset.armed==='1')trDelReset();},5000);return;}
+ trDelReset();const key=tk();lastTrip={key,d:G(TK(key)),hw:G('tr-hw:'+key),grp:Object.assign({},GRP),ctry:ctry.n};
+ localStorage.removeItem(TK(key));localStorage.removeItem('tr-hw:'+key);M.forEach(c=>{delete GRP[c.n];});S('tr-grp',GRP);
+ lastDel=null;lastHt=null;lastPh=null;phReset();loadTrip();normalize();closeTr();toast('🗑️ הטיול ל'+names.replace(/[^֐-׿ ,]/g,'').trim()+' נמחק',1);};
+function openTr(){trDelReset();closeS();trV();$('trS').classList.add('on');}
 function closeTr(){$('trS').classList.remove('on');all();}
 $('trO').onclick=openTr;$('trX').onclick=closeTr;$('trS').addEventListener('click',e=>{if(e.target===$('trS'))closeTr();});
 $('trAdd').onclick=()=>{$('trS').classList.remove('on');openS();addMode=true;$('q').value='';list();mvUI();};
@@ -2436,7 +2447,7 @@ function saveExp(code){const a=PN($('eA').value);
  if(!(a>0)){$('eA').focus();toast('קודם רשום כמה שילמת');return false;}
  const c=catOf(code);
  const pf=eP==='cash'?payFrom(a,eK,wallet()):{};EX.push({id:Date.now(),a,k:eK,ils:conv(a,eK,'ILS'),c:c[0],p:eP,pk:pf.pk,pa:pf.pa,n:$('eN').value.trim(),ts:Date.now()});save();
- lastHt=null;lastDel={arr:'EX',e:EX[EX.length-1],i:EX.length-1,added:1};closeQA();$('amt').value='';all();if(locOn)attachLoc(EX[EX.length-1],true);
+ lastTrip=null;lastHt=null;lastDel={arr:'EX',e:EX[EX.length-1],i:EX.length-1,added:1};closeQA();$('amt').value='';all();if(locOn)attachLoc(EX[EX.length-1],true);
  try{navigator.vibrate&&navigator.vibrate(40)}catch(x){}
  toast(`${c[1]} ${c[2]} נשמר ✓ ${fmt(conv(a,eK,'ILS'),'ILS')}`,1);return true;}
 $('eC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -2456,8 +2467,8 @@ $('xSave').onclick=()=>{const a=PN($('xA').value),b=PN($('xB').value);if(!(a>0))
 $('v-x').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){expV();if(o.dataset.open==='in'){$('bA').value='';helpAll();openSh('sIn');setTimeout(()=>$('bA').focus(),60);}else{$('xA').value='';$('xB').value='';feePrev();helpAll();openSh('sXc');setTimeout(()=>$('xA').focus(),60);}}});
 for(const id of ['sIn','sXc'])$(id).addEventListener('click',e=>{if(e.target===$(id)||e.target.closest('[data-close]'))$(id).classList.remove('on');});
 $('v-x').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const A={EX,BR,XC}[b.dataset.arr];const i=A.findIndex(x=>String(x.id)===b.dataset.id);if(i<0)return;
- lastHt=null;lastDel={arr:b.dataset.arr,e:A[i],i};A.splice(i,1);save();all();toast('נמחק',1);});
-$('undo').onclick=()=>{if(lastHt){HT=lastHt;lastHt=null;save();htV();$('toast').classList.remove('on');return;}if(lastPh){PH.splice(lastPh.i,0,lastPh.c);save();lastPh=null;phV();$('toast').classList.remove('on');return;}if(!lastDel)return;
+ lastTrip=null;lastHt=null;lastDel={arr:b.dataset.arr,e:A[i],i};A.splice(i,1);save();all();toast('נמחק',1);});
+$('undo').onclick=()=>{if(lastTrip){const t=lastTrip;lastTrip=null;if(t.d)S(TK(t.key),t.d);if(t.hw)S('tr-hw:'+t.key,t.hw);GRP=t.grp;S('tr-grp',GRP);loadTrip();normalize();all();$('toast').classList.remove('on');toast('↩️ הטיול שוחזר');return;}if(lastHt){HT=lastHt;lastHt=null;save();htV();$('toast').classList.remove('on');return;}if(lastPh){PH.splice(lastPh.i,0,lastPh.c);save();lastPh=null;phV();$('toast').classList.remove('on');return;}if(!lastDel)return;
  if(lastDel.all)[EX,BR,XC]=lastDel.all;
  else if(lastDel.added){const A={EX,BR,XC}[lastDel.arr],i=A.indexOf(lastDel.e);if(i>-1)A.splice(i,1);}
  else ({EX,BR,XC})[lastDel.arr].splice(lastDel.i,0,lastDel.e);
