@@ -50,7 +50,7 @@ box.innerHTML='<div class="gh"><button id="gpsBack" style="visibility:hidden">�
 document.body.appendChild(fab);document.body.appendChild(box);
 const B=box.querySelector('#gpsB'),T=box.querySelector('#gpsT'),BK=box.querySelector('#gpsBack');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let mode='wiki',svcCat=null,svcRes=[],svcFor=null;
+let mode='wiki',svcCat=null,svcRes=[],svcFor=null,cleared=false;
 let pos=null,places=[],radius=+(localStorage.getItem('gps-r')||1000),cur=null;
 
 /* ---------- הקראה (מותאם לאייפון) ---------- */
@@ -79,9 +79,9 @@ function api(lang,params){const u='https://'+lang+'.wikipedia.org/w/api.php?form
 function chipsHTML(){return '<div class="tabs"><button class="tab'+(mode==='wiki'?' on':'')+'" data-m="wiki">🏛️ אטרקציות והסבר</button>'+
  '<button class="tab'+(mode==='svc'?' on':'')+'" data-m="svc">🔎 מה צריך?</button></div><div class="chips">'+[[500,'500 מ׳'],[1000,'1 ק"מ'],[3000,'3 ק"מ'],[10000,'10 ק"מ']]
  .map(([v,l])=>'<button class="chip'+(v===radius?' on':'')+'" data-r="'+v+'">'+l+'</button>').join('')+
- '<button class="chip" id="gpsRe">🔄 רענן</button></div>';}
+ '<button class="chip" id="gpsRe">🔄 רענן</button><button class="chip" id="gpsClr">🧹 נקה מסך</button></div>';}
 function open(){box.classList.add('on');document.body.style.overflow='hidden';render();}
-function render(){if(!pos)return locate();if(mode==='svc')return svcCat?svcSearch(svcCat):svcView();if(!places.length)return search();list();}
+function render(){if(cleared&&mode==='wiki')return clean();if(!pos)return locate();if(mode==='svc')return svcCat?svcSearch(svcCat):svcView();if(!places.length)return search();list();}
 function close(){stopSpeak();box.classList.remove('on');document.body.style.overflow='';}
 function locate(){BK.style.visibility='hidden';T.textContent='📍 מה יש סביבי?';cur=null;
  B.innerHTML=chipsHTML()+'<div class="msg"><span class="spin">🛰️</span><br>מאתר את המיקום שלך…</div>';bindChips();
@@ -115,9 +115,12 @@ function list(){mode='wiki';BK.style.visibility='hidden';T.textContent='📍 מ�
   '<span class="dist">🚶 '+fmtD(p.d)+'</span>'+(p.lang==='en'?'<span class="lang">EN – יתורגם</span>':'')+'</div></div>';});
  B.innerHTML=h;bindChips();B.scrollTop=0;
  B.querySelectorAll('.card').forEach(c=>c.onclick=()=>detail(places[+c.dataset.i]));}
-function bindChips(){B.querySelectorAll('.chip[data-r]').forEach(c=>c.onclick=()=>{radius=+c.dataset.r;try{localStorage.setItem('gps-r',radius)}catch(e){}places=[];svcFor=null;render();});
+function bindChips(){B.querySelectorAll('.chip[data-r]').forEach(c=>c.onclick=()=>{radius=+c.dataset.r;try{localStorage.setItem('gps-r',radius)}catch(e){}cleared=false;places=[];svcFor=null;render();});
  B.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{mode=t.dataset.m;stopSpeak();render();});
- const re=document.getElementById('gpsRe');if(re)re.onclick=locate;}
+ const re=document.getElementById('gpsRe');if(re)re.onclick=()=>{cleared=false;locate();};
+ const cl=document.getElementById('gpsClr');if(cl)cl.onclick=()=>{stopSpeak();cleared=true;places=[];svcCat=null;svcRes=[];svcFor=null;render();};}
+function clean(){BK.style.visibility='hidden';T.textContent='📍 מה יש סביבי?';cur=null;
+ B.innerHTML=chipsHTML()+'<div class="msg">🧹 המסך נוקה.<br><br>לחיפוש חדש לפי המקום שבו אתה נמצא עכשיו, לחץ <b>🔄 רענן</b>.</div>';bindChips();B.scrollTop=0;}
 
 /* ---------- דף מקום ---------- */
 function cleanText(t){return String(t||'').replace(/\n{3,}/g,'\n\n').trim();}
@@ -207,7 +210,7 @@ function svcView(){mode='svc';BK.style.visibility='hidden';T.textContent='🔎 �
 function overpass(q){const body='data='+encodeURIComponent(q);
  const one=u=>fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body}).then(r=>{if(!r.ok)throw 0;return r.json();});
  return one('https://overpass-api.de/api/interpreter').catch(()=>one('https://overpass.kumi.systems/api/interpreter'));}
-function svcSearch(id){mode='svc';svcCat=id;const c=CATS.find(x=>x[0]===id);
+function svcSearch(id){mode='svc';svcCat=id;cleared=false;const c=CATS.find(x=>x[0]===id);
  if(svcFor===id+'|'+radius+'|'+pos.lat+','+pos.lon)return svcView();
  B.innerHTML=chipsHTML()+'<div class="msg"><span class="spin">'+c[1]+'</span><br>מחפש '+c[2]+' קרובים…</div>';bindChips();
  const r=Math.min(radius,5000),a='(around:'+r+','+pos.lat+','+pos.lon+')';
