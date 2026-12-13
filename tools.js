@@ -167,19 +167,7 @@ function home(){T.textContent='✨ כלים לטיול';
 function openBox(){box.classList.add('on');document.body.style.overflow='hidden';go('home');}
 function closeBox(){stopRec();box.classList.remove('on');document.body.style.overflow='';}
 fab.onclick=openBox;
-/* ===== שורות ברורות במסך ההוצאות של האפליקציה ===== */
-(function(){const PC=LS.get('tl-pcache',{});let busy=false;const q=[];
- function trip(){const k=appKey();return k?(LS.get(k,{})||{}):{};}
- function nextPlace(){if(busy||!q.length)return;busy=true;const [key,lat,lon]=q.shift();
-  placeName(lat,lon).then(n=>{if(n){PC[key]=n;LS.set('tl-pcache',PC);}}).finally(()=>setTimeout(()=>{busy=false;fix();nextPlace();},1100));}
- function fix(){const L=$('mvL');if(!L)return;const d=trip();
-  L.querySelectorAll('button[data-arr="BR"]').forEach(b=>{const x=(d.br||[]).find(y=>String(y.id)===b.dataset.id);const t=b.parentNode.querySelector('.t');
-   if(x&&x.n&&t&&t.firstChild&&t.firstChild.nodeType===3&&t.firstChild.nodeValue!==x.n)t.firstChild.nodeValue=x.n;});
-  L.querySelectorAll('.mv.det').forEach(r=>{const lc=r.querySelector('.lc');if(!lc||!/מיקום נשמר/.test(lc.textContent))return;
-   const x=(d.ex||[]).find(y=>String(y.id)===r.dataset.id);if(!x||x.lat==null)return;const key=x.lat.toFixed(4)+','+x.lon.toFixed(4);
-   if(PC[key])lc.textContent=lc.textContent.replace('מיקום נשמר',PC[key]);else if(!q.some(z=>z[0]===key)){q.push([key,x.lat,x.lon]);nextPlace();}});}
- const start=()=>{const L=$('mvL');if(!L)return setTimeout(start,800);fix();new MutationObserver(()=>{clearTimeout(start._t);start._t=setTimeout(fix,60);}).observe(L,{childList:true,subtree:true});};
- start();})();
+
 {const ro=LS.get('tl-reopen',null);if(ro){try{localStorage.removeItem('tl-reopen');}catch(e){}setTimeout(()=>{openBox();go(ro.v||'home');if(ro.m)toast(ro.m);},400);}}box.querySelector('#tlX').onclick=closeBox;BK.onclick=()=>{stopRec();go('home');};
 
 /* ================= 1. 🎤 מתרגם מדבר ================= */
@@ -389,12 +377,12 @@ function balances(s){const bal={};s.people.forEach(p=>bal[p]=0);let tot=0;
  return {bal,tot};}
 
 /* ---- חיבור לארנק ולהוצאות של האפליקציה ---- */
-const APP_CATS=[['food','🍽️','אוכל'],['shop','🛍️','קניות'],['trans','🚕','תחבורה'],['fun','🎡','אטרקציות'],['sleep','🏨','לינה'],['other','📦','אחר']];
+const APP_CATS=[['flight','✈️','טיסות'],['food','🍽️','אוכל'],['shop','🛍️','קניות'],['trans','🚕','תחבורה'],['fun','🎡','אטרקציות'],['sleep','🏨','לינה'],['other','📦','אחר']];
 function appKey(){const n=LS.get('tr-ctry',null);if(!n)return null;const g=LS.get('tr-grp',{})||{};return 'tr-trip:'+(g[n]||n);}
 function appAdd(kind,o){const k=appKey();if(!k){toast('קודם בוחרים מדינה באפליקציה ⚙️');return false;}
  const d=LS.get(k,{})||{},now=Date.now();
  if(kind==='ex'){d.ex=d.ex||[];const x={id:now,ts:now,a:o.a,k:o.k,ils:toILS(o.a,o.k),c:o.c||'other',n:o.n||'',p:o.p||'cash'};if(o.lat!=null){x.lat=o.lat;x.lon=o.lon;}if(o.place)x.place=o.place;d.ex.push(x);}
- else{d.br=d.br||[];d.br.push({id:now,a:o.a,k:o.k,ts:now,n:o.n||''});}
+ else{d.br=d.br||[];const y={id:now+(o.dt||0),a:o.a,k:o.k,ts:now+(o.dt||0),n:o.n||''};if(o.loan)y.loan=1;d.br.push(y);}
  LS.set(k,d);return true;}
 /* אחרי רישום – מרעננים את האפליקציה כדי שהארנק יתעדכן, וחוזרים לכאן */
 function appReload(msg){LS.set('tl-reopen',{v:'split',m:msg});setTimeout(()=>location.reload(),350);}
@@ -414,7 +402,15 @@ function sheet(html,bind){let sh=$('tlSheet');if(!sh){sh=document.createElement(
 function closeSheet(){const sh=$('tlSheet');if(sh)sh.classList.remove('on');}
 function catChips(sel){return '<div class="chips" id="shC">'+APP_CATS.map(c=>'<button class="chip'+(c[0]===sel?' on':'')+'" data-c="'+c[0]+'">'+c[1]+' '+c[2]+'</button>').join('')+'</div>';}
 function pickOne(box){box.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{box.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');});}
-function guessCat(t){t=t||'';return /ארוח|מסעד|אוכל|פו|קפה|בירה|שתי|בר/.test(t)?'food':/מונית|grab|גראב|נסיע|אוטובוס|טיס|רכב/i.test(t)?'trans':/קני|שוק|מתנ|בגד/.test(t)?'shop':/כניס|כרטיס|סיור|שייט|מופע|עיסוי/.test(t)?'fun':/מלון|לינה|חדר/.test(t)?'sleep':'other';}
+function guessCat(t){t=t||'';return /טיס/.test(t)?'flight':/ארוח|מסעד|אוכל|פו|קפה|בירה|שתי|בר/.test(t)?'food':/מונית|grab|גראב|נסיע|אוטובוס|טיס|רכב/i.test(t)?'trans':/קני|שוק|מתנ|בגד/.test(t)?'shop':/כניס|כרטיס|סיור|שייט|מופע|עיסוי/.test(t)?'fun':/מלון|לינה|חדר/.test(t)?'sleep':'other';}
+/* שילמנו על הקבוצה → בהוצאות נכנס רק החלק שלנו. החלק של החברים = כסף שהלווינו (יוצא מהמזומן, לא הוצאה). */
+function splitParts(e,me){const n=e.for.length,mine=e.for.includes(me)?e.amt/n:0;return {mine,lent:e.amt-mine,others:e.for.filter(x=>x!==me)};}
+function recordMyPayment(e,c,p,l){const me=sp().me,{mine,lent,others}=splitParts(e,me),w=e.what||'הוצאה';l=l||{};
+ const k=appKey();if(!k){toast('קודם בוחרים מדינה באפליקציה ⚙️');return false;}
+ if(mine>0.004)appAdd('ex',{a:Math.round(mine*100)/100,k:e.cur,c,p,lat:l.lat,lon:l.lon,place:l.place,
+   n:w+' – החלק שלנו'+(e.for.length>1?' (1 מתוך '+e.for.length+', סה״כ שילמנו '+fmt(e.amt,2)+' '+(SYM[e.cur]||e.cur)+')':'')});
+ if(lent>0.004&&p==='cash')appAdd('br',{a:-Math.round(lent*100)/100,k:e.cur,loan:1,dt:1,n:w+' – שילמנו בשביל '+others.join(', ')+' (יחזירו לנו)'});
+ return true;}
 /* שילמתי על הקבוצה → לרשום בהוצאות שלי */
 function askMyExpense(e){
  sheet('<h3>💳 שילמתם על "'+esc(e.what||'הוצאה')+'"</h3><div class="note">לרשום את זה גם ב<b>הוצאות הטיול</b> שלכם באפליקציה?</div>'+
@@ -422,14 +418,14 @@ function askMyExpense(e){
   '<div class="note" style="margin-top:10px">📂 קטגוריה:</div>'+catChips(guessCat(e.what))+
   '<div class="note">💰 איך שילמתם?</div><div class="chips" id="shP"><button class="chip on" data-p="cash">💵 מזומן</button><button class="chip" data-p="card">💳 אשראי</button></div>'+
   (e.for.length>1&&e.for.includes(sp().me)?'<div class="pay" style="background:#e0f7ea">🙋 החלק של '+esc(sp().me)+': '+fmt(e.amt/e.for.length,e.cur==='VND'?0:2)+' '+(SYM[e.cur]||e.cur)+' (1 מתוך '+e.for.length+')<br>💸 החברים צריכים להחזיר לכם: '+fmt(e.amt*(e.for.length-1)/e.for.length,e.cur==='VND'?0:2)+' '+(SYM[e.cur]||e.cur)+'</div>':'')+
-  '<div class="note">💡 נרשם כל הסכום ששילמתם. כשהחברים יחזירו, מסמנים "✅ שולם" והכסף נכנס לארנק – ובסוף נשאר בהוצאות רק החלק שלך.</div>'+
+  '<div class="note">💡 בהוצאות שלכם נרשם רק <b>החלק שלכם</b>. החלק של החברים יורד מהמזומן כ"שילמנו בשבילם", כשהם מחזירים – מסמנים "✅ שולם" והכסף חוזר לארנק.</div>'+
   '<button class="b w o" id="shOk" style="margin-top:6px">✅ כן, רשום בהוצאות</button><button class="b w s" id="shNo" style="margin-top:8px">לא עכשיו</button>',
  sh=>{pickOne(sh.querySelector('#shC'));pickOne(sh.querySelector('#shP'));sh.querySelector('#shNo').onclick=closeSheet;
   sh.querySelector('#shOk').onclick=()=>{const c=sh.querySelector('#shC .on').dataset.c,p=sh.querySelector('#shP .on').dataset.p;
    const b=sh.querySelector('#shOk');b.disabled=true;b.innerHTML='<span class="spin">📍</span> שומר עם המיקום…';
    withTimeout(locP[e.id]||Promise.resolve(e.lat!=null?{lat:e.lat,lon:e.lon,place:e.place}:null),5000).then(l=>{l=l||{};
    const others=e.for.filter(x=>x!==sp().me);
-   if(appAdd('ex',{a:e.amt,k:e.cur,c,p,lat:l.lat,lon:l.lon,place:l.place,n:(e.what||'הוצאה')+' – שילמנו על '+(others.length?'כולנו ('+[sp().me].concat(others).join(', ')+')':'עצמי')})){const s=sp();const x=s.ex.find(y=>y.id===e.id);if(x){x.inApp=1;spSave(s);}closeSheet();appReload('✅ נרשם בהוצאות הטיול');}});};});}
+   if(recordMyPayment(e,c,p,l)){const s=sp();const x=s.ex.find(y=>y.id===e.id);if(x){x.inApp=1;spSave(s);}closeSheet();appReload('✅ נרשם בהוצאות הטיול');}});};});}
 /* סימון "שולם" */
 function askPaid(from,to,ils){const s=sp(),me=s.me,def=LS.get('tl-spcur','VND');
  const toMe=to===me,fromMe=from===me,why=debtFor(s,from,to);
@@ -516,4 +512,33 @@ function settle(bal){const d=[],c=[];Object.keys(bal).forEach(p=>{const v=Math.r
  d.sort((a,b)=>b[1]-a[1]);c.sort((a,b)=>b[1]-a[1]);const out=[];let i=0,j=0;
  while(i<d.length&&j<c.length){const m=Math.min(d[i][1],c[j][1]);out.push([d[i][0],c[j][0],m]);d[i][1]-=m;c[j][1]-=m;if(d[i][1]<0.5)i++;if(c[j][1]<0.5)j++;}
  return out;}
+/* ===== תיקון רישומים ישנים: הוצאה מלאה ← החלק שלנו + "שילמנו בשבילם" ===== */
+(function(){const s=sp();if(s.v4)return;let ch=false;const k=appKey();
+ if(k){const d=LS.get(k,null);if(d&&d.ex){s.ex.filter(e=>e.inApp&&e.who===s.me).forEach(e=>{const w=e.what||'הוצאה';
+   const x=d.ex.find(y=>y.k===e.cur&&Math.abs(y.a-e.amt)<0.01&&typeof y.n==='string'&&y.n.indexOf(w+' – ')===0&&/שילמ(נו|תי) על/.test(y.n));if(!x)return;
+   const {mine,lent,others}=splitParts(e,s.me),full=x.a;
+   if(/טיס/.test(w)&&x.c==='trans')x.c='flight';
+   if(mine>0.004){x.a=Math.round(mine*100)/100;x.ils=toILS(x.a,x.k);if(x.pa!=null)x.pa=x.pa*x.a/full;
+    x.n=w+' – החלק שלנו (1 מתוך '+e.for.length+', סה״כ שילמנו '+fmt(e.amt,2)+' '+(SYM[e.cur]||e.cur)+')';}
+   else d.ex=d.ex.filter(y=>y!==x);
+   if(lent>0.004&&(x.p||'cash')==='cash'){d.br=d.br||[];d.br.push({id:x.id+1,a:-Math.round(lent*100)/100,k:x.k,ts:(x.ts||Date.now())+1,loan:1,n:w+' – שילמנו בשביל '+others.join(', ')+' (יחזירו לנו)'});}
+   ch=true;});
+  if(ch)LS.set(k,d);}}
+ s.v4=1;spSave(s);if(ch){LS.set('tl-reopen',{v:'home',m:'✅ תיקנתי את הרישומים: בהוצאות נשאר רק החלק שלכם'});setTimeout(()=>location.reload(),300);}})();
+
+/* ===== שורות ברורות במסך ההוצאות של האפליקציה ===== */
+(function(){const PC=LS.get('tl-pcache',{});let busy=false;const q=[];
+ function trip(){const k=appKey();return k?(LS.get(k,{})||{}):{};}
+ function nextPlace(){if(busy||!q.length)return;busy=true;const [key,lat,lon]=q.shift();
+  placeName(lat,lon).then(n=>{if(n){PC[key]=n;LS.set('tl-pcache',PC);}}).finally(()=>setTimeout(()=>{busy=false;fix();nextPlace();},1100));}
+ function fix(){const L=$('mvL');if(!L)return;const d=trip();
+  L.querySelectorAll('button[data-arr="BR"]').forEach(b=>{const x=(d.br||[]).find(y=>String(y.id)===b.dataset.id);const t=b.parentNode.querySelector('.t');
+   if(x&&x.n&&t&&t.firstChild&&t.firstChild.nodeType===3&&t.firstChild.nodeValue!==x.n)t.firstChild.nodeValue=x.n;
+   if(x&&x.a<0){const row=b.parentNode,am=row.querySelector('.am'),ic=row.querySelector('.ic'),sy=SYM[x.k]||x.k+' ',v='−'+sy+fmt(-x.a,2);
+    if(am&&am.textContent!==v){am.textContent=v;am.classList.remove('plus');am.style.color='#e8590c';}if(ic&&ic.textContent!=='💸')ic.textContent='💸';}});
+  L.querySelectorAll('.mv.det').forEach(r=>{const lc=r.querySelector('.lc');if(!lc||!/מיקום נשמר/.test(lc.textContent))return;
+   const x=(d.ex||[]).find(y=>String(y.id)===r.dataset.id);if(!x||x.lat==null)return;const key=x.lat.toFixed(4)+','+x.lon.toFixed(4);
+   if(PC[key])lc.textContent=lc.textContent.replace('מיקום נשמר',PC[key]);else if(!q.some(z=>z[0]===key)){q.push([key,x.lat,x.lon]);nextPlace();}});}
+ const start=()=>{const L=$('mvL');if(!L)return setTimeout(start,800);fix();new MutationObserver(()=>{clearTimeout(start._t);start._t=setTimeout(fix,60);}).observe(L,{childList:true,subtree:true});};
+ start();})();
 })();
