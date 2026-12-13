@@ -304,6 +304,12 @@ h3.h{font-size:16px;margin:0 0 8px}</style>
 .addc{display:grid;gap:8px;margin-top:10px}</style>
 <style>.ht{background:linear-gradient(150deg,#12b5a5,#0a8f84);color:#fff;border-radius:20px;padding:14px;box-shadow:0 8px 24px rgb(0 40 120/.12)}
 .ht h3{margin:0 0 6px;font-size:18px}
+.hst{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:0 -2px;scrollbar-width:none}.hst::-webkit-scrollbar{display:none}
+.hst button{flex:none;min-height:58px;min-width:92px;border:2px solid rgb(255 255 255/.35);border-radius:14px;background:rgb(255 255 255/.14);color:#fff;font-weight:800;font-size:14px;padding:6px 10px;line-height:1.25;position:relative}
+.hst button small{display:block;font-weight:600;font-size:12px;opacity:.9}
+.hst button[aria-pressed=true]{background:#fff;color:#0a6b62;border-color:#fff;box-shadow:0 4px 12px rgb(0 0 0/.15)}
+.hst .ok{position:absolute;top:-6px;inset-inline-start:-4px;background:#ffd23f;color:#5a3d00;border-radius:99px;font-size:11px;padding:1px 6px}
+.hst .td{position:absolute;top:-6px;inset-inline-end:-4px;background:#ff5a5f;color:#fff;border-radius:99px;font-size:11px;padding:1px 6px}
 .ht .hn{font-size:20px;font-weight:800}
 .ht .ha{font-size:14px;opacity:.95;margin-top:2px}
 .ht .hgo{display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;border-radius:16px;background:#fff;color:#0a6b62;font-weight:800;font-size:19px;text-decoration:none;margin-top:12px}
@@ -319,7 +325,7 @@ h3.h{font-size:16px;margin:0 0 8px}</style>
 .taxi .ta{font-size:clamp(22px,6.5vw,34px);font-weight:700;line-height:1.3;direction:ltr}
 .taxi small{color:#555;font-size:16px}
 .taxi button{min-height:52px;padding:0 28px;border-radius:14px;border:0;background:#0d1b3a;color:#fff;font-size:18px;font-weight:700}</style>
-<div class="ht" id="htC"><h3>🏨 המלון שלי</h3><div id="htV"></div>
+<div class="ht" id="htC"><h3>🏨 המלון שלי</h3><div class="hst" id="hSt" hidden></div><div id="htV"></div>
 <details id="htD"><summary>⚙️ הגדרת המלון</summary><div class="hset">
 <input class="in" id="hN" type="text" placeholder="שם המלון" maxlength="50">
 <button class="btn" id="hHere" type="button" style="min-height:52px">📍 אני במלון עכשיו – שמור את המיקום</button>
@@ -1566,12 +1572,22 @@ if(!G('tr-trips-v1')){/* move the data entered before trips were separated into 
   const n=G('tr-ctry')||ctry.n;if(!G(TK(n)))S(TK(n),{ex:ex||[],br:br||(o&&o.a?[{id:1,a:o.a,k:o.k,ts:Date.now()}]:[]),xc:xc||[],db:db||null,ht:ht||{}});
   S('tr-legacy-backup',{ex,br,xc,db,ht,o});}
  ['tr-exp','tr-br','tr-xc','tr-dbud','tr-hotel','tr-bud'].forEach(k=>S(k));S('tr-trips-v1',1);}
-let EX=[],BR=[],XC=[],DB=null,HT={};
-function loadTrip(){const d=G(TK(ctry.n))||{};EX=d.ex||[];BR=d.br||[];XC=d.xc||[];DB=d.db||null;HT=d.ht||{};}
+let EX=[],BR=[],XC=[],DB=null,HT={},HS={cur:null,m:{}};
+/* Vietnam stops from Ofek's plan (night dates) */
+const VNST=[{k:'han1',n:'האנוי',i:'🏙️',f:'2027-03-08',t:'2027-03-09',dl:'8–9.3'},{k:'mai',n:'מאי צ׳או',i:'🌾',f:'2027-03-10',t:'2027-03-10',dl:'10.3'},{k:'pul',n:'פו לואונג',i:'🌿',f:'2027-03-11',t:'2027-03-11',dl:'11.3'},{k:'nin',n:'נין בין',i:'⛰️',f:'2027-03-12',t:'2027-03-13',dl:'12–13.3'},{k:'hal',n:'הספינה בהא לונג',i:'🚢',f:'2027-03-14',t:'2027-03-14',dl:'14.3'},{k:'hoi',n:'הוי אן',i:'🏮',f:'2027-03-15',t:'2027-03-18',dl:'15–18.3'},{k:'han2',n:'האנוי',i:'🏙️',f:'2027-03-19',t:'2027-03-19',dl:'19.3'}];
+const hStops=()=>ctry.n==='וייטנאם'?VNST:null;
+const isoDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const todayStop=()=>{const L=hStops(),t=isoDay();return L&&L.find(x=>t>=x.f&&t<=x.t);};
+const hHas=h=>!!(h&&(h.lat||h.addr||h.n));
+function loadTrip(){const d=G(TK(ctry.n))||{};EX=d.ex||[];BR=d.br||[];XC=d.xc||[];DB=d.db||null;HT=d.ht||{};HS=d.hs||{cur:null,m:{}};
+ const L=hStops();if(L){const ts=todayStop(),day=isoDay();
+  if(!HS.cur){HS.cur=(ts||L[0]).k;if(hHas(HT))HS.m[HS.cur]=HT;}
+  if(ts&&HS.day!==day&&HS.cur!==ts.k){HS.m[HS.cur]=HT;HS.cur=ts.k;HT=HS.m[ts.k]||{};}
+  if(ts)HS.day=day;}}
 const hasTrip=n=>{const d=G(TK(n));return !!(d&&((d.ex&&d.ex.length)||(d.br&&d.br.length)||(d.xc&&d.xc.length)));};
 loadTrip();
 let eK=G('tr-eK'),eP=G('tr-eP')||'cash',bK=null,xF=null,xT=null,lastDel=null,tmo=0,newArm=0,xArm=0,view='c';
-const save=()=>S(TK(ctry.n),{ex:EX,br:BR,xc:XC,db:DB,ht:HT});
+const save=()=>{if(hStops()&&HS.cur)HS.m[HS.cur]=HT;S(TK(ctry.n),{ex:EX,br:BR,xc:XC,db:DB,ht:HT,hs:HS});};
 const miniK=(id,sel)=>{$(id).innerHTML=UNITS().map(u=>`<button type="button" data-k="${u.k}" aria-pressed="${u.k===sel}">${esc(u.s)} ${esc(u.cn)}</button>`).join('')};
 function wallet(){const w={};const add=(k,v)=>w[k]=(w[k]||0)+v;
  BR.forEach(b=>add(b.k,b.a));XC.forEach(x=>{add(x.fk,-x.fa);add(x.tk,x.ta);});EX.filter(e=>!e.pre&&(e.p||'cash')==='cash').forEach(e=>add(e.pk||e.k,-(e.pa!=null?e.pa:e.a)));return w;}
@@ -1898,7 +1914,10 @@ $('cAdd').onclick=()=>{const n=$('cN').value.trim(),p=intlP($('cP').value);if(!n
 /* HT (hotel) lives in the trip data */
 const htDest=()=>HT.lat?HT.lat+','+HT.lon:(HT.addr||'');
 function htV(){const has=HT.lat||HT.addr||HT.n;$('hDel').hidden=!has;
- if(!has){$('htV').innerHTML='<div class="ha">שמור את מיקום המלון כשאתה בו – ואז תוכל לנווט אליו מכל מקום בעיר.</div>';$('htD').open=true;}
+ const L=hStops(),st=L&&L.find(x=>x.k===HS.cur),ts=todayStop();$('hSt').hidden=!L;
+ if(L)$('hSt').innerHTML=L.map(x=>`<button type="button" data-hs="${x.k}" aria-pressed="${x.k===HS.cur}">${hHas(HS.m[x.k])&&x.k!==HS.cur||x.k===HS.cur&&has?'<span class="ok">✓</span>':''}${ts&&ts.k===x.k?'<span class="td">הלילה</span>':''}${x.i} ${esc(x.n)}<small dir="ltr">${x.dl}</small></button>`).join('');
+ $('hN').placeholder=st?'שם המלון ב'+st.n:'שם המלון';
+ if(!has){$('htV').innerHTML=st?`<div class="ha">עוד לא שמרת את המלון ב<b>${esc(st.n)}</b> (<span dir="ltr">${st.dl}</span>). רשום את השם והכתובת מאישור ההזמנה, או לחץ "אני במלון עכשיו" כשתגיע.</div>`:'<div class="ha">שמור את מיקום המלון כשאתה בו – ואז תוכל לנווט אליו מכל מקום בעיר.</div>';$('htD').open=true;}
  else{const d=encodeURIComponent(htDest());
   $('htV').innerHTML=`<div class="hn">${esc(HT.n||'המלון')}</div>${HT.addr?`<div class="ha">📍 ${esc(HT.addr)}</div>`:''}
   <a class="hgo" href="https://www.google.com/maps/dir/?api=1&destination=${d}&travelmode=walking" target="_blank" rel="noopener">🧭 נווט חזרה למלון</a>
@@ -1912,6 +1931,7 @@ $('hHere').onclick=()=>{if(!navigator.geolocation){toast('אין GPS בדפדפ�
  navigator.geolocation.getCurrentPosition(p=>{HT={n:$('hN').value.trim(),lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),addrTyped:$('hA').value.trim(),addr:$('hA').value.trim()};save();b.textContent='📍 אני במלון עכשיו – שמור את המיקום';$('htD').open=false;htV();htGeo();toast('🏨 מיקום המלון נשמר ✓');},
   e=>{b.textContent='📍 אני במלון עכשיו – שמור את המיקום';toast(e.code===1?'צריך לאשר גישה למיקום בהגדרות הטלפון':'לא הצלחתי לקבל מיקום – נסה שוב או רשום כתובת');},{enableHighAccuracy:true,timeout:20000,maximumAge:0});};
 let lastHt=null;
+$('hSt').addEventListener('click',e=>{const b=e.target.closest('[data-hs]');if(!b||b.dataset.hs===HS.cur)return;HS.m[HS.cur]=HT;HS.cur=b.dataset.hs;HT=HS.m[HS.cur]||{};lastHt=null;save();$('htD').open=false;htV();b.scrollIntoView({inline:'center',block:'nearest'});});
 $('hDel').onclick=()=>{const b=$('hDel');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.classList.add('armed');b.textContent='לחץ שוב כדי למחוק';setTimeout(()=>{if(b.dataset.armed==='1'){b.dataset.armed='';b.classList.remove('armed');b.textContent='🗑️ מחק את המלון';}},3000);return;}
  b.dataset.armed='';b.classList.remove('armed');b.textContent='🗑️ מחק את המלון';lastPh=null;lastHt=HT;HT={};save();htV();toast('🏨 המלון נמחק',1);};
 $('hSave').onclick=()=>{const n=$('hN').value.trim(),a=$('hA').value.trim();if(!n&&!a&&!HT.lat){toast('רשום שם או כתובת');return;}
@@ -2160,7 +2180,7 @@ function mvUI(){const b=$('mvT');$('mvC').hidden=!mvTo;
  else{b.classList.remove('on');b.hidden=!hasTrip(ctry.n);b.textContent='🔀 העבר את הנתונים של '+ctry.n+' למדינה אחרת';$('sh-t').textContent='לאיזו מדינה אתה נוסע?';}}
 function openS(){mvFrom=null;mvTo=null;$('ov').classList.add('on');$('q').value='';list();mvUI();}
 function mergeTrip(from,to){const a=G(TK(from))||{},b=G(TK(to))||{},cat=(x,y)=>(x||[]).concat(y||[]);
- const d={ex:cat(b.ex,a.ex),br:cat(b.br,a.br),xc:cat(b.xc,a.xc),db:b.db||a.db||null,ht:(b.ht&&Object.keys(b.ht).length)?b.ht:(a.ht||{})};
+ const d={ex:cat(b.ex,a.ex),br:cat(b.br,a.br),xc:cat(b.xc,a.xc),db:b.db||a.db||null,ht:(b.ht&&Object.keys(b.ht).length)?b.ht:(a.ht||{}),hs:b.hs||a.hs};
  S('tr-trip-moved-backup',{from,to,a,b,at:Date.now()});S(TK(to),d);localStorage.removeItem(TK(from));}
 function closeS(){$('ov').classList.remove('on');}
 
