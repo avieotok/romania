@@ -291,6 +291,9 @@ h3.h{font-size:16px;margin:0 0 8px}</style>
 .nv a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:999px;background:#1d8f4e;color:#fff;text-decoration:none;font-weight:700;font-size:14px}
 .nv a+a{background:#33ccff;color:#06263a}
 .ph{align-items:flex-start}
+.hdel{width:100%;min-height:48px;border:2px solid #f3b4b4;border-radius:14px;background:#fff0f0;color:#c62828;font-weight:800;font-size:15px}.hdel.armed{background:var(--red);color:#fff;border-color:var(--red)}
+.pe{display:flex;flex-direction:column;gap:6px;flex:none}.ph .no{white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.ped{width:36px;height:36px;border:0;border-radius:10px;background:#e8f1ff;color:#1565c0;font-size:16px}.ph.editing{outline:3px solid #f0a500;outline-offset:2px}
 .pdel{width:36px;height:36px;border:0;border-radius:10px;background:var(--soft);color:var(--mute)}
 .em{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .em a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:78px;border-radius:16px;text-decoration:none;color:#fff;font-weight:800;font-size:14px}
@@ -322,12 +325,13 @@ h3.h{font-size:16px;margin:0 0 8px}</style>
 <button class="btn" id="hHere" type="button" style="min-height:52px">📍 אני במלון עכשיו – שמור את המיקום</button>
 <input class="in" id="hA" type="text" placeholder="או: כתובת המלון (מהאישור של ההזמנה)" maxlength="140">
 <button class="btn" id="hSave" type="button">שמור</button>
+<button class="hdel" id="hDel" type="button" hidden>🗑️ מחק את המלון</button>
 </div></details></div>
 <div class="card" id="emC" style="margin-top:10px"><h3 class="h">🚨 חירום מקומי – <span id="emCn"></span></h3><div class="em" id="em"></div><p class="src" id="emN"></p></div>
 <div class="card" style="margin-top:10px"><h3 class="h">📞 טלפונים חיוניים</h3><div id="phL"></div>
-<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center">➕ הוסף טלפון</summary>
+<details id="phD" style="margin-top:6px"><summary id="phS" style="cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center">➕ הוסף טלפון</summary>
 <div class="addc"><input class="in" id="cN" type="text" placeholder="שם, למשל: המלון בהאנוי" maxlength="40"><input class="in" id="cR" type="text" placeholder="תיאור (לא חובה)" maxlength="60"><input class="in" id="cA" type="text" placeholder="כתובת לניווט (לא חובה)" maxlength="120">
-<input class="in" id="cP" type="tel" inputmode="tel" placeholder="טלפון עם קידומת מדינה, למשל 972501234567" style="direction:ltr;text-align:right"><button class="btn org" id="cAdd" type="button">שמור</button></div></details>
+<input class="in" id="cP" type="tel" inputmode="tel" placeholder="טלפון עם קידומת מדינה, למשל 972501234567" style="direction:ltr;text-align:right"><button class="btn org" id="cAdd" type="button">שמור</button><button class="btn alt" id="cCancel" type="button" hidden>ביטול עריכה</button></div></details>
 </div>
 <p class="src">הטלפונים נשמרים בטלפון הזה. כדאי לשמור אותם גם באנשי הקשר.</p>
 </section>
@@ -1880,16 +1884,20 @@ const EMERG={'וייטנאם':[['משטרה','113','e1'],['כיבוי אש','114
 const intlP=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='972'+d.slice(1);return d;};
 const showP=p=>{const d=intlP(p);if(d.startsWith('972')){const l='0'+d.slice(3);return (l.length===10?l.slice(0,3)+'-'+l.slice(3,6)+'-'+l.slice(6):l.length===9?l.slice(0,2)+'-'+l.slice(2,5)+'-'+l.slice(5):l);}if(d.startsWith('8424')&&d.length===12)return '+84 24 '+d.slice(4,8)+' '+d.slice(8);return '+'+d.slice(0,2)+' '+d.slice(2);};
 function phV(){const E=EMERG[ctry.n];$('emC').hidden=!E;if(E){$('emCn').textContent=ctry.n;$('em').innerHTML=E.map(x=>`<a class="${x[2]}" href="tel:${x[1]}"><b>${x[1]}</b>${esc(x[0])}</a>`).join('');$('emN').textContent='מחייגים ישר מהטלפון המקומי';}
- $('phL').innerHTML=PH.map(c=>`<div class="ph"><span class="av">${c.i||'📞'}</span><div class="nm"><b>${esc(c.n)}</b>${c.r?`<small>${esc(c.r)}</small>`:''}<small class="no">${esc(showP(c.p))}</small>${c.addr?`<small class="ad">📍 ${esc(c.addr)}</small><span class="nv"><a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.nav||c.addr)}" target="_blank" rel="noopener">🗺️ ניווט במפות</a>${c.ll?`<a href="https://waze.com/ul?ll=${c.ll}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a>`:''}</span>`:''}</div><div class="pa"><a class="c" href="tel:+${intlP(c.p)}" aria-label="התקשר ל${esc(c.n)}">📞</a>${c.wa!==0?`<a class="w" href="https://wa.me/${intlP(c.p)}" target="_blank" rel="noopener" aria-label="וואטסאפ ל${esc(c.n)}">💬</a>`:''}</div><button class="pdel" type="button" data-pid="${esc(c.id)}" aria-label="מחק">✕</button></div>`).join('')||'<p class="empty">אין טלפונים שמורים</p>';}
-$('phL').addEventListener('click',e=>{const b=e.target.closest('.pdel');if(!b)return;const i=PH.findIndex(x=>x.id===b.dataset.pid);if(i<0)return;lastPh={c:PH[i],i};PH.splice(i,1);S('tr-ph',PH);phV();toast('נמחק',1);});
-let lastPh=null;
+ $('phL').innerHTML=PH.map(c=>`<div class="ph${c.id===phEdit?' editing':''}"><span class="av">${c.i||'📞'}</span><div class="nm"><b>${esc(c.n)}</b>${c.r?`<small>${esc(c.r)}</small>`:''}<small class="no">${esc(showP(c.p))}</small>${c.addr?`<small class="ad">📍 ${esc(c.addr)}</small><span class="nv"><a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.nav||c.addr)}" target="_blank" rel="noopener">🗺️ ניווט במפות</a>${c.ll?`<a href="https://waze.com/ul?ll=${c.ll}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a>`:''}</span>`:''}</div><div class="pa"><a class="c" href="tel:+${intlP(c.p)}" aria-label="התקשר ל${esc(c.n)}">📞</a>${c.wa!==0?`<a class="w" href="https://wa.me/${intlP(c.p)}" target="_blank" rel="noopener" aria-label="וואטסאפ ל${esc(c.n)}">💬</a>`:''}</div><div class="pe"><button class="ped" type="button" data-eid="${esc(c.id)}" aria-label="ערוך">✏️</button><button class="pdel" type="button" data-pid="${esc(c.id)}" aria-label="מחק">✕</button></div></div>`).join('')||'<p class="empty">אין טלפונים שמורים</p>';}
+$('phL').addEventListener('click',e=>{const eb=e.target.closest('.ped');if(eb){const c=PH.find(x=>x.id===eb.dataset.eid);if(!c)return;phEdit=c.id;$('cN').value=c.n||'';$('cR').value=c.r||'';$('cA').value=c.addr||'';$('cP').value=c.p||'';$('phS').textContent='✏️ עריכת: '+c.n;$('cAdd').textContent='עדכן ✓';$('cCancel').hidden=false;$('phD').open=true;phV();$('phD').scrollIntoView({behavior:'smooth',block:'center'});return;}
+ const b=e.target.closest('.pdel');if(!b)return;if(b.dataset.pid===phEdit)phReset();const i=PH.findIndex(x=>x.id===b.dataset.pid);if(i<0)return;lastHt=null;lastPh={c:PH[i],i};PH.splice(i,1);S('tr-ph',PH);phV();toast('נמחק',1);});
+let lastPh=null,phEdit=null;
+function phReset(){phEdit=null;$('cN').value=$('cR').value=$('cP').value=$('cA').value='';$('phS').textContent='➕ הוסף טלפון';$('cAdd').textContent='שמור';$('cCancel').hidden=true;}
+$('cCancel').onclick=()=>{phReset();$('phD').open=false;phV();};
 $('cAdd').onclick=()=>{const n=$('cN').value.trim(),p=intlP($('cP').value);if(!n){$('cN').focus();return;}if(p.length<8){$('cP').focus();toast('בדוק את מספר הטלפון');return;}
- const ad=$('cA').value.trim();PH.push({id:'c'+Date.now(),n,r:$('cR').value.trim(),p,i:'📞',wa:1,addr:ad||undefined});S('tr-ph',PH);$('cN').value=$('cR').value=$('cP').value=$('cA').value='';phV();toast('הטלפון נשמר ✓');};
+ const ad=$('cA').value.trim();
+ if(phEdit){const c=PH.find(x=>x.id===phEdit);if(c){if((c.addr||'')!==ad){delete c.nav;delete c.ll;}c.n=n;c.r=$('cR').value.trim();c.p=p;if(ad)c.addr=ad;else delete c.addr;S('tr-ph',PH);}phReset();$('phD').open=false;phV();toast('הטלפון עודכן ✓');return;}PH.push({id:'c'+Date.now(),n,r:$('cR').value.trim(),p,i:'📞',wa:1,addr:ad||undefined});S('tr-ph',PH);$('cN').value=$('cR').value=$('cP').value=$('cA').value='';phV();toast('הטלפון נשמר ✓');};
 
 /* ---------- my hotel ---------- */
 /* HT (hotel) lives in the trip data */
 const htDest=()=>HT.lat?HT.lat+','+HT.lon:(HT.addr||'');
-function htV(){const has=HT.lat||HT.addr;
+function htV(){const has=HT.lat||HT.addr||HT.n;$('hDel').hidden=!has;
  if(!has){$('htV').innerHTML='<div class="ha">שמור את מיקום המלון כשאתה בו – ואז תוכל לנווט אליו מכל מקום בעיר.</div>';$('htD').open=true;}
  else{const d=encodeURIComponent(htDest());
   $('htV').innerHTML=`<div class="hn">${esc(HT.n||'המלון')}</div>${HT.addr?`<div class="ha">📍 ${esc(HT.addr)}</div>`:''}
@@ -1903,6 +1911,9 @@ function htGeo(){fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv
 $('hHere').onclick=()=>{if(!navigator.geolocation){toast('אין GPS בדפדפן הזה');return;}const b=$('hHere');b.textContent='⏳ מאתר מיקום…';
  navigator.geolocation.getCurrentPosition(p=>{HT={n:$('hN').value.trim(),lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),addrTyped:$('hA').value.trim(),addr:$('hA').value.trim()};save();b.textContent='📍 אני במלון עכשיו – שמור את המיקום';$('htD').open=false;htV();htGeo();toast('🏨 מיקום המלון נשמר ✓');},
   e=>{b.textContent='📍 אני במלון עכשיו – שמור את המיקום';toast(e.code===1?'צריך לאשר גישה למיקום בהגדרות הטלפון':'לא הצלחתי לקבל מיקום – נסה שוב או רשום כתובת');},{enableHighAccuracy:true,timeout:20000,maximumAge:0});};
+let lastHt=null;
+$('hDel').onclick=()=>{const b=$('hDel');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.classList.add('armed');b.textContent='לחץ שוב כדי למחוק';setTimeout(()=>{if(b.dataset.armed==='1'){b.dataset.armed='';b.classList.remove('armed');b.textContent='🗑️ מחק את המלון';}},3000);return;}
+ b.dataset.armed='';b.classList.remove('armed');b.textContent='🗑️ מחק את המלון';lastPh=null;lastHt=HT;HT={};save();htV();toast('🏨 המלון נמחק',1);};
 $('hSave').onclick=()=>{const n=$('hN').value.trim(),a=$('hA').value.trim();if(!n&&!a&&!HT.lat){toast('רשום שם או כתובת');return;}
  HT=Object.assign({},HT,{n:n||HT.n,addrTyped:a});if(a){HT.addr=a;HT.addrLocal=a;}save();$('htD').open=false;htV();toast('🏨 נשמר ✓');};
 
@@ -2162,8 +2173,8 @@ $('q').addEventListener('input',list);
 $('mvT').addEventListener('click',()=>{if(mvFrom){mvFrom=null;mvTo=null;}else{mvFrom=ctry.n;mvTo=null;$('q').value='';list();}mvUI();});
 $('mvNo').addEventListener('click',()=>{mvTo=null;mvUI();});
 $('mvYes').addEventListener('click',()=>{if(!mvFrom||!mvTo)return;const f=mvFrom,t=mvTo;mergeTrip(f,t);mvFrom=null;mvTo=null;
- ctry=C.find(c=>c.n===t);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);lastDel=null;loadTrip();normalize();all();closeS();toast('🔀 הנתונים של '+f+' הועברו ל'+t);});
-$('list').addEventListener('click',e=>{const b=e.target.closest('.ct');if(!b)return;if(mvFrom){const n=b.dataset.n;if(n===mvFrom)return;mvTo=n;const has=hasTrip(n);$('mvCT').textContent='להעביר את כל הנתונים של '+mvFrom+' ל'+n+'?'+(has?' (יתווספו לנתונים שכבר יש ב'+n+')':'')+' הם יימחקו מ'+mvFrom+'.';$('mvYes').textContent='✓ כן, העבר ל'+n;mvUI();$('mvC').scrollIntoView({block:'nearest'});return;}const prev=ctry.n;ctry=C.find(c=>c.n===b.dataset.n);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);if(prev!==ctry.n){lastDel=null;$('toast').classList.remove('on');loadTrip();normalize();}all();closeS();if(prev!==ctry.n)toast(hasTrip(ctry.n)?'👛 הנתונים של '+ctry.n+' נטענו':'👛 ארנק חדש ל'+ctry.n);});
+ ctry=C.find(c=>c.n===t);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);lastDel=null;lastHt=null;loadTrip();normalize();all();closeS();toast('🔀 הנתונים של '+f+' הועברו ל'+t);});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.ct');if(!b)return;if(mvFrom){const n=b.dataset.n;if(n===mvFrom)return;mvTo=n;const has=hasTrip(n);$('mvCT').textContent='להעביר את כל הנתונים של '+mvFrom+' ל'+n+'?'+(has?' (יתווספו לנתונים שכבר יש ב'+n+')':'')+' הם יימחקו מ'+mvFrom+'.';$('mvYes').textContent='✓ כן, העבר ל'+n;mvUI();$('mvC').scrollIntoView({block:'nearest'});return;}const prev=ctry.n;ctry=C.find(c=>c.n===b.dataset.n);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);if(prev!==ctry.n){lastDel=null;lastHt=null;$('toast').classList.remove('on');loadTrip();normalize();}all();closeS();if(prev!==ctry.n)toast(hasTrip(ctry.n)?'👛 הנתונים של '+ctry.n+' נטענו':'👛 ארנק חדש ל'+ctry.n);});
 $('msave').onclick=()=>{const v=PN($('mrate').value);if(v>0){manual[ctry.k]=v;S('tr-manual',manual);all();list();toast('השער נשמר ✓');}};
 $('mreset').onclick=()=>{delete manual[ctry.k];S('tr-manual',manual);all();list();};
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.k;S('tr-cur',cur);chips();render();});
@@ -2182,7 +2193,7 @@ function saveExp(code){const a=PN($('eA').value);
  if(!(a>0)){$('eA').focus();toast('קודם רשום כמה שילמת');return false;}
  const c=catOf(code);
  const pf=eP==='cash'?payFrom(a,eK,wallet()):{};EX.push({id:Date.now(),a,k:eK,ils:conv(a,eK,'ILS'),c:c[0],p:eP,pk:pf.pk,pa:pf.pa,n:$('eN').value.trim(),ts:Date.now()});save();
- lastDel={arr:'EX',e:EX[EX.length-1],i:EX.length-1,added:1};closeQA();$('amt').value='';all();if(locOn)attachLoc(EX[EX.length-1],true);
+ lastHt=null;lastDel={arr:'EX',e:EX[EX.length-1],i:EX.length-1,added:1};closeQA();$('amt').value='';all();if(locOn)attachLoc(EX[EX.length-1],true);
  try{navigator.vibrate&&navigator.vibrate(40)}catch(x){}
  toast(`${c[1]} ${c[2]} נשמר ✓ ${fmt(conv(a,eK,'ILS'),'ILS')}`,1);return true;}
 $('eC').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -2202,8 +2213,8 @@ $('xSave').onclick=()=>{const a=PN($('xA').value),b=PN($('xB').value);if(!(a>0))
 $('v-x').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){expV();if(o.dataset.open==='in'){$('bA').value='';helpAll();openSh('sIn');setTimeout(()=>$('bA').focus(),60);}else{$('xA').value='';$('xB').value='';feePrev();helpAll();openSh('sXc');setTimeout(()=>$('xA').focus(),60);}}});
 for(const id of ['sIn','sXc'])$(id).addEventListener('click',e=>{if(e.target===$(id)||e.target.closest('[data-close]'))$(id).classList.remove('on');});
 $('v-x').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const A={EX,BR,XC}[b.dataset.arr];const i=A.findIndex(x=>String(x.id)===b.dataset.id);if(i<0)return;
- lastDel={arr:b.dataset.arr,e:A[i],i};A.splice(i,1);save();all();toast('נמחק',1);});
-$('undo').onclick=()=>{if(lastPh){PH.splice(lastPh.i,0,lastPh.c);S('tr-ph',PH);lastPh=null;phV();$('toast').classList.remove('on');return;}if(!lastDel)return;
+ lastHt=null;lastDel={arr:b.dataset.arr,e:A[i],i};A.splice(i,1);save();all();toast('נמחק',1);});
+$('undo').onclick=()=>{if(lastHt){HT=lastHt;lastHt=null;save();htV();$('toast').classList.remove('on');return;}if(lastPh){PH.splice(lastPh.i,0,lastPh.c);S('tr-ph',PH);lastPh=null;phV();$('toast').classList.remove('on');return;}if(!lastDel)return;
  if(lastDel.all)[EX,BR,XC]=lastDel.all;
  else if(lastDel.added){const A={EX,BR,XC}[lastDel.arr],i=A.indexOf(lastDel.e);if(i>-1)A.splice(i,1);}
  else ({EX,BR,XC})[lastDel.arr].splice(lastDel.i,0,lastDel.e);
