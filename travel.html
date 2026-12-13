@@ -664,6 +664,56 @@ h3.h{font-size:16px;margin:0 0 8px}</style>
 <nav><div class="wrap tabs" role="tablist" id="tabs"></div></nav>
 
 <div class="wrap" id="vnOurs">
+<div data-our="hand" hidden>
+<style>
+.hwi{background:linear-gradient(135deg,#7b5cff,#ff6fb1);color:#fff;border-radius:20px;padding:14px 16px;margin-bottom:10px;box-shadow:0 8px 22px rgb(123 92 255/.25)}
+.hwi h2{margin:0;font-size:21px}.hwi p{margin:4px 0 0;font-size:14px;opacity:.95}
+.hwd{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:none}.hwd::-webkit-scrollbar{display:none}
+.hwd button{flex:none;width:62px;min-height:80px;border:0;border-radius:16px;background:#fff;color:#2b2350;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 10px rgb(60 40 120/.12);position:relative;font-family:inherit}
+.hwd button small{font-size:12px;opacity:.75}.hwd button b{font-size:18px}.hwd button span{font-size:19px}
+.hwd button[aria-pressed=true]{background:linear-gradient(160deg,#7b5cff,#ff6fb1);color:#fff}
+.hwd .cnt{position:absolute;top:-5px;inset-inline-start:-3px;background:#ffd23f;color:#5a3d00;border-radius:99px;font-size:11px;font-weight:800;padding:1px 6px}
+.hwt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
+.hwt h3{margin:0;font-size:18px;color:#2b2350}.hwt small{display:block;font-weight:500;color:#6b6890;font-size:13px}
+.hwadd{border:0;border-radius:14px;min-height:48px;padding:0 14px;background:#ffd23f;color:#4a3300;font-weight:800;font-size:15px;font-family:inherit;flex:none}
+.hwg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hwp{background:#fff;border-radius:16px;box-shadow:0 4px 14px rgb(60 40 120/.12);overflow:hidden;display:flex;flex-direction:column}
+.hwth{position:relative;aspect-ratio:3/4;border:0;padding:0;width:100%;display:block;cursor:pointer;background-color:#fffdf5;background-image:repeating-linear-gradient(to bottom,transparent 0 13px,#cfe0f5 13px 14px);font-family:inherit}
+.hwth img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hwth .em{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8a86ad;font-size:15px;font-weight:700;gap:4px}.hwth .em b{font-size:34px}
+.hwpb{display:flex;align-items:center;gap:6px;padding:8px}
+.hwpb span{flex:1;font-weight:800;color:#2b2350;font-size:14px}
+.hwpb button{border:0;border-radius:10px;min-height:40px;min-width:40px;font-size:16px;font-family:inherit}
+.hwpb .ed{background:#ece6ff;color:#5b3fd6}.hwpb .dl{background:#ffecec;color:#c62828}
+.hwpb .dl.armed{background:#e53935;color:#fff;font-size:13px;font-weight:800;padding:0 8px}
+#hwE{position:fixed;inset:0;z-index:9999;background:#fffdf5;display:flex;flex-direction:column;touch-action:none}
+#hwE[hidden]{display:none}
+.hwbar{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;background:linear-gradient(135deg,#7b5cff,#ff6fb1);color:#fff;flex:none}
+.hwbar .tt{flex:1;min-width:0;font-weight:800;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hwbar .tt small{display:block;font-weight:600;font-size:12px;opacity:.9}
+.hwbar button{border:0;border-radius:12px;min-height:44px;min-width:44px;background:rgb(255 255 255/.22);color:#fff;font-size:18px;font-weight:800;font-family:inherit}
+.hwbar .done{background:#fff;color:#5b3fd6;padding:0 14px;font-size:16px}
+.hwtools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);background:#fff;border-top:1px solid #eee;flex:none}
+.hwtools button{flex:none;border:2px solid transparent;border-radius:12px;min-height:44px;min-width:44px;max-width:48px;background:#f3f1fb;font-size:18px;font-family:inherit}
+.hwtools button[aria-pressed=true]{border-color:#7b5cff;background:#ece6ff}
+.hwtools .cl{width:44px;padding:0}.hwtools .cl i{display:block;width:24px;height:24px;border-radius:50%;margin:auto}
+.hwtools .sz i{display:block;border-radius:50%;background:#2b2350;margin:auto}
+.hwtools .sep{width:1px;height:30px;background:#ddd;flex:none}.hwtools .br{flex-basis:100%;height:0}
+#hwW{flex:1;position:relative;min-height:0;overflow:hidden}
+#hwL{position:absolute;inset:0;pointer-events:none}
+.tb{position:absolute;pointer-events:none;max-width:calc(100% - 8px)}
+.tb .te{display:inline-block;min-width:40px;min-height:1.3em;padding:2px 6px;border-radius:8px;white-space:pre-wrap;word-break:break-word;line-height:1.35;outline:none;font-family:inherit;font-weight:500;-webkit-user-select:text;user-select:text}
+.txm .tb{pointer-events:auto}.txm .tb .te{background:rgb(123 92 255/.07);box-shadow:0 0 0 1.5px rgb(123 92 255/.35)}
+.tb.on .te{background:rgb(255 255 255/.85);box-shadow:0 0 0 2px #7b5cff}
+.tb .tx,.tb .tm{display:none;position:absolute;top:-16px;width:30px;height:30px;border:0;border-radius:50%;font-size:14px;align-items:center;justify-content:center;box-shadow:0 2px 6px rgb(0 0 0/.2);touch-action:none}
+.tb.on .tx,.tb.on .tm{display:flex}.tb .tx{left:-14px;background:#e53935;color:#fff}.tb .tm{right:-14px;background:#7b5cff;color:#fff;cursor:move}
+.hwtools .kb{font-size:20px;background:#fff4c2}
+#hwC{position:absolute;top:0;right:0;width:100%;display:block;touch-action:none;background-color:#fffdf5;background-image:repeating-linear-gradient(to bottom,transparent 0 31px,#cfe0f5 31px 32px)}
+</style>
+<div class="hwi"><h2>✍️ כתב יד – מחברת הטיול</h2><p>דף לכל יום בטיול. כותבים או מציירים עם האצבע, ואפשר להוסיף עוד דפים.</p></div>
+<div class="hwd" id="hwD"></div>
+<div class="hwt"><h3 id="hwH"></h3><button class="hwadd" type="button" id="hwAdd">➕ דף חדש</button></div>
+<div class="hwg" id="hwG"></div>
+</div>
 <div data-our="diary" hidden>
 <style>
 .djcs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -956,6 +1006,26 @@ h3.h{font-size:16px;margin:0 0 8px}</style>
 <input class="in" id="pN" type="text" placeholder="פירוט (לא חובה), למשל: טיסה הלוך-חזור להאנוי" maxlength="60">
 <button class="btn org" id="pSave" type="button" style="min-height:56px">שמור הוצאה</button>
 </div></div>
+<div id="hwE" hidden role="dialog" aria-modal="true" aria-label="כתיבה ביד">
+<div class="hwbar"><button type="button" id="hwPrev" aria-label="דף קודם">→</button><div class="tt" id="hwET"></div><button type="button" id="hwNext" aria-label="דף הבא">←</button><button type="button" id="hwNew" aria-label="דף חדש">➕</button><button type="button" class="done" id="hwDone">✓ סיום</button></div>
+<div id="hwW"><canvas id="hwC"></canvas><div id="hwL"></div></div>
+<div class="hwtools" id="hwT">
+<button type="button" id="hwKb" class="kb" aria-label="הקלדה במקלדת">⌨️</button>
+<button type="button" class="cl" data-c="#1f3a93" aria-label="כחול"><i style="background:#1f3a93"></i></button>
+<button type="button" class="cl" data-c="#1b1b1b" aria-label="שחור"><i style="background:#1b1b1b"></i></button>
+<button type="button" class="cl" data-c="#e53935" aria-label="אדום"><i style="background:#e53935"></i></button>
+<button type="button" class="cl" data-c="#2e9d4f" aria-label="ירוק"><i style="background:#2e9d4f"></i></button>
+<button type="button" class="cl" data-c="#ff8f00" aria-label="כתום"><i style="background:#ff8f00"></i></button>
+<button type="button" class="cl" data-c="#d81b9a" aria-label="ורוד"><i style="background:#d81b9a"></i></button>
+<span class="br"></span>
+<button type="button" class="sz" data-w="2.5" aria-label="דק"><i style="width:6px;height:6px"></i></button>
+<button type="button" class="sz" data-w="4" aria-label="בינוני"><i style="width:10px;height:10px"></i></button>
+<button type="button" class="sz" data-w="8" aria-label="עבה"><i style="width:16px;height:16px"></i></button>
+<span class="sep"></span>
+<button type="button" id="hwEr" aria-label="מחק">🧽</button>
+<button type="button" id="hwUn" aria-label="בטל פעולה">↩️</button>
+<button type="button" id="hwClr" aria-label="נקה דף">🧹</button>
+</div></div>
 <div class="taxi" id="taxi" role="dialog" aria-modal="true"><small id="txL">Please take me to</small><div class="tn" id="txN"></div><div class="ta" id="txA"></div><button type="button" id="txX">סגור</button></div>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo" type="button">בטל</button></div>
 
@@ -1233,7 +1303,7 @@ const weather = [
 ];
 
 const tabs = [
- {id:'diary',l:'📅 היומן'},{id:'home',l:'✈️ סקירה'},{id:'before',l:'✅ לפני הטיסה'},{id:'pack',l:'🎒 ציוד'},
+ {id:'diary',l:'📅 היומן'},{id:'hand',l:'✍️ כתב יד'},{id:'home',l:'✈️ סקירה'},{id:'before',l:'✅ לפני הטיסה'},{id:'pack',l:'🎒 ציוד'},
  {id:'weather',l:'☀️ מזג אוויר'},{id:'practical',l:'ℹ️ מידע מעשי'},{id:'words',l:'🗣️ מילים'},{id:'docs',l:'📄 מסמכים'}
 ];
 
@@ -1276,7 +1346,7 @@ function countdown(){
 
 function render(id){
   const m = $('#main'); let h='';
-  const OUR=['diary','home','words','docs'].includes(id); m.hidden=OUR; if(window.__vnOur) window.__vnOur(OUR?id:null); if(OUR) return;
+  const OUR=['diary','hand','home','words','docs'].includes(id); m.hidden=OUR; if(window.__vnOur) window.__vnOur(OUR?id:null); if(OUR) return;
   if(id==='route'){
     h = `<section><h2>המסלול יום אחר יום</h2><p class="lead">קצב נינוח: נסיעה ארוכה אחת לכל היותר ביום, ובכל אזור לפחות שני לילות. רכב פרטי עם נהג לשש נפשות הוא הדרך הנוחה והמשתלמת.</p>`+
     days.map((x,i)=>`<div class="day"><div class="date"><div class="d">${x.d}</div><div class="m">מרץ · ${x.w}</div><div class="n">יום ${i+1}</div></div><div><div class="where">${x.p}</div><h3>${x.t}</h3><ul>${x.i.map(a=>`<li>${a}</li>`).join('')}</ul><div class="tip"><b>טיפ:</b> ${x.tip}</div>${placeList(x.pl)}</div></div>`).join('')+
@@ -2129,7 +2199,7 @@ function djV(){if(djSel===null)djSel=djToday();const x=DJ[djSel],r=DJ_REG[x.r],k
    <div class="djmo">${['😍','😄','🙂','😴','🌧️'].map(e=>`<button type="button" data-djm="${e}" aria-pressed="${st.mood===e}">${e}</button>`).join('')}</div>
    <textarea class="in" id="djN" rows="4" placeholder="מה היה היום? מה אהבנו, מה אכלנו, רגע שרוצים לזכור…">${esc(st.note||'')}</textarea>
    <div class="djphs" id="djPh"></div></div>
-  <div class="djnav"><button class="btn alt" type="button" id="djPrev" ${djSel===0?'disabled':''}>→ יום קודם</button><button class="btn" type="button" id="djShare" style="background:#25d366;color:#06301a">💬 שתף לקבוצה</button><button class="btn alt" type="button" id="djNext" ${djSel===DJ.length-1?'disabled':''}>יום הבא ←</button></div>`;
+  <div class="djnav"><button class="btn alt" type="button" id="djPrev" ${djSel===0?'disabled':''}>→ יום קודם</button><button class="btn" type="button" id="djShare" style="background:#25d366;color:#06301a">💬 שתף לקבוצה</button><button class="btn alt" type="button" id="djNext" ${djSel===DJ.length-1?'disabled':''}>יום הבא ←</button></div><button class="btn" type="button" id="djHand" style="width:100%;margin-top:8px;min-height:54px;background:linear-gradient(135deg,#7b5cff,#ff6fb1);color:#fff;font-size:17px">✍️ לכתוב ביד על היום הזה</button>`;
  djPhotos(k);}
 function djShareText(){const x=DJ[djSel],r=DJ_REG[x.r],dd=djDate(x.d);
  let t=`${r.e} יום ${djSel+1} · ${dd.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'numeric'})}\n*${x.t}* – ${r.n}\n`;
@@ -2142,6 +2212,7 @@ function djBind(){
   const m=e.target.closest('[data-djm]');if(m){st.mood=st.mood===m.dataset.djm?'':m.dataset.djm;djSave();djV();return;}
   if(e.target.closest('#djPrev')&&djSel>0){djSel--;djV();window.scrollTo({top:0});return;}
   if(e.target.closest('#djNext')&&djSel<DJ.length-1){djSel++;djV();window.scrollTo({top:0});return;}
+  if(e.target.closest('#djHand')){hwDay=DJ[djSel].d;const tb=document.querySelector('#tabs [data-id=hand]');if(tb)tb.click();return;}
   if(e.target.closest('#djShare')){const t=djShareText();if(navigator.share)navigator.share({text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');return;}
   if(e.target.closest('#djPhAdd')){$('djF').click();return;}
   const p=e.target.closest('[data-djp]');if(p){showImg('dj:'+p.dataset.djp,'יום '+(djSel+1)+' · '+DJ[djSel].t);return;}
@@ -2154,7 +2225,93 @@ function djBind(){
 djBind();
 /* ---- bridge to the user's app ---- */
 window.__vnd2ils=v=>conv(v,'VND','ILS');
-window.__vnOur=id=>{document.querySelectorAll('#vnOurs [data-our]').forEach(p=>p.hidden=p.dataset.our!==id);if(id==='home')clocksV();if(id==='diary'&&typeof djV==='function')djV();};
+/* ================= ✍️ handwriting notebook (Vietnam trip days) ================= */
+let HW=G('vn-hw')||{},hwDay=null,hwCur=null,hwDirty=false,hwUndo=[],hwTool={c:'#1f3a93',w:4,er:false,tx:false},hwTX=[];
+const hwSave=()=>S('vn-hw',HW);
+const hwPages=k=>HW[k]&&HW[k].length?HW[k]:[{id:'p1',empty:1}];
+const hwDl=k=>{const d=djDate(k);return d.getDate()+'.'+(d.getMonth()+1);};
+const hwWd=k=>djDate(k).toLocaleDateString('he-IL',{weekday:'short'});
+const hwUrls={};
+function hwV(){if(hwDay===null){const t=djToday();hwDay=DJ[t]?DJ[t].d:DJ[0].d;}
+ $('hwD').innerHTML=DJ.map((x,i)=>{const n=(HW[x.d]||[]).length;return `<button type="button" data-hwd="${x.d}" aria-pressed="${x.d===hwDay}">${n?`<span class="cnt">${n}</span>`:''}<small>${hwWd(x.d)}</small><b>${hwDl(x.d)}</b><span>${DJ_REG[x.r].e}</span></button>`;}).join('');
+ const i=DJ.findIndex(x=>x.d===hwDay),x=DJ[i];
+ $('hwH').innerHTML=`יום ${i+1} · ${hwDl(hwDay)}<small>${esc(x.t)}</small>`;
+ const P=hwPages(hwDay);
+ $('hwG').innerHTML=P.map((p,j)=>`<div class="hwp"><button class="hwth" type="button" data-hwo="${p.id}" aria-label="פתח דף ${j+1}">${p.empty?'<div class="em"><b>✍️</b>דף ריק – לחץ לכתוב</div>':`<img data-hwi="${hwDay}:${p.id}" data-th="${p.th?1:''}" alt="">`}</button>
+  <div class="hwpb"><span>דף ${j+1}</span><button class="ed" type="button" data-hwo="${p.id}" aria-label="ערוך">✏️</button>${p.empty?'':`<button class="dl" type="button" data-hwx="${p.id}" aria-label="מחק דף">🗑️</button>`}</div></div>`).join('');
+ $('hwG').querySelectorAll('img[data-hwi]').forEach(im=>{const key=(im.dataset.th?'hwt:':'hw:')+im.dataset.hwi;IDB.get(key).then(b=>{if(!b)return;if(hwUrls[key])URL.revokeObjectURL(hwUrls[key]);hwUrls[key]=URL.createObjectURL(b);im.src=hwUrls[key];}).catch(()=>{});});
+ const sel=$('hwD').querySelector('[aria-pressed=true]');if(sel)sel.scrollIntoView({inline:'center',block:'nearest'});}
+$('hwD').addEventListener('click',e=>{const b=e.target.closest('[data-hwd]');if(b){hwDay=b.dataset.hwd;hwV();}});
+$('hwAdd').onclick=()=>{const L=HW[hwDay]=HW[hwDay]||[];const id='p'+Date.now();L.push({id,ts:Date.now()});hwSave();hwV();hwOpen(id);};
+$('hwG').addEventListener('click',e=>{const o=e.target.closest('[data-hwo]');if(o){let id=o.dataset.hwo;if(!(HW[hwDay]||[]).some(p=>p.id===id)){HW[hwDay]=HW[hwDay]||[];HW[hwDay].push({id,ts:Date.now()});hwSave();}hwOpen(id);return;}
+ const x=e.target.closest('[data-hwx]');if(!x)return;
+ if(x.dataset.armed!=='1'){x.dataset.armed='1';x.classList.add('armed');x.textContent='מחק?';setTimeout(()=>{if(x.isConnected&&x.dataset.armed==='1'){x.dataset.armed='';x.classList.remove('armed');x.textContent='🗑️';}},3000);return;}
+ const id=x.dataset.hwx;HW[hwDay]=(HW[hwDay]||[]).filter(p=>p.id!==id);if(!HW[hwDay].length)delete HW[hwDay];hwSave();IDB.del('hw:'+hwDay+':'+id);IDB.del('hwt:'+hwDay+':'+id);hwV();toast('🗑️ הדף נמחק');});
+/* editor */
+const hwC=$('hwC'),hwX=hwC.getContext('2d');let hwDpr=1,hwDraw=null;
+let hwCssW=0;
+function hwSize(keep){const r=$('hwW').getBoundingClientRect();if(keep&&Math.abs(r.width-hwCssW)<2)return;hwCssW=r.width;hwC.style.height=r.height+'px';hwDpr=Math.min(window.devicePixelRatio||1,3);let old=null;if(keep&&hwC.width){old=document.createElement('canvas');old.width=hwC.width;old.height=hwC.height;old.getContext('2d').drawImage(hwC,0,0);}
+ hwC.width=Math.round(r.width*hwDpr);hwC.height=Math.round(r.height*hwDpr);hwX.lineCap='round';hwX.lineJoin='round';if(old)hwX.drawImage(old,0,0,old.width*hwC.width/old.width,old.height*hwC.width/old.width);}
+function hwTitle(){const P=HW[hwDay]||[],j=P.findIndex(p=>p.id===hwCur),i=DJ.findIndex(x=>x.d===hwDay);$('hwET').innerHTML=`יום ${i+1} · ${hwDl(hwDay)} · ${esc(DJ[i].t)}<small>דף ${j+1} מתוך ${P.length}</small>`;$('hwPrev').disabled=j<=0;$('hwNext').disabled=j>=P.length-1;}
+async function hwOpen(id){hwCur=id;hwUndo=[];hwDirty=false;$('hwE').hidden=false;document.documentElement.style.overflow='hidden';hwSize(false);hwX.clearRect(0,0,hwC.width,hwC.height);hwTool.tx=false;const pg=(HW[hwDay]||[]).find(p=>p.id===id);hwTX=JSON.parse(JSON.stringify((pg&&pg.tx)||[]));hwTxV();hwTitle();hwToolsV();
+ try{const b=await IDB.get('hw:'+hwDay+':'+id);if(b&&hwCur===id){const im=await createImageBitmap(b);const sc=hwC.width/im.width;hwX.drawImage(im,0,0,im.width*sc,im.height*sc);}}catch(e){}}
+function hwComposite(){const T=hwTX.filter(t=>t.t.trim());if(!T.length)return null;const c=document.createElement('canvas');c.width=hwC.width;c.height=hwC.height;const x=c.getContext('2d');x.drawImage(hwC,0,0);
+ const base=hwC.getBoundingClientRect();
+ $('hwL').querySelectorAll('.tb').forEach(el=>{const t=hwTX.find(z=>z.id===el.dataset.id);if(!t||!t.t.trim())return;const te=el.querySelector('.te'),r=te.getBoundingClientRect(),cs=getComputedStyle(te),fs=parseFloat(cs.fontSize),pad=parseFloat(cs.paddingRight)||6,lh=fs*1.35;
+  const rtl=/[֐-׿؀-ۿ]/.test(t.t);x.fillStyle=t.c;x.font=`500 ${fs*hwDpr}px ${cs.fontFamily}`;x.textBaseline='top';x.direction=rtl?'rtl':'ltr';x.textAlign=rtl?'right':'left';
+  const maxW=(r.width-pad*2)*hwDpr,ax=((rtl?r.right-pad:r.left+pad)-base.left)*hwDpr;let y=(r.top-base.top+parseFloat(cs.paddingTop||2)+(lh-fs)/2)*hwDpr;
+  t.t.split('\n').forEach(par=>{let line='';const words=par.split(' ');if(!par){y+=lh*hwDpr;return;}words.forEach(w=>{const test=line?line+' '+w:w;if(line&&x.measureText(test).width>maxW+2){x.fillText(line,ax,y);y+=lh*hwDpr;line=w;}else line=test;});x.fillText(line,ax,y);y+=lh*hwDpr;});});
+ return c;}
+async function hwStore(){if(!hwCur||!hwDirty)return;const id=hwCur,day=hwDay;hwDirty=false;
+ const T=hwTX.filter(t=>t.t.trim()),comp=hwComposite();
+ const b=await new Promise(ok=>hwC.toBlob(ok,'image/png'));if(!b)return;await IDB.put('hw:'+day+':'+id,b);
+ if(comp){const tb=await new Promise(ok=>comp.toBlob(ok,'image/png'));if(tb)await IDB.put('hwt:'+day+':'+id,tb);}else IDB.del('hwt:'+day+':'+id);
+ const p=(HW[day]||[]).find(x=>x.id===id);if(p){p.ts=Date.now();delete p.empty;p.tx=T;if(comp)p.th=1;else delete p.th;hwSave();}}
+/* typed text boxes (positions as fractions of page width, anchored from the right) */
+const hwLW=()=>$('hwL').clientWidth||1;
+function hwTxV(){const L=$('hwL'),W=hwLW();$('hwW').classList.toggle('txm',hwTool.tx);
+ L.innerHTML=hwTX.map(t=>`<div class="tb" data-id="${t.id}" style="right:${t.r*W}px;top:${t.y*W}px;max-width:${Math.max(80,W-t.r*W-8)}px"><button class="tm" type="button" aria-label="הזז">✥</button><button class="tx" type="button" aria-label="מחק טקסט">✕</button><div class="te" dir="auto" style="color:${t.c};font-size:${t.s*W/390}px"></div></div>`).join('');
+ L.querySelectorAll('.tb').forEach(el=>{const t=hwTX.find(z=>z.id===el.dataset.id),te=el.querySelector('.te');te.textContent=t.t;try{te.contentEditable='plaintext-only';}catch(e){}if(te.contentEditable!=='plaintext-only')te.contentEditable='true';});}
+const hwFs=()=>({2.5:18,4:22,8:30})[hwTool.w]||22;
+function hwTxAdd(cx,cy){const W=hwLW(),b=$('hwL').getBoundingClientRect();let r,y;
+ if(cx==null){const maxY=Math.max(0,...[...$('hwL').querySelectorAll('.tb')].map(e=>(e.getBoundingClientRect().bottom-b.top)));r=12/W;y=(maxY?maxY+10:16)/W;}
+ else{r=Math.max(0,(b.right-cx-8))/W;y=Math.max(0,cy-b.top-14)/W;}
+ const t={id:'t'+Date.now(),r,y,t:'',c:hwTool.c,s:hwFs()};hwTX.push(t);hwTool.tx=true;hwTool.er=false;hwToolsV();hwTxV();hwTxFocus(t.id);}
+function hwTxFocus(id){const el=$('hwL').querySelector(`.tb[data-id="${id}"]`);if(!el)return;$('hwL').querySelectorAll('.tb.on').forEach(e=>e.classList.remove('on'));el.classList.add('on');const te=el.querySelector('.te');te.focus();try{const rg=document.createRange();rg.selectNodeContents(te);rg.collapse(false);const sl=getSelection();sl.removeAllRanges();sl.addRange(rg);}catch(e){}}
+$('hwL').addEventListener('input',e=>{const el=e.target.closest('.tb');if(!el)return;const t=hwTX.find(z=>z.id===el.dataset.id);if(t){t.t=e.target.innerText.replace(/\n$/,'');hwDirty=true;}});
+$('hwL').addEventListener('focusin',e=>{const el=e.target.closest('.tb');if(!el)return;$('hwL').querySelectorAll('.tb.on').forEach(x=>{if(x!==el)x.classList.remove('on')});el.classList.add('on');});
+$('hwL').addEventListener('focusout',e=>{const el=e.target.closest('.tb');if(!el)return;setTimeout(()=>{if(el.contains(document.activeElement))return;el.classList.remove('on');const t=hwTX.find(z=>z.id===el.dataset.id);if(t&&!t.t.trim()){hwTX=hwTX.filter(z=>z!==t);el.remove();hwDirty=true;}},150);});
+$('hwL').addEventListener('click',e=>{const x=e.target.closest('.tx');if(!x)return;const el=x.closest('.tb');hwTX=hwTX.filter(z=>z.id!==el.dataset.id);el.remove();hwDirty=true;});
+$('hwL').addEventListener('pointerdown',e=>{const m=e.target.closest('.tm');if(!m)return;e.preventDefault();const el=m.closest('.tb'),t=hwTX.find(z=>z.id===el.dataset.id),W=hwLW(),sx=e.clientX,sy=e.clientY,r0=t.r*W,y0=t.y*W;try{m.setPointerCapture(e.pointerId);}catch(x){}
+ const mv=ev=>{const r=Math.max(0,Math.min(W-60,r0-(ev.clientX-sx))),y=Math.max(0,y0+(ev.clientY-sy));el.style.right=r+'px';el.style.top=y+'px';el.style.maxWidth=Math.max(80,W-r-8)+'px';t.r=r/W;t.y=y/W;hwDirty=true;};
+ const up=()=>{m.removeEventListener('pointermove',mv);m.removeEventListener('pointerup',up);m.removeEventListener('pointercancel',up);};
+ m.addEventListener('pointermove',mv);m.addEventListener('pointerup',up);m.addEventListener('pointercancel',up);});
+async function hwClose(){await hwStore();$('hwE').hidden=true;document.documentElement.style.overflow='';hwCur=null;hwV();}
+function hwToolsV(){$('hwKb').setAttribute('aria-pressed',!!hwTool.tx);$('hwW').classList.toggle('txm',!!hwTool.tx);$('hwT').querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',!hwTool.er&&b.dataset.c===hwTool.c));$('hwT').querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===hwTool.w));$('hwEr').setAttribute('aria-pressed',hwTool.er);}
+$('hwT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ const on=$('hwL').querySelector('.tb.on'),ot=on&&hwTX.find(z=>z.id===on.dataset.id);
+ if(b.dataset.c){hwTool.c=b.dataset.c;hwTool.er=false;if(ot){ot.c=hwTool.c;on.querySelector('.te').style.color=ot.c;hwDirty=true;}else hwTool.tx=false;}else if(b.dataset.w){hwTool.w=+b.dataset.w;if(ot){ot.s=hwFs();on.querySelector('.te').style.fontSize=ot.s*hwLW()/390+'px';hwDirty=true;}}else if(b.id==='hwEr'){hwTool.er=!hwTool.er;hwTool.tx=false;}
+ else if(b.id==='hwKb'){if(hwTool.tx){hwTool.tx=false;if(document.activeElement)document.activeElement.blur();}else hwTxAdd();hwToolsV();return;}
+ else if(b.id==='hwUn'){const s=hwUndo.pop();if(s){hwX.putImageData(s,0,0);hwDirty=true;}}
+ else if(b.id==='hwClr'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='שוב?';setTimeout(()=>{b.dataset.armed='';b.textContent='🧹';},3000);return;}b.dataset.armed='';b.textContent='🧹';hwUndo.push(hwX.getImageData(0,0,hwC.width,hwC.height));hwX.clearRect(0,0,hwC.width,hwC.height);hwTX=[];hwTxV();hwDirty=true;}
+ hwToolsV();});
+const hwPt=e=>{const r=hwC.getBoundingClientRect();return [(e.clientX-r.left)*hwDpr,(e.clientY-r.top)*hwDpr];};
+hwC.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();if(hwTool.tx){const on=$('hwL').querySelector('.tb.on');if(on&&document.activeElement&&on.contains(document.activeElement)){document.activeElement.blur();return;}hwTxAdd(e.clientX,e.clientY);return;}try{hwC.setPointerCapture(e.pointerId);}catch(x){}
+ hwUndo.push(hwX.getImageData(0,0,hwC.width,hwC.height));if(hwUndo.length>25)hwUndo.shift();
+ const p=hwPt(e);hwDraw={id:e.pointerId,last:p,mid:p};hwX.globalCompositeOperation=hwTool.er?'destination-out':'source-over';hwX.strokeStyle=hwTool.c;hwX.fillStyle=hwTool.c;
+ hwX.lineWidth=(hwTool.er?hwTool.w*5:hwTool.w)*hwDpr;hwX.beginPath();hwX.arc(p[0],p[1],hwX.lineWidth/2,0,7);hwX.fill();hwDirty=true;});
+hwC.addEventListener('pointermove',e=>{if(!hwDraw||e.pointerId!==hwDraw.id)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+ for(const c of (ev.length?ev:[e])){const p=hwPt(c),m=[(hwDraw.last[0]+p[0])/2,(hwDraw.last[1]+p[1])/2];hwX.beginPath();hwX.moveTo(hwDraw.mid[0],hwDraw.mid[1]);hwX.quadraticCurveTo(hwDraw.last[0],hwDraw.last[1],m[0],m[1]);hwX.stroke();hwDraw.last=p;hwDraw.mid=m;}});
+['pointerup','pointercancel','pointerleave'].forEach(t=>hwC.addEventListener(t,e=>{if(hwDraw&&e.pointerId===hwDraw.id){hwDraw=null;hwX.globalCompositeOperation='source-over';}}));
+$('hwDone').onclick=hwClose;
+const hwStep=async d=>{const P=HW[hwDay]||[],j=P.findIndex(p=>p.id===hwCur);const n=P[j+d];if(!n)return;await hwStore();hwOpen(n.id);};
+$('hwPrev').onclick=()=>hwStep(-1);$('hwNext').onclick=()=>hwStep(1);
+$('hwNew').onclick=async()=>{await hwStore();const L=HW[hwDay]=HW[hwDay]||[];const id='p'+Date.now();L.push({id,ts:Date.now()});hwSave();hwOpen(id);toast('📄 דף חדש נוסף');};
+window.addEventListener('resize',()=>{if(!$('hwE').hidden){hwSize(true);if(!$('hwL').contains(document.activeElement))hwTxV();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hwStore();});
+window.addEventListener('pagehide',()=>{hwStore();});
+
+window.__vnOur=id=>{document.querySelectorAll('#vnOurs [data-our]').forEach(p=>p.hidden=p.dataset.our!==id);if(id==='home')clocksV();if(id==='diary'&&typeof djV==='function')djV();if(id==='hand')hwV();};
 {let t=null;try{t=JSON.parse(localStorage.getItem('tab'))}catch(e){}const ok=['diary','home','before','pack','weather','practical','words','docs'];window.__vnOur(!t||!ok.includes(t)?'diary':(['diary','home','words','docs'].includes(t)?t:null));}
 const setHdr=()=>{try{document.documentElement.style.setProperty('--hdrH',document.querySelector('.top').offsetHeight+'px');}catch(e){}};
 addEventListener('resize',setHdr);setTimeout(setHdr,0);
