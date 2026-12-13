@@ -772,6 +772,7 @@ h3.h{font-size:16px;margin:0 0 8px}</style>
 .ct .nm{flex:1;font-weight:500}
 .ct .cc{color:var(--mute);font-size:13px;direction:ltr}
 .ct[aria-current=true]{border-color:var(--org)}
+.hasd{font-style:normal;font-size:12px;background:var(--teal);color:#fff;border-radius:99px;padding:1px 8px;margin-inline-start:4px;white-space:nowrap}
 .manual{border-top:1px solid var(--line);padding-top:10px;font-size:15px}
 .manual .r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .manual input{width:120px;font-size:17px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:transparent;text-align:center;direction:ltr}
@@ -1550,11 +1551,20 @@ let CUST=G('tr-cust')||[];
 const SUG=[['🎁','מתנות'],['💊','בית מרקחת'],['📱','סים ואינטרנט'],['💁','טיפים'],['☕','קפה ומאפה'],['🧺','כביסה'],['🛡️','ביטוח'],['🍺','בילויים'],['⛽','דלק'],['🅿️','חניה']];
 const catOf=c=>{if(c&&c.startsWith('x:')){const n=c.slice(2),f=CUST.find(x=>x.n===n);return [c,f?f.i:'🏷️',n];}return CATS.find(x=>x[0]===c)||CATS[CATS.length-1];};
 const allCats=()=>[...CATS.slice(0,-1),...CUST.map(x=>['x:'+x.n,x.i,x.n]),CATS[CATS.length-1]];
-let EX=G('tr-exp')||[];
-let BR=G('tr-br');{const o=G('tr-bud');if(!BR)BR=o&&o.a?[{id:1,a:o.a,k:o.k,ts:Date.now()}]:[];}
-let XC=G('tr-xc')||[];
+/* every country keeps its own trip: expenses, money in, exchanges, daily budget, hotel */
+const TK=n=>'tr-trip:'+n;
+if(!G('tr-trips-v1')){/* move the data entered before trips were separated into the country that was selected then */
+ const ex=G('tr-exp'),br=G('tr-br'),xc=G('tr-xc'),db=G('tr-dbud'),ht=G('tr-hotel'),o=G('tr-bud');
+ if((ex&&ex.length)||(br&&br.length)||(xc&&xc.length)||db||(ht&&(ht.lat||ht.addr))||(o&&o.a)){
+  const n=G('tr-ctry')||ctry.n;if(!G(TK(n)))S(TK(n),{ex:ex||[],br:br||(o&&o.a?[{id:1,a:o.a,k:o.k,ts:Date.now()}]:[]),xc:xc||[],db:db||null,ht:ht||{}});
+  S('tr-legacy-backup',{ex,br,xc,db,ht,o});}
+ ['tr-exp','tr-br','tr-xc','tr-dbud','tr-hotel','tr-bud'].forEach(k=>S(k));S('tr-trips-v1',1);}
+let EX=[],BR=[],XC=[],DB=null,HT={};
+function loadTrip(){const d=G(TK(ctry.n))||{};EX=d.ex||[];BR=d.br||[];XC=d.xc||[];DB=d.db||null;HT=d.ht||{};}
+const hasTrip=n=>{const d=G(TK(n));return !!(d&&((d.ex&&d.ex.length)||(d.br&&d.br.length)||(d.xc&&d.xc.length)));};
+loadTrip();
 let eK=G('tr-eK'),eP=G('tr-eP')||'cash',bK=null,xF=null,xT=null,lastDel=null,tmo=0,newArm=0,xArm=0,view='c';
-const save=()=>{S('tr-exp',EX);S('tr-br',BR);S('tr-xc',XC);};
+const save=()=>S(TK(ctry.n),{ex:EX,br:BR,xc:XC,db:DB,ht:HT});
 const miniK=(id,sel)=>{$(id).innerHTML=UNITS().map(u=>`<button type="button" data-k="${u.k}" aria-pressed="${u.k===sel}">${esc(u.s)} ${esc(u.cn)}</button>`).join('')};
 function wallet(){const w={};const add=(k,v)=>w[k]=(w[k]||0)+v;
  BR.forEach(b=>add(b.k,b.a));XC.forEach(x=>{add(x.fk,-x.fa);add(x.tk,x.ta);});EX.filter(e=>!e.pre&&(e.p||'cash')==='cash').forEach(e=>add(e.pk||e.k,-(e.pa!=null?e.pa:e.a)));return w;}
@@ -1576,7 +1586,7 @@ function toast(t,undo){$('toastT').textContent=t;$('undo').style.display=undo?''
 /* ---------- header ---------- */
 function head(){
  $('flag').textContent=ctry.f;$('ttl').textContent=ctry.n;$('subt').textContent=ctry.cn+' · '+ctry.k;$('th0').textContent=ctry.cn;
- const t=totals(),lv=t.w[ctry.k]||0,has=BR.length>0;$('pillN').textContent=has?'נשאר לי':'ארנק';$('pillV').textContent=has?fmt(lv,ctry.k):'התחל';$('pill').classList.toggle('neg',has&&lv<0);
+ const t=totals(),lv=t.w[ctry.k]||0,has=BR.length>0,useLoc=Math.abs(lv)>0.004;$('pillN').textContent=has?(useLoc?'נשאר לי':'נשאר לי (סה״כ)'):'ארנק';$('pillV').textContent=has?(useLoc?fmt(lv,ctry.k):fmt(t.left,'ILS')):'התחל';$('pill').classList.toggle('neg',has&&(useLoc?lv:t.left)<0);
 }
 
 /* ---------- calculator ---------- */
@@ -1874,7 +1884,7 @@ $('cAdd').onclick=()=>{const n=$('cN').value.trim(),p=intlP($('cP').value);if(!n
  const ad=$('cA').value.trim();PH.push({id:'c'+Date.now(),n,r:$('cR').value.trim(),p,i:'📞',wa:1,addr:ad||undefined});S('tr-ph',PH);$('cN').value=$('cR').value=$('cP').value=$('cA').value='';phV();toast('הטלפון נשמר ✓');};
 
 /* ---------- my hotel ---------- */
-let HT=G('tr-hotel')||{};
+/* HT (hotel) lives in the trip data */
 const htDest=()=>HT.lat?HT.lat+','+HT.lon:(HT.addr||'');
 function htV(){const has=HT.lat||HT.addr;
  if(!has){$('htV').innerHTML='<div class="ha">שמור את מיקום המלון כשאתה בו – ואז תוכל לנווט אליו מכל מקום בעיר.</div>';$('htD').open=true;}
@@ -1885,13 +1895,13 @@ function htV(){const has=HT.lat||HT.addr;
   $('htTaxi').onclick=()=>{const TX={'וייטנאם':'Xin đưa tôi đến','תאילנד':'กรุณาพาฉันไปที่','רומניה':'Vă rog să mă duceți la','יפן':'ここに行ってください','סין':'请带我去','יוון':'Παρακαλώ πηγαίνετέ με εδώ','איטליה':'Mi porti qui, per favore','ספרד':'Lléveme aquí, por favor','מקסיקו':'Lléveme aquí, por favor','ארגנטינה':'Lléveme aquí, por favor','צרפת':'Emmenez-moi ici, s\'il vous plaît','גרמניה':'Bitte bringen Sie mich hierher','אוסטריה':'Bitte bringen Sie mich hierher','טורקיה':'Lütfen beni buraya götürün','פורטוגל':'Leve-me aqui, por favor','ברזיל':'Leve-me aqui, por favor'};$('txL').textContent='Please take me to'+(TX[ctry.n]?' · '+TX[ctry.n]:'');$('txN').textContent=HT.n||'';$('txA').textContent=HT.addrLocal||HT.addr||(HT.lat?HT.lat+', '+HT.lon:'');$('taxi').classList.add('on');};}
  $('hN').value=HT.n||'';$('hA').value=HT.addrTyped||'';}
 $('txX').onclick=()=>$('taxi').classList.remove('on');
-function htGeo(){fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${HT.lat}&lon=${HT.lon}&zoom=18&addressdetails=1&accept-language=he,en`).then(r=>r.json()).then(j=>{const p=placeName(j);if(!HT.n&&p.place)HT.n=p.place;if(p.addr)HT.addr=p.addr;S('tr-hotel',HT);htV();}).catch(()=>{});
- fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${HT.lat}&lon=${HT.lon}&zoom=18`).then(r=>r.json()).then(j=>{if(j&&j.display_name){HT.addrLocal=j.display_name.split(',').slice(0,4).join(',');S('tr-hotel',HT);}}).catch(()=>{});}
+function htGeo(){fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${HT.lat}&lon=${HT.lon}&zoom=18&addressdetails=1&accept-language=he,en`).then(r=>r.json()).then(j=>{const p=placeName(j);if(!HT.n&&p.place)HT.n=p.place;if(p.addr)HT.addr=p.addr;save();htV();}).catch(()=>{});
+ fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${HT.lat}&lon=${HT.lon}&zoom=18`).then(r=>r.json()).then(j=>{if(j&&j.display_name){HT.addrLocal=j.display_name.split(',').slice(0,4).join(',');save();}}).catch(()=>{});}
 $('hHere').onclick=()=>{if(!navigator.geolocation){toast('אין GPS בדפדפן הזה');return;}const b=$('hHere');b.textContent='⏳ מאתר מיקום…';
- navigator.geolocation.getCurrentPosition(p=>{HT={n:$('hN').value.trim(),lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),addrTyped:$('hA').value.trim(),addr:$('hA').value.trim()};S('tr-hotel',HT);b.textContent='📍 אני במלון עכשיו – שמור את המיקום';$('htD').open=false;htV();htGeo();toast('🏨 מיקום המלון נשמר ✓');},
+ navigator.geolocation.getCurrentPosition(p=>{HT={n:$('hN').value.trim(),lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),addrTyped:$('hA').value.trim(),addr:$('hA').value.trim()};save();b.textContent='📍 אני במלון עכשיו – שמור את המיקום';$('htD').open=false;htV();htGeo();toast('🏨 מיקום המלון נשמר ✓');},
   e=>{b.textContent='📍 אני במלון עכשיו – שמור את המיקום';toast(e.code===1?'צריך לאשר גישה למיקום בהגדרות הטלפון':'לא הצלחתי לקבל מיקום – נסה שוב או רשום כתובת');},{enableHighAccuracy:true,timeout:20000,maximumAge:0});};
 $('hSave').onclick=()=>{const n=$('hN').value.trim(),a=$('hA').value.trim();if(!n&&!a&&!HT.lat){toast('רשום שם או כתובת');return;}
- HT=Object.assign({},HT,{n:n||HT.n,addrTyped:a});if(a){HT.addr=a;HT.addrLocal=a;}S('tr-hotel',HT);$('htD').open=false;htV();toast('🏨 נשמר ✓');};
+ HT=Object.assign({},HT,{n:n||HT.n,addrTyped:a});if(a){HT.addr=a;HT.addrLocal=a;}save();$('htD').open=false;htV();toast('🏨 נשמר ✓');};
 
 /* ================= VIETNAM TRIP HUB (shown only when the country is Vietnam) ================= */
 const isVN=()=>ctry.n==='וייטנאם';
@@ -1935,7 +1945,7 @@ function clocksV(){if(!$('clkIL'))return;$('clkIL').textContent=tf('Asia/Jerusal
 setInterval(()=>{if(isVN()&&view==='t'){clocksV();const c=countdown();if($('cdB')){$('cdB').textContent=c.big;$('cdS').textContent=c.small;}}},30000);
 
 /* ---- daily budget ---- */
-let DB=G('tr-dbud');
+/* DB (daily budget) lives in the trip data */
 function todaySpend(){const t=new Date().toDateString();return EX.filter(e=>!e.pre&&new Date(e.ts).toDateString()===t).reduce((a,e)=>a+e.ils,0);}
 function dbV(){const box=$('dbB');if(!box)return;const sp=todaySpend();
  if(!DB){box.innerHTML=`<p class="src" style="text-align:right;margin:0 0 8px">הגדר כמה מותר להוציא ביום, ותראה ירוק/אדום.</p>`;$('dbF').open=true;return;}
@@ -2110,7 +2120,7 @@ window.__vnOur=id=>{document.querySelectorAll('#vnOurs [data-our]').forEach(p=>p
 const setHdr=()=>{try{document.documentElement.style.setProperty('--hdrH',document.querySelector('.top').offsetHeight+'px');}catch(e){}};
 addEventListener('resize',setHdr);setTimeout(setHdr,0);
 /* ---- events ---- */
-$('dbS').onclick=()=>{const a=PN($('dbA').value);if(!(a>0)){$('dbA').focus();return;}DB={a,k:$('dbK').value};S('tr-dbud',DB);$('dbF').open=false;all();toast('התקציב היומי נשמר ✓');};
+$('dbS').onclick=()=>{const a=PN($('dbA').value);if(!(a>0)){$('dbA').focus();return;}DB={a,k:$('dbK').value};save();$('dbF').open=false;all();toast('התקציב היומי נשמר ✓');};
 $('phrL').addEventListener('click',e=>{const a=e.target.closest('[data-vi]');if(a){speakVi(PHR[+a.dataset.vi][2]);return;}const s=e.target.closest('[data-vs]');if(s){const p=PHR[+s.dataset.vs];showBig(p[1],p[2],p[3]);}});
 $('docAdd').onclick=()=>{$('docF').click();};
 $('docF').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let nm=$('docN').value.trim();
@@ -2128,7 +2138,7 @@ function all(){head();chips();render();table();expV();preV();ratesV();phV();htV(
 
 /* ---------- country sheet ---------- */
 function list(){const q=$('q').value.trim();
- $('list').innerHTML=C.filter(c=>!q||c.n.includes(q)||c.cn.includes(q)||c.k.toLowerCase().includes(q.toLowerCase())).map(c=>`<button class="ct" type="button" data-n="${esc(c.n)}" aria-current="${c===ctry}"><span class="f">${c.f}</span><span class="nm">${esc(c.n)}</span><span class="cc">${esc(c.cn)} · ${c.k}</span></button>`).join('')||'<p class="empty">לא נמצאה מדינה</p>';
+ $('list').innerHTML=C.filter(c=>!q||c.n.includes(q)||c.cn.includes(q)||c.k.toLowerCase().includes(q.toLowerCase())).map(c=>`<button class="ct" type="button" data-n="${esc(c.n)}" aria-current="${c===ctry}"><span class="f">${c.f}</span><span class="nm">${esc(c.n)}${hasTrip(c.n)?' <em class="hasd">👛 יש נתונים</em>':''}</span><span class="cc">${esc(c.cn)} · ${c.k}</span></button>`).join('')||'<p class="empty">לא נמצאה מדינה</p>';
  $('mcur').textContent=ctry.cn;$('mrate').value=+perUSD(ctry.k).toFixed(4);}
 function openS(){$('ov').classList.add('on');$('q').value='';list();}
 function closeS(){$('ov').classList.remove('on');}
@@ -2139,7 +2149,7 @@ $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeS();});
 $('qa').addEventListener('click',e=>{if(e.target===$('qa'))closeQA();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAll();$('dash').classList.remove('on');$('rep').classList.remove('on');$('iv').classList.remove('on');$('taxi').classList.remove('on');}});
 $('q').addEventListener('input',list);
-$('list').addEventListener('click',e=>{const b=e.target.closest('.ct');if(!b)return;ctry=C.find(c=>c.n===b.dataset.n);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);all();closeS();});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.ct');if(!b)return;const prev=ctry.n;ctry=C.find(c=>c.n===b.dataset.n);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);if(prev!==ctry.n){lastDel=null;$('toast').classList.remove('on');loadTrip();normalize();}all();closeS();if(prev!==ctry.n)toast(hasTrip(ctry.n)?'👛 הנתונים של '+ctry.n+' נטענו':'👛 ארנק חדש ל'+ctry.n);});
 $('msave').onclick=()=>{const v=PN($('mrate').value);if(v>0){manual[ctry.k]=v;S('tr-manual',manual);all();list();toast('השער נשמר ✓');}};
 $('mreset').onclick=()=>{delete manual[ctry.k];S('tr-manual',manual);all();list();};
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.k;S('tr-cur',cur);chips();render();});
@@ -2185,7 +2195,7 @@ $('undo').onclick=()=>{if(lastPh){PH.splice(lastPh.i,0,lastPh.c);S('tr-ph',PH);l
  else ({EX,BR,XC})[lastDel.arr].splice(lastDel.i,0,lastDel.e);
  save();lastDel=null;all();$('toast').classList.remove('on');};
 $('newT').onclick=()=>{const lab='🧳 התחל טיול חדש (מחיקת הכול)';if(!newArm){newArm=1;$('newT').textContent='לחץ שוב לאישור – הכול יימחק';setTimeout(()=>{newArm=0;$('newT').textContent=lab;},4000);return;}
- newArm=0;lastDel={all:[EX,BR,XC]};EX=[];BR=[];XC=[];save();$('newT').textContent=lab;all();toast('התחלנו טיול חדש',1);};
+ newArm=0;lastDel={all:[EX,BR,XC]};EX=[];BR=[];XC=[];DB=null;save();$('newT').textContent=lab;all();toast('התחלנו טיול חדש',1);};
 
 /* ---------- excel export ---------- */
 function loadX(){if(window.XLSX)return Promise.resolve();
