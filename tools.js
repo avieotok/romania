@@ -66,6 +66,10 @@ const css=`
 #tlBox .ppl span button{border:0;background:none;color:#c62828;font-weight:800;cursor:pointer;font-size:16px;padding:0}
 #tlBox .bal{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid #eef2f8;font-weight:700}
 #tlBox .bal b{direction:ltr}
+#tlBox .mc{display:flex;flex-wrap:wrap;gap:5px;direction:ltr;justify-content:flex-start;margin-top:6px}
+#tlBox .mc i{font-style:normal;font-weight:800;font-size:14px;border-radius:999px;padding:3px 9px;white-space:nowrap}
+#tlBox .mc .c0{background:#e0f7ea;color:#0a7a45}#tlBox .mc .c1{background:#ffe8d6;color:#b4500a}#tlBox .mc .c2{background:#e3ecff;color:#1a4fc4}#tlBox .mc .c3{background:#f1e6ff;color:#6a1fc4}
+#tlBox .bal{flex-wrap:wrap}
 #tlBox .plus{color:#0a9f5a}#tlBox .minus{color:#c62828}
 #tlBox .pay{background:linear-gradient(135deg,#fff8e1,#e0f7ea);border-radius:14px;padding:12px;margin-top:8px;font-size:17px;font-weight:800}
 #tlBox .cb{display:inline-flex;align-items:center;gap:6px;background:#eef3fb;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}
@@ -328,6 +332,11 @@ function prCheck(){const el=$('prV'),a=+(($('prA')||{}).value||'').replace(/[^\d
 /* ================= 6. 👥 חלוקת הוצאות ================= */
 const CUR={ILS:'₪ שקל',USD:'$ דולר',VND:'₫ דונג',EUR:'€ יורו',THB:'฿ באט'};
 function sp(){return LS.get('tl-split',{people:[],ex:[]});}
+/* סכום בשקלים ← בכל 4 המטבעות */
+function multi(ils){const r=rates(),usd=ils/r.ILS;
+ return [['₪',ils,ils<100?1:0],['₫',Math.round(usd*r.VND/1000)*1000,0],['€',usd*r.EUR,ils<100?1:0],['$',usd,ils<100?1:0]];}
+const multiTxt=ils=>multi(ils).map(m=>m[0]+fmt(m[1],m[2])).join(' · ');
+const multiHTML=ils=>'<span class="mc">'+multi(ils).map((m,i)=>'<i class="c'+i+'">'+m[0]+fmt(m[1],m[2])+'</i>').join('')+'</span>';
 function spSave(s){LS.set('tl-split',s);}
 function splitView(){T.textContent='👥 חלוקת הוצאות';const s=sp();
  let h='<div class="card"><h3>🙋 מי בטיול?</h3><div class="ppl">'+s.people.map((p,i)=>'<span>'+esc(p)+' <button data-rp="'+i+'" aria-label="הסר">✕</button></span>').join('')+'</div>'+
@@ -343,13 +352,15 @@ function splitView(){T.textContent='👥 חלוקת הוצאות';const s=sp();
  else h+='<div class="note" style="text-align:center">👆 הוסף לפחות 2 אנשים (כולל אותך) כדי להתחיל</div>';
  if(s.ex.length){const bal={};s.people.forEach(p=>bal[p]=0);let tot=0;
   s.ex.forEach(e=>{const v=toILS(e.amt,e.cur);tot+=v;if(bal[e.who]!=null)bal[e.who]+=v;const f=e.for.filter(p=>bal[p]!=null);f.forEach(p=>bal[p]-=v/f.length);});
-  h+='<div class="card"><h3>⚖️ מי חייב למי</h3>'+settle(bal).map(t=>'<div class="pay">💸 '+esc(t[0])+' משלם ל'+esc(t[1])+': <span style="direction:ltr;display:inline-block">'+fmtILS(t[2])+'</span></div>').join('')+
+  h+='<div class="card"><h3>⚖️ מי חייב למי</h3>'+settle(bal).map(t=>'<div class="pay">💸 '+esc(t[0])+' משלם ל'+esc(t[1])+':'+multiHTML(t[2])+'</div>').join('')+
    (settle(bal).length?'':'<div class="pay">🎉 הכל מאוזן, אף אחד לא חייב כלום</div>')+
-   '<div style="margin-top:10px">'+s.people.map(p=>'<div class="bal"><span>'+esc(p)+'</span><b class="'+(bal[p]>=0?'plus':'minus')+'">'+(bal[p]>=0?'+':'−')+fmtILS(Math.abs(bal[p]))+'</b></div>').join('')+'</div>'+
-   '<div class="note">סה״כ הוצאות משותפות: '+fmtILS(tot)+' · הכל מחושב בשקלים לפי השער העדכני באפליקציה</div>'+
+   '<div style="margin-top:10px">'+s.people.map(p=>'<div class="bal"><span>'+esc(p)+' '+(bal[p]>0.5?'<small class="plus">(מגיע לו)</small>':bal[p]<-0.5?'<small class="minus">(חייב)</small>':'')+'</span><b class="'+(bal[p]>=0?'plus':'minus')+'">'+(bal[p]>=0?'+':'−')+fmtILS(Math.abs(bal[p]))+'</b><div style="width:100%">'+multiHTML(Math.abs(bal[p]))+'</div></div>').join('')+'</div>'+
+   '<div class="pay" style="background:#eef3fb">🧮 סה״כ הוצאות של הקבוצה:'+multiHTML(tot)+'</div>'+
+   '<div class="pay" style="background:#eef3fb">🙋 בממוצע לכל אחד ('+s.people.length+' אנשים):'+multiHTML(tot/s.people.length)+'</div>'+
+   '<div class="note">החישוב לפי השערים העדכניים באפליקציה.</div>'+
    '<button class="b w g" id="spSh" style="margin-top:8px">📤 שלח סיכום בוואטסאפ</button></div>'+
    '<div class="card"><h3>📜 ההוצאות</h3>'+s.ex.slice().reverse().map(e=>'<div class="pr" style="cursor:default"><span class="ic">🧾</span><div class="t">'+esc(e.what||'הוצאה')+
-   '<small>'+esc(e.who)+' שילם · בשביל: '+esc(e.for.length===s.people.length?'כולם':e.for.join(', '))+'</small></div><div class="v">'+fmt(e.amt,2)+' '+e.cur+'<small>'+fmtILS(toILS(e.amt,e.cur))+'</small></div>'+
+   '<small>'+esc(e.who)+' שילם · בשביל: '+esc(e.for.length===s.people.length?'כולם':e.for.join(', '))+'</small>'+multiHTML(toILS(e.amt,e.cur))+'</div><div class="v">'+fmt(e.amt,2)+' '+e.cur+'</div>'+
    '<button class="x" data-rx="'+e.id+'">✕</button></div>').join('')+'</div>';}
  h+='<button class="b w s" id="spClr" style="margin-top:4px">🗑️ התחל חלוקה חדשה (מחיקת הכול)</button>';
  B.innerHTML=h;
@@ -365,8 +376,9 @@ function splitView(){T.textContent='👥 חלוקת הוצאות';const s=sp();
  B.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>arm(b,()=>{const s2=sp();s2.ex=s2.ex.filter(e=>e.id!==b.dataset.rx);spSave(s2);splitView();}));
  if($('spSh'))$('spSh').onclick=()=>{const s2=sp(),bal={};s2.people.forEach(p=>bal[p]=0);
   s2.ex.forEach(e=>{const v=toILS(e.amt,e.cur);bal[e.who]+=v;e.for.forEach(p=>bal[p]-=v/e.for.length);});
-  let t='👥 חלוקת הוצאות בטיול\n\n';s2.ex.forEach(e=>t+='• '+(e.what||'הוצאה')+': '+fmt(e.amt,2)+' '+e.cur+' ('+e.who+' שילם)\n');
-  t+='\n⚖️ מי חייב למי:\n'+(settle(bal).map(x=>'💸 '+x[0]+' משלם ל-'+x[1]+': '+fmtILS(x[2])).join('\n')||'🎉 הכל מאוזן');
+  let t='👥 חלוקת הוצאות בטיול\n\n';let tt=0;s2.ex.forEach(e=>{const v=toILS(e.amt,e.cur);tt+=v;t+='• '+(e.what||'הוצאה')+' ('+e.who+' שילם): '+multiTxt(v)+'\n';});
+  t+='\n🧮 סה״כ: '+multiTxt(tt)+'\n🙋 לכל אחד: '+multiTxt(tt/s2.people.length)+'\n';
+  t+='\n⚖️ מי חייב למי:\n'+(settle(bal).map(x=>'💸 '+x[0]+' משלם ל'+x[1]+':\n   '+multiTxt(x[2])).join('\n')||'🎉 הכל מאוזן');
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');};
  $('spClr').onclick=function(){if(this.dataset.armed==='1'){spSave({people:[],ex:[]});splitView();return;}this.dataset.armed='1';this.textContent='⚠️ בטוח? לחץ שוב למחיקה';
   setTimeout(()=>{if(this.isConnected){this.dataset.armed='';this.textContent='🗑️ התחל חלוקה חדשה (מחיקת הכול)';}},3000);};}
