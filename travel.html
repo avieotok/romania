@@ -1572,14 +1572,20 @@ if(!G('tr-trips-v1')){/* move the data entered before trips were separated into 
   const n=G('tr-ctry')||ctry.n;if(!G(TK(n)))S(TK(n),{ex:ex||[],br:br||(o&&o.a?[{id:1,a:o.a,k:o.k,ts:Date.now()}]:[]),xc:xc||[],db:db||null,ht:ht||{}});
   S('tr-legacy-backup',{ex,br,xc,db,ht,o});}
  ['tr-exp','tr-br','tr-xc','tr-dbud','tr-hotel','tr-bud'].forEach(k=>S(k));S('tr-trips-v1',1);}
-let EX=[],BR=[],XC=[],DB=null,HT={},HS={cur:null,m:{}};
+const PH_DEF=[
+ {id:'ofek',n:'אופק',r:'מארגן הטיול · מספר ישראלי',p:'972526506677',i:'🧭',wa:1},
+ {id:'emb-vn',n:'שגרירות ישראל בווייטנאם',r:'ימים א׳–ה׳ בשעות העבודה',p:'842437187500',i:'🇮🇱',wa:0,addr:'Hanoi Towers, קומה 10, 49 Hai Ba Trung, Hoan Kiem, Hanoi',nav:'Hanoi Towers, 49 Hai Ba Trung, Hoan Kiem, Hanoi, Vietnam',ll:'21.025701,105.846145'},
+ {id:'mfa',n:'חדר המצב של משרד החוץ',r:'לישראלים בחו"ל, 24/7 – אם אין מענה בשגרירות',p:'97225303155',i:'🏛️',wa:0}];
+PH_DEF.splice(1,0,{id:'ofek-vn',n:'אופק – מספר בווייטנאם',r:'Starlight Travel · זמין לכל בקשה',p:'84948687163',i:'🧭',wa:1});
+const phDef=n=>JSON.parse(JSON.stringify(n==='וייטנאם'?PH_DEF:PH_DEF.filter(x=>x.id==='mfa')));
+let EX=[],BR=[],XC=[],DB=null,HT={},HS={cur:null,m:{}},PH=[];
 /* Vietnam stops from Ofek's plan (night dates) */
 const VNST=[{k:'han1',n:'האנוי',i:'🏙️',f:'2027-03-08',t:'2027-03-09',dl:'8–9.3'},{k:'mai',n:'מאי צ׳או',i:'🌾',f:'2027-03-10',t:'2027-03-10',dl:'10.3'},{k:'pul',n:'פו לואונג',i:'🌿',f:'2027-03-11',t:'2027-03-11',dl:'11.3'},{k:'nin',n:'נין בין',i:'⛰️',f:'2027-03-12',t:'2027-03-13',dl:'12–13.3'},{k:'hal',n:'הספינה בהא לונג',i:'🚢',f:'2027-03-14',t:'2027-03-14',dl:'14.3'},{k:'hoi',n:'הוי אן',i:'🏮',f:'2027-03-15',t:'2027-03-18',dl:'15–18.3'},{k:'han2',n:'האנוי',i:'🏙️',f:'2027-03-19',t:'2027-03-19',dl:'19.3'}];
 const hStops=()=>ctry.n==='וייטנאם'?VNST:null;
 const isoDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const todayStop=()=>{const L=hStops(),t=isoDay();return L&&L.find(x=>t>=x.f&&t<=x.t);};
 const hHas=h=>!!(h&&(h.lat||h.addr||h.n));
-function loadTrip(){const d=G(TK(ctry.n))||{};EX=d.ex||[];BR=d.br||[];XC=d.xc||[];DB=d.db||null;HT=d.ht||{};HS=d.hs||{cur:null,m:{}};
+function loadTrip(){const d=G(TK(ctry.n))||{};EX=d.ex||[];BR=d.br||[];XC=d.xc||[];DB=d.db||null;HT=d.ht||{};HS=d.hs||{cur:null,m:{}};PH=d.ph||phDef(ctry.n);
  const L=hStops();if(L){const ts=todayStop(),day=isoDay();
   if(!HS.cur){HS.cur=(ts||L[0]).k;if(hHas(HT))HS.m[HS.cur]=HT;}
   if(ts&&HS.day!==day&&HS.cur!==ts.k){HS.m[HS.cur]=HT;HS.cur=ts.k;HT=HS.m[ts.k]||{};}
@@ -1587,7 +1593,7 @@ function loadTrip(){const d=G(TK(ctry.n))||{};EX=d.ex||[];BR=d.br||[];XC=d.xc||[
 const hasTrip=n=>{const d=G(TK(n));return !!(d&&((d.ex&&d.ex.length)||(d.br&&d.br.length)||(d.xc&&d.xc.length)));};
 loadTrip();
 let eK=G('tr-eK'),eP=G('tr-eP')||'cash',bK=null,xF=null,xT=null,lastDel=null,tmo=0,newArm=0,xArm=0,view='c';
-const save=()=>{if(hStops()&&HS.cur)HS.m[HS.cur]=HT;S(TK(ctry.n),{ex:EX,br:BR,xc:XC,db:DB,ht:HT,hs:HS});};
+const save=()=>{if(hStops()&&HS.cur)HS.m[HS.cur]=HT;S(TK(ctry.n),{ex:EX,br:BR,xc:XC,db:DB,ht:HT,hs:HS,ph:PH});};
 const miniK=(id,sel)=>{$(id).innerHTML=UNITS().map(u=>`<button type="button" data-k="${u.k}" aria-pressed="${u.k===sel}">${esc(u.s)} ${esc(u.cn)}</button>`).join('')};
 function wallet(){const w={};const add=(k,v)=>w[k]=(w[k]||0)+v;
  BR.forEach(b=>add(b.k,b.a));XC.forEach(x=>{add(x.fk,-x.fa);add(x.tk,x.ta);});EX.filter(e=>!e.pre&&(e.p||'cash')==='cash').forEach(e=>add(e.pk||e.k,-(e.pa!=null?e.pa:e.a)));return w;}
@@ -1890,25 +1896,24 @@ $('repB').onclick=()=>{repV();$('rep').classList.add('on');};
 $('rpX').onclick=()=>$('rep').classList.remove('on');
 
 /* ---------- essential phones ---------- */
-const PH_DEF=[
- {id:'ofek',n:'אופק',r:'מארגן הטיול · מספר ישראלי',p:'972526506677',i:'🧭',wa:1},
- {id:'emb-vn',n:'שגרירות ישראל בווייטנאם',r:'ימים א׳–ה׳ בשעות העבודה',p:'842437187500',i:'🇮🇱',wa:0,addr:'Hanoi Towers, קומה 10, 49 Hai Ba Trung, Hoan Kiem, Hanoi',nav:'Hanoi Towers, 49 Hai Ba Trung, Hoan Kiem, Hanoi, Vietnam',ll:'21.025701,105.846145'},
- {id:'mfa',n:'חדר המצב של משרד החוץ',r:'לישראלים בחו"ל, 24/7 – אם אין מענה בשגרירות',p:'97225303155',i:'🏛️',wa:0}];
-let PH=G('tr-ph');if(!PH){PH=PH_DEF.slice();S('tr-ph',PH);}
-if(!G('tr-ph-ofekvn')){if(!PH.some(x=>x.id==='ofek-vn')){const i=PH.findIndex(x=>x.id==='ofek');PH.splice(i<0?0:i+1,0,{id:'ofek-vn',n:'אופק – מספר בווייטנאם',r:'Starlight Travel · זמין לכל בקשה',p:'84948687163',i:'🧭',wa:1});S('tr-ph',PH);}S('tr-ph-ofekvn',1);}else{const e=PH.find(x=>x.id==='emb-vn'),d=PH_DEF[1];if(e&&!e.addr){Object.assign(e,{r:d.r,addr:d.addr,nav:d.nav,ll:d.ll,wa:0});S('tr-ph',PH);}}
+/* phones are per trip; old global list belongs to Vietnam */
+if(!G('tr-ph-v2')){let old=G('tr-ph');if(old){if(!G('tr-ph-ofekvn')&&!old.some(x=>x.id==='ofek-vn')){const i=old.findIndex(x=>x.id==='ofek');old.splice(i<0?0:i+1,0,PH_DEF.find(x=>x.id==='ofek-vn'));}
+ else{const em=old.find(x=>x.id==='emb-vn'),d=PH_DEF.find(x=>x.id==='emb-vn');if(em&&!em.addr)Object.assign(em,{r:d.r,addr:d.addr,nav:d.nav,ll:d.ll,wa:0});}
+ const vk=TK('וייטנאם'),vd=G(vk)||{};if(!vd.ph){vd.ph=old;S(vk,vd);}if(ctry.n==='וייטנאם')PH=old;}
+ localStorage.removeItem('tr-ph');S('tr-ph-v2',1);}
 const EMERG={'וייטנאם':[['משטרה','113','e1'],['כיבוי אש','114','e2'],['אמבולנס','115','e3']]};
 const intlP=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='972'+d.slice(1);return d;};
 const showP=p=>{const d=intlP(p);if(d.startsWith('972')){const l='0'+d.slice(3);return (l.length===10?l.slice(0,3)+'-'+l.slice(3,6)+'-'+l.slice(6):l.length===9?l.slice(0,2)+'-'+l.slice(2,5)+'-'+l.slice(5):l);}if(d.startsWith('8424')&&d.length===12)return '+84 24 '+d.slice(4,8)+' '+d.slice(8);return '+'+d.slice(0,2)+' '+d.slice(2);};
 function phV(){const E=EMERG[ctry.n];$('emC').hidden=!E;if(E){$('emCn').textContent=ctry.n;$('em').innerHTML=E.map(x=>`<a class="${x[2]}" href="tel:${x[1]}"><b>${x[1]}</b>${esc(x[0])}</a>`).join('');$('emN').textContent='מחייגים ישר מהטלפון המקומי';}
  $('phL').innerHTML=PH.map(c=>`<div class="ph${c.id===phEdit?' editing':''}"><span class="av">${c.i||'📞'}</span><div class="nm"><b>${esc(c.n)}</b>${c.r?`<small>${esc(c.r)}</small>`:''}<small class="no">${esc(showP(c.p))}</small>${c.addr?`<small class="ad">📍 ${esc(c.addr)}</small><span class="nv"><a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.nav||c.addr)}" target="_blank" rel="noopener">🗺️ ניווט במפות</a>${c.ll?`<a href="https://waze.com/ul?ll=${c.ll}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a>`:''}</span>`:''}</div><div class="pa"><a class="c" href="tel:+${intlP(c.p)}" aria-label="התקשר ל${esc(c.n)}">📞</a>${c.wa!==0?`<a class="w" href="https://wa.me/${intlP(c.p)}" target="_blank" rel="noopener" aria-label="וואטסאפ ל${esc(c.n)}">💬</a>`:''}</div><div class="pe"><button class="ped" type="button" data-eid="${esc(c.id)}" aria-label="ערוך">✏️</button><button class="pdel" type="button" data-pid="${esc(c.id)}" aria-label="מחק">✕</button></div></div>`).join('')||'<p class="empty">אין טלפונים שמורים</p>';}
 $('phL').addEventListener('click',e=>{const eb=e.target.closest('.ped');if(eb){const c=PH.find(x=>x.id===eb.dataset.eid);if(!c)return;phEdit=c.id;$('cN').value=c.n||'';$('cR').value=c.r||'';$('cA').value=c.addr||'';$('cP').value=c.p||'';$('phS').textContent='✏️ עריכת: '+c.n;$('cAdd').textContent='עדכן ✓';$('cCancel').hidden=false;$('phD').open=true;phV();$('phD').scrollIntoView({behavior:'smooth',block:'center'});return;}
- const b=e.target.closest('.pdel');if(!b)return;if(b.dataset.pid===phEdit)phReset();const i=PH.findIndex(x=>x.id===b.dataset.pid);if(i<0)return;lastHt=null;lastPh={c:PH[i],i};PH.splice(i,1);S('tr-ph',PH);phV();toast('נמחק',1);});
+ const b=e.target.closest('.pdel');if(!b)return;if(b.dataset.pid===phEdit)phReset();const i=PH.findIndex(x=>x.id===b.dataset.pid);if(i<0)return;lastHt=null;lastPh={c:PH[i],i};PH.splice(i,1);save();phV();toast('נמחק',1);});
 let lastPh=null,phEdit=null;
 function phReset(){phEdit=null;$('cN').value=$('cR').value=$('cP').value=$('cA').value='';$('phS').textContent='➕ הוסף טלפון';$('cAdd').textContent='שמור';$('cCancel').hidden=true;}
 $('cCancel').onclick=()=>{phReset();$('phD').open=false;phV();};
 $('cAdd').onclick=()=>{const n=$('cN').value.trim(),p=intlP($('cP').value);if(!n){$('cN').focus();return;}if(p.length<8){$('cP').focus();toast('בדוק את מספר הטלפון');return;}
  const ad=$('cA').value.trim();
- if(phEdit){const c=PH.find(x=>x.id===phEdit);if(c){if((c.addr||'')!==ad){delete c.nav;delete c.ll;}c.n=n;c.r=$('cR').value.trim();c.p=p;if(ad)c.addr=ad;else delete c.addr;S('tr-ph',PH);}phReset();$('phD').open=false;phV();toast('הטלפון עודכן ✓');return;}PH.push({id:'c'+Date.now(),n,r:$('cR').value.trim(),p,i:'📞',wa:1,addr:ad||undefined});S('tr-ph',PH);$('cN').value=$('cR').value=$('cP').value=$('cA').value='';phV();toast('הטלפון נשמר ✓');};
+ if(phEdit){const c=PH.find(x=>x.id===phEdit);if(c){if((c.addr||'')!==ad){delete c.nav;delete c.ll;}c.n=n;c.r=$('cR').value.trim();c.p=p;if(ad)c.addr=ad;else delete c.addr;save();}phReset();$('phD').open=false;phV();toast('הטלפון עודכן ✓');return;}PH.push({id:'c'+Date.now(),n,r:$('cR').value.trim(),p,i:'📞',wa:1,addr:ad||undefined});save();$('cN').value=$('cR').value=$('cP').value=$('cA').value='';phV();toast('הטלפון נשמר ✓');};
 
 /* ---------- my hotel ---------- */
 /* HT (hotel) lives in the trip data */
@@ -2180,7 +2185,7 @@ function mvUI(){const b=$('mvT');$('mvC').hidden=!mvTo;
  else{b.classList.remove('on');b.hidden=!hasTrip(ctry.n);b.textContent='🔀 העבר את הנתונים של '+ctry.n+' למדינה אחרת';$('sh-t').textContent='לאיזו מדינה אתה נוסע?';}}
 function openS(){mvFrom=null;mvTo=null;$('ov').classList.add('on');$('q').value='';list();mvUI();}
 function mergeTrip(from,to){const a=G(TK(from))||{},b=G(TK(to))||{},cat=(x,y)=>(x||[]).concat(y||[]);
- const d={ex:cat(b.ex,a.ex),br:cat(b.br,a.br),xc:cat(b.xc,a.xc),db:b.db||a.db||null,ht:(b.ht&&Object.keys(b.ht).length)?b.ht:(a.ht||{}),hs:b.hs||a.hs};
+ const d={ex:cat(b.ex,a.ex),br:cat(b.br,a.br),xc:cat(b.xc,a.xc),db:b.db||a.db||null,ht:(b.ht&&Object.keys(b.ht).length)?b.ht:(a.ht||{}),hs:b.hs||a.hs,ph:(()=>{const L=(b.ph||[]).slice();(a.ph||[]).forEach(x=>{if(!L.some(y=>y.p===x.p))L.push(x);});return L.length?L:undefined;})()};
  S('tr-trip-moved-backup',{from,to,a,b,at:Date.now()});S(TK(to),d);localStorage.removeItem(TK(from));}
 function closeS(){$('ov').classList.remove('on');}
 
@@ -2193,8 +2198,8 @@ $('q').addEventListener('input',list);
 $('mvT').addEventListener('click',()=>{if(mvFrom){mvFrom=null;mvTo=null;}else{mvFrom=ctry.n;mvTo=null;$('q').value='';list();}mvUI();});
 $('mvNo').addEventListener('click',()=>{mvTo=null;mvUI();});
 $('mvYes').addEventListener('click',()=>{if(!mvFrom||!mvTo)return;const f=mvFrom,t=mvTo;mergeTrip(f,t);mvFrom=null;mvTo=null;
- ctry=C.find(c=>c.n===t);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);lastDel=null;lastHt=null;loadTrip();normalize();all();closeS();toast('🔀 הנתונים של '+f+' הועברו ל'+t);});
-$('list').addEventListener('click',e=>{const b=e.target.closest('.ct');if(!b)return;if(mvFrom){const n=b.dataset.n;if(n===mvFrom)return;mvTo=n;const has=hasTrip(n);$('mvCT').textContent='להעביר את כל הנתונים של '+mvFrom+' ל'+n+'?'+(has?' (יתווספו לנתונים שכבר יש ב'+n+')':'')+' הם יימחקו מ'+mvFrom+'.';$('mvYes').textContent='✓ כן, העבר ל'+n;mvUI();$('mvC').scrollIntoView({block:'nearest'});return;}const prev=ctry.n;ctry=C.find(c=>c.n===b.dataset.n);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);if(prev!==ctry.n){lastDel=null;lastHt=null;$('toast').classList.remove('on');loadTrip();normalize();}all();closeS();if(prev!==ctry.n)toast(hasTrip(ctry.n)?'👛 הנתונים של '+ctry.n+' נטענו':'👛 ארנק חדש ל'+ctry.n);});
+ ctry=C.find(c=>c.n===t);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);lastDel=null;lastHt=null;lastPh=null;phReset();loadTrip();normalize();all();closeS();toast('🔀 הנתונים של '+f+' הועברו ל'+t);});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.ct');if(!b)return;if(mvFrom){const n=b.dataset.n;if(n===mvFrom)return;mvTo=n;const has=hasTrip(n);$('mvCT').textContent='להעביר את כל הנתונים של '+mvFrom+' ל'+n+'?'+(has?' (יתווספו לנתונים שכבר יש ב'+n+')':'')+' הם יימחקו מ'+mvFrom+'.';$('mvYes').textContent='✓ כן, העבר ל'+n;mvUI();$('mvC').scrollIntoView({block:'nearest'});return;}const prev=ctry.n;ctry=C.find(c=>c.n===b.dataset.n);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);if(prev!==ctry.n){lastDel=null;lastHt=null;lastPh=null;phReset();$('toast').classList.remove('on');loadTrip();normalize();}all();closeS();if(prev!==ctry.n)toast(hasTrip(ctry.n)?'👛 הנתונים של '+ctry.n+' נטענו':'👛 ארנק חדש ל'+ctry.n);});
 $('msave').onclick=()=>{const v=PN($('mrate').value);if(v>0){manual[ctry.k]=v;S('tr-manual',manual);all();list();toast('השער נשמר ✓');}};
 $('mreset').onclick=()=>{delete manual[ctry.k];S('tr-manual',manual);all();list();};
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.k;S('tr-cur',cur);chips();render();});
@@ -2234,7 +2239,7 @@ $('v-x').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if
 for(const id of ['sIn','sXc'])$(id).addEventListener('click',e=>{if(e.target===$(id)||e.target.closest('[data-close]'))$(id).classList.remove('on');});
 $('v-x').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const A={EX,BR,XC}[b.dataset.arr];const i=A.findIndex(x=>String(x.id)===b.dataset.id);if(i<0)return;
  lastHt=null;lastDel={arr:b.dataset.arr,e:A[i],i};A.splice(i,1);save();all();toast('נמחק',1);});
-$('undo').onclick=()=>{if(lastHt){HT=lastHt;lastHt=null;save();htV();$('toast').classList.remove('on');return;}if(lastPh){PH.splice(lastPh.i,0,lastPh.c);S('tr-ph',PH);lastPh=null;phV();$('toast').classList.remove('on');return;}if(!lastDel)return;
+$('undo').onclick=()=>{if(lastHt){HT=lastHt;lastHt=null;save();htV();$('toast').classList.remove('on');return;}if(lastPh){PH.splice(lastPh.i,0,lastPh.c);save();lastPh=null;phV();$('toast').classList.remove('on');return;}if(!lastDel)return;
  if(lastDel.all)[EX,BR,XC]=lastDel.all;
  else if(lastDel.added){const A={EX,BR,XC}[lastDel.arr],i=A.indexOf(lastDel.e);if(i>-1)A.splice(i,1);}
  else ({EX,BR,XC})[lastDel.arr].splice(lastDel.i,0,lastDel.e);
