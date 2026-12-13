@@ -381,7 +381,7 @@ const APP_CATS=[['flight','✈️','טיסות'],['food','🍽️','אוכל'],[
 function appKey(){const n=LS.get('tr-ctry',null);if(!n)return null;const g=LS.get('tr-grp',{})||{};return 'tr-trip:'+(g[n]||n);}
 function appAdd(kind,o){const k=appKey();if(!k){toast('קודם בוחרים מדינה באפליקציה ⚙️');return false;}
  const d=LS.get(k,{})||{},now=Date.now();
- if(kind==='ex'){d.ex=d.ex||[];const x={id:now,ts:now,a:o.a,k:o.k,ils:toILS(o.a,o.k),c:o.c||'other',n:o.n||'',p:o.p||'cash'};if(o.lat!=null){x.lat=o.lat;x.lon=o.lon;}if(o.place)x.place=o.place;d.ex.push(x);}
+ if(kind==='ex'){d.ex=d.ex||[];const x={id:now,ts:now,a:o.a,k:o.k,ils:toILS(o.a,o.k),c:o.c||'other',n:o.n||'',p:o.p==='pre'?'card':(o.p||'cash')};if(o.p==='pre'){x.pre=1;x.rs='day';}if(o.lat!=null){x.lat=o.lat;x.lon=o.lon;}if(o.place)x.place=o.place;d.ex.push(x);}
  else{d.br=d.br||[];const y={id:now+(o.dt||0),a:o.a,k:o.k,ts:now+(o.dt||0),n:o.n||''};if(o.loan)y.loan=1;d.br.push(y);}
  LS.set(k,d);return true;}
 /* אחרי רישום – מרעננים את האפליקציה כדי שהארנק יתעדכן, וחוזרים לכאן */
@@ -403,11 +403,18 @@ function closeSheet(){const sh=$('tlSheet');if(sh)sh.classList.remove('on');}
 function catChips(sel){return '<div class="chips" id="shC">'+APP_CATS.map(c=>'<button class="chip'+(c[0]===sel?' on':'')+'" data-c="'+c[0]+'">'+c[1]+' '+c[2]+'</button>').join('')+'</div>';}
 function pickOne(box){box.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{box.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');});}
 function guessCat(t){t=t||'';return /טיס/.test(t)?'flight':/ארוח|מסעד|אוכל|פו|קפה|בירה|שתי|בר/.test(t)?'food':/מונית|grab|גראב|נסיע|אוטובוס|טיס|רכב/i.test(t)?'trans':/קני|שוק|מתנ|בגד/.test(t)?'shop':/כניס|כרטיס|סיור|שייט|מופע|עיסוי/.test(t)?'fun':/מלון|לינה|חדר/.test(t)?'sleep':'other';}
+/* האם הטיול כבר התחיל? (לפי התאריכים שהוגדרו באפליקציה) */
+const isoToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function tripStart(){const k=appKey();if(!k)return null;const d=LS.get(k,{})||{},cs=d.cs||{};
+ const fs=Object.values(cs).map(x=>x&&x.f).filter(Boolean).sort();if(fs.length)return fs[0];
+ return LS.get('tr-ctry','')==='וייטנאם'?'2027-03-08':null;}
+const beforeTrip=()=>{const st=tripStart();return !!(st&&isoToday()<st);};
+const isoOfTs=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 /* שילמנו על הקבוצה → בהוצאות נכנס רק החלק שלנו. החלק של החברים = כסף שהלווינו (יוצא מהמזומן, לא הוצאה). */
 function splitParts(e,me){const n=e.for.length,mine=e.for.includes(me)?e.amt/n:0;return {mine,lent:e.amt-mine,others:e.for.filter(x=>x!==me)};}
 function recordMyPayment(e,c,p,l){const me=sp().me,{mine,lent,others}=splitParts(e,me),w=e.what||'הוצאה';l=l||{};
  const k=appKey();if(!k){toast('קודם בוחרים מדינה באפליקציה ⚙️');return false;}
- if(mine>0.004)appAdd('ex',{a:Math.round(mine*100)/100,k:e.cur,c,p,lat:l.lat,lon:l.lon,place:l.place,
+ if(mine>0.004)appAdd('ex',{a:Math.round(mine*100)/100,k:e.cur,c,p,lat:p==='pre'?null:l.lat,lon:l.lon,place:p==='pre'?'':l.place,
    n:w+' – החלק שלנו'+(e.for.length>1?' (1 מתוך '+e.for.length+', סה״כ שילמנו '+fmt(e.amt,2)+' '+(SYM[e.cur]||e.cur)+')':'')});
  if(lent>0.004&&p==='cash')appAdd('br',{a:-Math.round(lent*100)/100,k:e.cur,loan:1,dt:1,n:w+' – שילמנו בשביל '+others.join(', ')+' (יחזירו לנו)'});
  return true;}
@@ -416,11 +423,14 @@ function askMyExpense(e){
  sheet('<h3>💳 שילמתם על "'+esc(e.what||'הוצאה')+'"</h3><div class="note">לרשום את זה גם ב<b>הוצאות הטיול</b> שלכם באפליקציה?</div>'+
   '<div class="pay" style="background:#eef3fb">הסכום ששילמתם: <span style="direction:ltr;display:inline-block">'+fmt(e.amt,2)+' '+(SYM[e.cur]||e.cur)+'</span>'+multiHTML(toILS(e.amt,e.cur))+'</div>'+
   '<div class="note" style="margin-top:10px">📂 קטגוריה:</div>'+catChips(guessCat(e.what))+
-  '<div class="note">💰 איך שילמתם?</div><div class="chips" id="shP"><button class="chip on" data-p="cash">💵 מזומן</button><button class="chip" data-p="card">💳 אשראי</button></div>'+
+  '<div class="note">💰 איך שילמתם?</div><div class="chips" id="shP">'+(()=>{const pre=beforeTrip();return '<button class="chip'+(pre?' on':'')+'" data-p="pre">🇮🇱 בארץ, לפני הטיול</button><button class="chip'+(pre?'':' on')+'" data-p="cash">💵 מזומן בטיול</button><button class="chip" data-p="card">💳 אשראי בטיול</button>';})()+'</div>'+
+  '<div class="note" id="shPN"></div>'+
   (e.for.length>1&&e.for.includes(sp().me)?'<div class="pay" style="background:#e0f7ea">🙋 החלק של '+esc(sp().me)+': '+fmt(e.amt/e.for.length,e.cur==='VND'?0:2)+' '+(SYM[e.cur]||e.cur)+' (1 מתוך '+e.for.length+')<br>💸 החברים צריכים להחזיר לכם: '+fmt(e.amt*(e.for.length-1)/e.for.length,e.cur==='VND'?0:2)+' '+(SYM[e.cur]||e.cur)+'</div>':'')+
-  '<div class="note">💡 בהוצאות שלכם נרשם רק <b>החלק שלכם</b>. החלק של החברים יורד מהמזומן כ"שילמנו בשבילם", כשהם מחזירים – מסמנים "✅ שולם" והכסף חוזר לארנק.</div>'+
+  '<div class="note">💡 בהוצאות נרשם רק <b>החלק שלכם</b>.</div>'+
   '<button class="b w o" id="shOk" style="margin-top:6px">✅ כן, רשום בהוצאות</button><button class="b w s" id="shNo" style="margin-top:8px">לא עכשיו</button>',
  sh=>{pickOne(sh.querySelector('#shC'));pickOne(sh.querySelector('#shP'));sh.querySelector('#shNo').onclick=closeSheet;
+  const PN={pre:'🇮🇱 נרשם ב"הוצאות לפני הטיול (שולם בארץ)". לא יורד מהמזומן של הטיול.',cash:'💵 יורד מהמזומן של הטיול. החלק של החברים נרשם כ"שילמנו בשבילם" וחוזר לארנק כשהם מחזירים.',card:'💳 באשראי – לא יורד מהמזומן של הטיול.'};
+  const pn=()=>{sh.querySelector('#shPN').textContent=PN[sh.querySelector('#shP .on').dataset.p];};pn();sh.querySelectorAll('#shP .chip').forEach(c=>c.addEventListener('click',()=>setTimeout(pn,0)));
   sh.querySelector('#shOk').onclick=()=>{const c=sh.querySelector('#shC .on').dataset.c,p=sh.querySelector('#shP .on').dataset.p;
    const b=sh.querySelector('#shOk');b.disabled=true;b.innerHTML='<span class="spin">📍</span> שומר עם המיקום…';
    withTimeout(locP[e.id]||Promise.resolve(e.lat!=null?{lat:e.lat,lon:e.lon,place:e.place}:null),5000).then(l=>{l=l||{};
@@ -432,18 +442,21 @@ function askPaid(from,to,ils){const s=sp(),me=s.me,def=LS.get('tl-spcur','VND');
  sheet('<h3>✅ '+(fromMe?'החזרנו ל'+esc(to):toMe?esc(from)+' החזיר לנו':esc(from)+' החזיר ל'+esc(to))+'</h3>'+(why?'<div class="pay" style="background:#fff8e1;font-size:15px">🧾 עבור: '+esc(why)+'</div>':'')+'<div class="note">כמה שולם בפועל, ובאיזה מטבע? (אפשר לשנות אם שולם רק חלק)</div>'+
   '<div class="row" style="flex-wrap:nowrap"><input class="in" id="shA" inputmode="decimal" style="direction:ltr;font-weight:800;font-size:22px"><select class="in" id="shK">'+
   Object.keys(CUR).map(c=>'<option value="'+c+'"'+(c===def?' selected':'')+'>'+CUR[c]+'</option>').join('')+'</select></div><div id="shM"></div>'+
-  (toMe?'<label class="cb" style="margin-top:10px"><input type="checkbox" id="shIn" checked> 👛 להכניס את הכסף לארנק שלנו (הכנסה)</label>':'')+
-  (fromMe?'<div class="note" style="margin-top:10px">📂 לרשום כהוצאה שלנו – קטגוריה:</div>'+catChips('food')+'<label class="cb"><input type="checkbox" id="shEx" checked> 🧾 לרשום בהוצאות הטיול שלנו</label>':'')+
+  (toMe||fromMe?'<div class="note" style="margin-top:10px">'+(toMe?'💰 איך קיבלתם את הכסף?':'💰 איך החזרתם?')+'</div><div class="chips" id="shW">'+(()=>{const pre=beforeTrip();
+    return '<button class="chip'+(pre?' on':'')+'" data-w="bank">🇮🇱 בארץ (ביט / העברה / מזומן)</button><button class="chip'+(pre?'':' on')+'" data-w="cash">💵 מזומן בטיול</button>';})()+'</div><div class="note" id="shWN"></div>':'')+
+  (fromMe?'<div class="note">📂 קטגוריה (נרשם כהוצאה שלכם):</div>'+catChips(guessCat(why)):'')+
   '<button class="b w g" id="shOk" style="margin-top:12px">✅ סמן ששולם</button><button class="b w s" id="shNo" style="margin-top:8px">ביטול</button>',
  sh=>{const A=sh.querySelector('#shA'),K=sh.querySelector('#shK');
   const fill=()=>{A.value=String(Math.round(fromILS(ils,K.value)*(K.value==='VND'?1:100))/(K.value==='VND'?1:100));upd();};
   const upd=()=>{const a=parseFloat((A.value||'').replace(/,/g,''))||0;sh.querySelector('#shM').innerHTML=a?multiHTML(toILS(a,K.value)):'';};
   K.onchange=fill;A.oninput=upd;fill();if(sh.querySelector('#shC'))pickOne(sh.querySelector('#shC'));sh.querySelector('#shNo').onclick=closeSheet;
+  const W=sh.querySelector('#shW');if(W){pickOne(W);const WN=toMe?{bank:'🏦 הכסף הגיע אליכם בארץ – לא נכנס למזומן של הטיול. נשמר כאן ברשימת "החזרים ששולמו".',cash:'👛 נכנס לארנק של הטיול, עם השורה "החזר מ'+from+'".'}
+   :{bank:'🇮🇱 נרשם ב"הוצאות לפני הטיול (שולם בארץ)".',cash:'💵 נרשם כהוצאה ויורד מהמזומן של הטיול.'};
+   const wn=()=>{sh.querySelector('#shWN').textContent=WN[W.querySelector('.on').dataset.w];};wn();W.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>setTimeout(wn,0)));}
   sh.querySelector('#shOk').onclick=()=>{const a=parseFloat((A.value||'').replace(/,/g,''));if(!(a>0)){toast('הקלד סכום');return;}
-   const k=K.value,s2=sp();s2.pays.push({id:Date.now()+'',from,to,a,k,ils:toILS(a,k),t:Date.now(),what:why});spSave(s2);LS.set('tl-spcur',k);closeSheet();
-   const inC=sh.querySelector('#shIn'),exC=sh.querySelector('#shEx');
-   if(inC&&inC.checked){if(appAdd('br',{a,k,n:'👥 החזר מ'+from+(why?' עבור '+why:'')}))return appReload('👛 '+fmt(a,2)+' '+(SYM[k]||k)+' נכנסו לארנק שלך');}
-   if(exC&&exC.checked){const c=sh.querySelector('#shC .on').dataset.c;if(appAdd('ex',{a,k,c,p:'cash',n:'👥 החזרנו ל'+to+(why?' עבור '+why:'')}))return appReload('🧾 נרשם בהוצאות שלך');}
+   const k=K.value,wh=W?W.querySelector('.on').dataset.w:'',s2=sp();s2.pays.push({id:Date.now()+'',from,to,a,k,ils:toILS(a,k),t:Date.now(),what:why,where:wh});spSave(s2);LS.set('tl-spcur',k);closeSheet();
+   if(toMe&&wh==='cash'){if(appAdd('br',{a,k,n:'👥 החזר מ'+from+(why?' עבור '+why:'')}))return appReload('👛 '+fmt(a,2)+' '+(SYM[k]||k)+' נכנסו לארנק של הטיול');}
+   if(fromMe){const c=sh.querySelector('#shC .on').dataset.c;if(appAdd('ex',{a,k,c,p:wh==='bank'?'pre':'cash',n:'👥 החלק שלנו – החזרנו ל'+to+(why?' עבור '+why:'')}))return appReload(wh==='bank'?'🇮🇱 נרשם בהוצאות לפני הטיול':'🧾 נרשם בהוצאות שלכם');}
    toast('✅ סומן ששולם');splitView();};});}
 
 function splitView(){T.textContent='👥 חלוקת הוצאות';const s=sp();
@@ -468,7 +481,7 @@ function splitView(){T.textContent='👥 חלוקת הוצאות';const s=sp();
    '<div class="pay" style="background:#eef3fb">🧮 סה״כ הוצאות של הקבוצה:'+multiHTML(tot)+'</div>'+
    '<div class="pay" style="background:#eef3fb">🙋 בממוצע לכל משתתף ('+s.people.length+'):'+multiHTML(tot/Math.max(1,s.people.length))+'</div>'+
    '<button class="b w g" id="spSh" style="margin-top:8px">📤 שלח סיכום בוואטסאפ</button></div>';
-  if(s.pays.length)h+='<div class="card"><h3>✅ החזרים ששולמו</h3>'+s.pays.slice().reverse().map(x=>'<div class="pr" style="cursor:default"><span class="ic">🤝</span><div class="t">'+(x.from===s.me?'החזרנו ל'+esc(x.to):x.to===s.me?esc(x.from)+' החזיר לנו':esc(x.from)+' החזיר ל'+esc(x.to))+(x.what?'<small>🧾 עבור: '+esc(x.what)+'</small>':'')+
+  if(s.pays.length)h+='<div class="card"><h3>✅ החזרים ששולמו</h3>'+s.pays.slice().reverse().map(x=>'<div class="pr" style="cursor:default"><span class="ic">🤝</span><div class="t">'+(x.from===s.me?'החזרנו ל'+esc(x.to):x.to===s.me?esc(x.from)+' החזיר לנו':esc(x.from)+' החזיר ל'+esc(x.to))+(x.what?'<small>🧾 עבור: '+esc(x.what)+'</small>':'')+(x.where==='bank'?'<small>🇮🇱 בארץ – לא במזומן של הטיול</small>':x.where==='cash'?'<small>👛 נכנס לארנק של הטיול</small>':'')+
    '<small>'+new Date(x.t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' '+tm(x.t)+'</small>'+multiHTML(x.ils)+'</div><div class="v">'+fmt(x.a,2)+' '+(SYM[x.k]||x.k)+'</div><button class="x" data-rpay="'+x.id+'">✕</button></div>').join('')+
    '<div class="note">מחיקה כאן לא מוחקת מהארנק – אם צריך, מוחקים שם ידנית.</div></div>';
   if(s.ex.length)h+='<div class="card"><h3>📜 ההוצאות</h3>'+s.ex.slice().reverse().map(e=>'<div class="pr" style="cursor:default"><span class="ic">🧾</span><div class="t">'+esc(e.what||'הוצאה')+(e.inApp?' <span class="lang" style="background:#e0f7ea;color:#0a7a45">✓ בהוצאות שלנו</span>':'')+
@@ -525,6 +538,14 @@ function settle(bal){const d=[],c=[];Object.keys(bal).forEach(p=>{const v=Math.r
    ch=true;});
   if(ch)LS.set(k,d);}}
  s.v4=1;spSave(s);if(ch){LS.set('tl-reopen',{v:'home',m:'✅ תיקנתי את הרישומים: בהוצאות נשאר רק החלק שלכם'});setTimeout(()=>location.reload(),300);}})();
+
+/* ===== תיקון 2: מה שנרשם לפני תחילת הטיול = שולם בארץ, לא מהמזומן של הטיול ===== */
+(function(){const s=sp();if(s.v5)return;s.v5=1;const k=appKey(),st=tripStart();let ch=false;
+ if(k&&st){const d=LS.get(k,null);if(d){const pre=t=>isoOfTs(t)<st;
+  (d.ex||[]).forEach(x=>{if(!x.pre&&typeof x.n==='string'&&/ – החלק שלנו/.test(x.n)&&pre(x.ts)){x.pre=1;x.p='card';x.rs='day';delete x.pk;delete x.pa;delete x.lat;delete x.lon;delete x.place;ch=true;}});
+  const nb=(d.br||[]).filter(y=>!((y.loan||(typeof y.n==='string'&&y.n.indexOf('👥 החזר מ')===0))&&pre(y.ts)));if(nb.length!==(d.br||[]).length){d.br=nb;ch=true;}
+  if(ch){LS.set(k,d);s.pays.forEach(x=>{if(!x.where&&isoOfTs(x.t)<st)x.where='bank';});}}}
+ spSave(s);if(ch){LS.set('tl-reopen',{v:'home',m:'✅ תיקנתי: מה ששולם בארץ עבר ל"הוצאות לפני הטיול" ולא יורד מהמזומן'});setTimeout(()=>location.reload(),300);}})();
 
 /* ===== שורות ברורות במסך ההוצאות של האפליקציה ===== */
 (function(){const PC=LS.get('tl-pcache',{});let busy=false;const q=[];
