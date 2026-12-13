@@ -772,6 +772,7 @@ h3.h{font-size:16px;margin:0 0 8px}</style>
 .ct .nm{flex:1;font-weight:500}
 .ct .cc{color:var(--mute);font-size:13px;direction:ltr}
 .ct[aria-current=true]{border-color:var(--org)}
+.mvT{display:block;width:100%;margin:0 0 10px;padding:12px;border-radius:14px;border:2px dashed var(--teal);background:#e8fbf7;color:#0b6b5c;font-weight:700;font-size:15px}.mvT.on{background:#fff4d6;border-color:#f0a500;color:#8a5a00}.mvC{background:#fff4d6;border:2px solid #f0a500;border-radius:14px;padding:12px;margin:0 0 10px;font-weight:600}.mvC p{margin:0 0 10px;line-height:1.5}.mvC .r{display:flex;gap:8px}.mvC .btn{flex:1}
 .hasd{font-style:normal;font-size:12px;background:var(--teal);color:#fff;border-radius:99px;padding:1px 8px;margin-inline-start:4px;white-space:nowrap}
 .manual{border-top:1px solid var(--line);padding-top:10px;font-size:15px}
 .manual .r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -801,6 +802,8 @@ h3.h{font-size:16px;margin:0 0 8px}</style>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="sh-t">
 <div class="sheet">
 <div class="sh-top"><h3 id="sh-t">לאיזו מדינה אתה נוסע?</h3><button class="x" id="close" type="button" aria-label="סגור">×</button></div>
+<button class="mvT" id="mvT" type="button"></button>
+<div class="mvC" id="mvC" hidden><p id="mvCT"></p><div class="r"><button class="btn" id="mvYes" type="button"></button><button class="btn alt" id="mvNo" type="button">ביטול</button></div></div>
 <input class="q" id="q" type="search" placeholder="חיפוש מדינה…" autocomplete="off">
 <div class="list" id="list"></div>
 <div class="manual">
@@ -2140,7 +2143,14 @@ function all(){head();chips();render();table();expV();preV();ratesV();phV();htV(
 function list(){const q=$('q').value.trim();
  $('list').innerHTML=C.filter(c=>!q||c.n.includes(q)||c.cn.includes(q)||c.k.toLowerCase().includes(q.toLowerCase())).map(c=>`<button class="ct" type="button" data-n="${esc(c.n)}" aria-current="${c===ctry}"><span class="f">${c.f}</span><span class="nm">${esc(c.n)}${hasTrip(c.n)?' <em class="hasd">👛 יש נתונים</em>':''}</span><span class="cc">${esc(c.cn)} · ${c.k}</span></button>`).join('')||'<p class="empty">לא נמצאה מדינה</p>';
  $('mcur').textContent=ctry.cn;$('mrate').value=+perUSD(ctry.k).toFixed(4);}
-function openS(){$('ov').classList.add('on');$('q').value='';list();}
+let mvFrom=null,mvTo=null;
+function mvUI(){const b=$('mvT');$('mvC').hidden=!mvTo;
+ if(mvFrom){b.hidden=false;b.classList.add('on');b.textContent='✋ בטל העברה';$('sh-t').textContent='לאיזו מדינה להעביר את הנתונים של '+mvFrom+'?';}
+ else{b.classList.remove('on');b.hidden=!hasTrip(ctry.n);b.textContent='🔀 העבר את הנתונים של '+ctry.n+' למדינה אחרת';$('sh-t').textContent='לאיזו מדינה אתה נוסע?';}}
+function openS(){mvFrom=null;mvTo=null;$('ov').classList.add('on');$('q').value='';list();mvUI();}
+function mergeTrip(from,to){const a=G(TK(from))||{},b=G(TK(to))||{},cat=(x,y)=>(x||[]).concat(y||[]);
+ const d={ex:cat(b.ex,a.ex),br:cat(b.br,a.br),xc:cat(b.xc,a.xc),db:b.db||a.db||null,ht:(b.ht&&Object.keys(b.ht).length)?b.ht:(a.ht||{})};
+ S('tr-trip-moved-backup',{from,to,a,b,at:Date.now()});S(TK(to),d);localStorage.removeItem(TK(from));}
 function closeS(){$('ov').classList.remove('on');}
 
 /* ---------- events ---------- */
@@ -2149,7 +2159,11 @@ $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeS();});
 $('qa').addEventListener('click',e=>{if(e.target===$('qa'))closeQA();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAll();$('dash').classList.remove('on');$('rep').classList.remove('on');$('iv').classList.remove('on');$('taxi').classList.remove('on');}});
 $('q').addEventListener('input',list);
-$('list').addEventListener('click',e=>{const b=e.target.closest('.ct');if(!b)return;const prev=ctry.n;ctry=C.find(c=>c.n===b.dataset.n);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);if(prev!==ctry.n){lastDel=null;$('toast').classList.remove('on');loadTrip();normalize();}all();closeS();if(prev!==ctry.n)toast(hasTrip(ctry.n)?'👛 הנתונים של '+ctry.n+' נטענו':'👛 ארנק חדש ל'+ctry.n);});
+$('mvT').addEventListener('click',()=>{if(mvFrom){mvFrom=null;mvTo=null;}else{mvFrom=ctry.n;mvTo=null;$('q').value='';list();}mvUI();});
+$('mvNo').addEventListener('click',()=>{mvTo=null;mvUI();});
+$('mvYes').addEventListener('click',()=>{if(!mvFrom||!mvTo)return;const f=mvFrom,t=mvTo;mergeTrip(f,t);mvFrom=null;mvTo=null;
+ ctry=C.find(c=>c.n===t);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);lastDel=null;loadTrip();normalize();all();closeS();toast('🔀 הנתונים של '+f+' הועברו ל'+t);});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.ct');if(!b)return;if(mvFrom){const n=b.dataset.n;if(n===mvFrom)return;mvTo=n;const has=hasTrip(n);$('mvCT').textContent='להעביר את כל הנתונים של '+mvFrom+' ל'+n+'?'+(has?' (יתווספו לנתונים שכבר יש ב'+n+')':'')+' הם יימחקו מ'+mvFrom+'.';$('mvYes').textContent='✓ כן, העבר ל'+n;mvUI();$('mvC').scrollIntoView({block:'nearest'});return;}const prev=ctry.n;ctry=C.find(c=>c.n===b.dataset.n);cur=ctry.k;eK=ctry.k;S('tr-ctry',ctry.n);S('tr-cur',cur);if(prev!==ctry.n){lastDel=null;$('toast').classList.remove('on');loadTrip();normalize();}all();closeS();if(prev!==ctry.n)toast(hasTrip(ctry.n)?'👛 הנתונים של '+ctry.n+' נטענו':'👛 ארנק חדש ל'+ctry.n);});
 $('msave').onclick=()=>{const v=PN($('mrate').value);if(v>0){manual[ctry.k]=v;S('tr-manual',manual);all();list();toast('השער נשמר ✓');}};
 $('mreset').onclick=()=>{delete manual[ctry.k];S('tr-manual',manual);all();list();};
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.k;S('tr-cur',cur);chips();render();});
