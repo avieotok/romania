@@ -380,10 +380,24 @@ function balances(s){const bal={};s.people.forEach(p=>bal[p]=0);let tot=0;
 const APP_CATS=[['flight','✈️','טיסות'],['food','🍽️','אוכל'],['shop','🛍️','קניות'],['trans','🚕','תחבורה'],['fun','🎡','אטרקציות'],['sleep','🏨','לינה'],['other','📦','אחר']];
 function appKey(){const n=LS.get('tr-ctry',null);if(!n)return null;const g=LS.get('tr-grp',{})||{};return 'tr-trip:'+(g[n]||n);}
 function appAdd(kind,o){const k=appKey();if(!k){toast('קודם בוחרים מדינה באפליקציה ⚙️');return false;}
- const d=LS.get(k,{})||{},now=Date.now();
+ const d=LS.get(k,{})||{},now=Date.now()+Math.floor(Math.random()*1000);
  if(kind==='ex'){d.ex=d.ex||[];const x={id:now,ts:now,a:o.a,k:o.k,ils:toILS(o.a,o.k),c:o.c||'other',n:o.n||'',p:o.p==='pre'?'card':(o.p||'cash')};if(o.p==='pre'){x.pre=1;x.rs='day';}if(o.lat!=null){x.lat=o.lat;x.lon=o.lon;}if(o.place)x.place=o.place;d.ex.push(x);}
  else{d.br=d.br||[];const y={id:now+(o.dt||0),a:o.a,k:o.k,ts:now+(o.dt||0),n:o.n||''};if(o.loan)y.loan=1;d.br.push(y);}
- LS.set(k,d);return true;}
+ LS.set(k,d);return kind==='ex'?d.ex[d.ex.length-1].id:d.br[d.br.length-1].id;}
+/* ---- סנכרון: הרישומים באפליקציה שקשורים לכל דבר בחלוקה ---- */
+const SW=(n,p)=>typeof n==='string'&&n.indexOf(p)===0;
+function linkedEx(e,d){if(!e.inApp)return [];const w=e.what||'הוצאה',ids=e.appIds;
+ if(ids&&ids.length)return [...(d.ex||[]).filter(x=>ids.includes(x.id)).map(x=>['ex',x.id]),...(d.br||[]).filter(x=>ids.includes(x.id)).map(x=>['br',x.id])];
+ return [...(d.ex||[]).filter(x=>SW(x.n,w+' – החלק שלנו')||SW(x.n,w+' – שילמנו על')).map(x=>['ex',x.id]),...(d.br||[]).filter(x=>x.loan&&SW(x.n,w+' – שילמנו בשביל')).map(x=>['br',x.id])];}
+function linkedPay(x,d){const ids=x.appIds;
+ if(ids&&ids.length)return [...(d.ex||[]).filter(y=>ids.includes(y.id)).map(y=>['ex',y.id]),...(d.br||[]).filter(y=>ids.includes(y.id)).map(y=>['br',y.id])];
+ return [...(d.br||[]).filter(y=>SW(y.n,'👥 החזר מ'+x.from)&&y.k===x.k&&Math.abs(y.a-x.a)<0.01).map(y=>['br',y.id]),
+  ...(d.ex||[]).filter(y=>(SW(y.n,'👥 החלק שלנו – החזרנו ל'+x.to)||SW(y.n,'👥 החזרנו ל'+x.to))&&y.k===x.k&&Math.abs(y.a-x.a)<0.01).map(y=>['ex',y.id])];}
+function appRemove(list){if(!list.length)return 0;const k=appKey();if(!k)return 0;const d=LS.get(k,{})||{};
+ const ex=new Set(list.filter(z=>z[0]==='ex').map(z=>z[1])),br=new Set(list.filter(z=>z[0]==='br').map(z=>z[1]));
+ const n0=(d.ex||[]).length+(d.br||[]).length;d.ex=(d.ex||[]).filter(x=>!ex.has(x.id));d.br=(d.br||[]).filter(x=>!br.has(x.id));
+ const n=n0-d.ex.length-d.br.length;if(n)LS.set(k,d);return n;}
+const appData=()=>{const k=appKey();return k?(LS.get(k,{})||{}):{};};
 /* אחרי רישום – מרעננים את האפליקציה כדי שהארנק יתעדכן, וחוזרים לכאן */
 function appReload(msg){LS.set('tl-reopen',{v:'split',m:msg});setTimeout(()=>location.reload(),350);}
 
@@ -413,11 +427,11 @@ const isoOfTs=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMon
 /* שילמנו על הקבוצה → בהוצאות נכנס רק החלק שלנו. החלק של החברים = כסף שהלווינו (יוצא מהמזומן, לא הוצאה). */
 function splitParts(e,me){const n=e.for.length,mine=e.for.includes(me)?e.amt/n:0;return {mine,lent:e.amt-mine,others:e.for.filter(x=>x!==me)};}
 function recordMyPayment(e,c,p,l){const me=sp().me,{mine,lent,others}=splitParts(e,me),w=e.what||'הוצאה';l=l||{};
- const k=appKey();if(!k){toast('קודם בוחרים מדינה באפליקציה ⚙️');return false;}
- if(mine>0.004)appAdd('ex',{a:Math.round(mine*100)/100,k:e.cur,c,p,lat:p==='pre'?null:l.lat,lon:l.lon,place:p==='pre'?'':l.place,
-   n:w+' – החלק שלנו'+(e.for.length>1?' (1 מתוך '+e.for.length+', סה״כ שילמנו '+fmt(e.amt,2)+' '+(SYM[e.cur]||e.cur)+')':'')});
- if(lent>0.004&&p==='cash')appAdd('br',{a:-Math.round(lent*100)/100,k:e.cur,loan:1,dt:1,n:w+' – שילמנו בשביל '+others.join(', ')+' (יחזירו לנו)'});
- return true;}
+ const k=appKey();if(!k){toast('קודם בוחרים מדינה באפליקציה ⚙️');return false;}const ids=[];
+ if(mine>0.004)ids.push(appAdd('ex',{a:Math.round(mine*100)/100,k:e.cur,c,p,lat:p==='pre'?null:l.lat,lon:l.lon,place:p==='pre'?'':l.place,
+   n:w+' – החלק שלנו'+(e.for.length>1?' (1 מתוך '+e.for.length+', סה״כ שילמנו '+fmt(e.amt,2)+' '+(SYM[e.cur]||e.cur)+')':'')}));
+ if(lent>0.004&&p==='cash')ids.push(appAdd('br',{a:-Math.round(lent*100)/100,k:e.cur,loan:1,dt:1,n:w+' – שילמנו בשביל '+others.join(', ')+' (יחזירו לנו)'}));
+ return ids;}
 /* שילמתי על הקבוצה → לרשום בהוצאות שלי */
 function askMyExpense(e){
  sheet('<h3>💳 שילמתם על "'+esc(e.what||'הוצאה')+'"</h3><div class="note">לרשום את זה גם ב<b>הוצאות הטיול</b> שלכם באפליקציה?</div>'+
@@ -435,7 +449,7 @@ function askMyExpense(e){
    const b=sh.querySelector('#shOk');b.disabled=true;b.innerHTML='<span class="spin">📍</span> שומר עם המיקום…';
    withTimeout(locP[e.id]||Promise.resolve(e.lat!=null?{lat:e.lat,lon:e.lon,place:e.place}:null),5000).then(l=>{l=l||{};
    const others=e.for.filter(x=>x!==sp().me);
-   if(recordMyPayment(e,c,p,l)){const s=sp();const x=s.ex.find(y=>y.id===e.id);if(x){x.inApp=1;spSave(s);}closeSheet();appReload('✅ נרשם בהוצאות הטיול');}});};});}
+   const ids=recordMyPayment(e,c,p,l);if(ids){const s=sp();const x=s.ex.find(y=>y.id===e.id);if(x){x.inApp=1;x.appIds=ids;spSave(s);}closeSheet();appReload('✅ נרשם בהוצאות הטיול');}});};});}
 /* סימון "שולם" */
 function askPaid(from,to,ils){const s=sp(),me=s.me,def=LS.get('tl-spcur','VND');
  const toMe=to===me,fromMe=from===me,why=debtFor(s,from,to);
@@ -454,9 +468,10 @@ function askPaid(from,to,ils){const s=sp(),me=s.me,def=LS.get('tl-spcur','VND');
    :{bank:'🇮🇱 נרשם ב"הוצאות לפני הטיול (שולם בארץ)".',cash:'💵 נרשם כהוצאה ויורד מהמזומן של הטיול.'};
    const wn=()=>{sh.querySelector('#shWN').textContent=WN[W.querySelector('.on').dataset.w];};wn();W.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>setTimeout(wn,0)));}
   sh.querySelector('#shOk').onclick=()=>{const a=parseFloat((A.value||'').replace(/,/g,''));if(!(a>0)){toast('הקלד סכום');return;}
-   const k=K.value,wh=W?W.querySelector('.on').dataset.w:'',s2=sp();s2.pays.push({id:Date.now()+'',from,to,a,k,ils:toILS(a,k),t:Date.now(),what:why,where:wh});spSave(s2);LS.set('tl-spcur',k);closeSheet();
-   if(toMe&&wh==='cash'){if(appAdd('br',{a,k,n:'👥 החזר מ'+from+(why?' עבור '+why:'')}))return appReload('👛 '+fmt(a,2)+' '+(SYM[k]||k)+' נכנסו לארנק של הטיול');}
-   if(fromMe){const c=sh.querySelector('#shC .on').dataset.c;if(appAdd('ex',{a,k,c,p:wh==='bank'?'pre':'cash',n:'👥 החלק שלנו – החזרנו ל'+to+(why?' עבור '+why:'')}))return appReload(wh==='bank'?'🇮🇱 נרשם בהוצאות לפני הטיול':'🧾 נרשם בהוצאות שלכם');}
+   const k=K.value,wh=W?W.querySelector('.on').dataset.w:'',s2=sp(),pid=Date.now()+'';s2.pays.push({id:pid,from,to,a,k,ils:toILS(a,k),t:Date.now(),what:why,where:wh});
+   const link=id=>{if(!id)return id;const s3=sp(),x=s3.pays.find(y=>y.id===pid);if(x){x.appIds=[id];spSave(s3);}return id;};spSave(s2);LS.set('tl-spcur',k);closeSheet();
+   if(toMe&&wh==='cash'){if(link(appAdd('br',{a,k,n:'👥 החזר מ'+from+(why?' עבור '+why:'')})))return appReload('👛 '+fmt(a,2)+' '+(SYM[k]||k)+' נכנסו לארנק של הטיול');}
+   if(fromMe){const c=sh.querySelector('#shC .on').dataset.c;if(link(appAdd('ex',{a,k,c,p:wh==='bank'?'pre':'cash',n:'👥 החלק שלנו – החזרנו ל'+to+(why?' עבור '+why:'')})))return appReload(wh==='bank'?'🇮🇱 נרשם בהוצאות לפני הטיול':'🧾 נרשם בהוצאות שלכם');}
    toast('✅ סומן ששולם');splitView();};});}
 
 function splitView(){T.textContent='👥 חלוקת הוצאות';const s=sp();
@@ -483,7 +498,7 @@ function splitView(){T.textContent='👥 חלוקת הוצאות';const s=sp();
    '<button class="b w g" id="spSh" style="margin-top:8px">📤 שלח סיכום בוואטסאפ</button></div>';
   if(s.pays.length)h+='<div class="card"><h3>✅ החזרים ששולמו</h3>'+s.pays.slice().reverse().map(x=>'<div class="pr" style="cursor:default"><span class="ic">🤝</span><div class="t">'+(x.from===s.me?'החזרנו ל'+esc(x.to):x.to===s.me?esc(x.from)+' החזיר לנו':esc(x.from)+' החזיר ל'+esc(x.to))+(x.what?'<small>🧾 עבור: '+esc(x.what)+'</small>':'')+(x.where==='bank'?'<small>🇮🇱 בארץ – לא במזומן של הטיול</small>':x.where==='cash'?'<small>👛 נכנס לארנק של הטיול</small>':'')+
    '<small>'+new Date(x.t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' '+tm(x.t)+'</small>'+multiHTML(x.ils)+'</div><div class="v">'+fmt(x.a,2)+' '+(SYM[x.k]||x.k)+'</div><button class="x" data-rpay="'+x.id+'">✕</button></div>').join('')+
-   '<div class="note">מחיקה כאן לא מוחקת מהארנק – אם צריך, מוחקים שם ידנית.</div></div>';
+   '<div class="note">🔄 מחיקה כאן מוחקת גם את השורה המתאימה בארנק ובהוצאות.</div></div>';
   if(s.ex.length)h+='<div class="card"><h3>📜 ההוצאות</h3>'+s.ex.slice().reverse().map(e=>'<div class="pr" style="cursor:default"><span class="ic">🧾</span><div class="t">'+esc(e.what||'הוצאה')+(e.inApp?' <span class="lang" style="background:#e0f7ea;color:#0a7a45">✓ בהוצאות שלנו</span>':'')+
    '<small>'+(e.who===s.me?'⭐ '+esc(e.who)+' שילמו':esc(e.who)+' שילם')+' · מתחלק ל-'+e.for.length+': '+esc(e.for.length===s.people.length?'כולם':e.for.join(', '))+'</small><small>לכל אחד: '+fmt(e.amt/e.for.length,e.cur==='VND'?0:2)+' '+(SYM[e.cur]||e.cur)+'</small><small data-loc="'+e.id+'">'+locHTML(e)+'</small>'+multiHTML(toILS(e.amt,e.cur))+
    (e.who===s.me&&!e.inApp?'<button class="chip" data-toapp="'+e.id+'" style="margin-top:6px">🧾 רשום בהוצאות שלנו</button>':'')+'</div><div class="v">'+fmt(e.amt,2)+' '+(SYM[e.cur]||e.cur)+'</div>'+
@@ -511,15 +526,18 @@ function splitView(){T.textContent='👥 חלוקת הוצאות';const s=sp();
   if(e.who===s2.me)askMyExpense(e);else toast('✅ נוסף');};
  B.querySelectorAll('[data-toapp]').forEach(b=>b.onclick=()=>{const e=sp().ex.find(x=>x.id===b.dataset.toapp);if(e)askMyExpense(e);});
  B.querySelectorAll('[data-paid]').forEach(b=>b.onclick=()=>{const [f,t,v]=b.dataset.paid.split('|');askPaid(f,t,+v);});
- B.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>arm(b,()=>{const s2=sp();s2.ex=s2.ex.filter(e=>e.id!==b.dataset.rx);spSave(s2);splitView();}));
- B.querySelectorAll('[data-rpay]').forEach(b=>b.onclick=()=>arm(b,()=>{const s2=sp();s2.pays=s2.pays.filter(x=>x.id!==b.dataset.rpay);spSave(s2);splitView();}));
+ B.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>arm(b,()=>{const s2=sp(),e=s2.ex.find(x=>x.id===b.dataset.rx);const n=e?appRemove(linkedEx(e,appData())):0;
+  s2.ex=s2.ex.filter(x=>x.id!==b.dataset.rx);spSave(s2);if(n)appReload('🗑️ נמחק גם מהארנק ומההוצאות');else splitView();}));
+ B.querySelectorAll('[data-rpay]').forEach(b=>b.onclick=()=>arm(b,()=>{const s2=sp(),x=s2.pays.find(y=>y.id===b.dataset.rpay);const n=x?appRemove(linkedPay(x,appData())):0;
+  s2.pays=s2.pays.filter(y=>y.id!==b.dataset.rpay);spSave(s2);if(n)appReload('🗑️ ההחזר נמחק גם מהארנק');else splitView();}));
  if($('spSh'))$('spSh').onclick=()=>{const s2=sp(),{bal,tot}=balances(s2);
   let t='👥 חלוקת הוצאות בטיול\n\n';s2.ex.forEach(e=>t+='• '+(e.what||'הוצאה')+' ('+e.who+' שילם'+(e.place?', 📍 '+e.place:'')+'): '+multiTxt(toILS(e.amt,e.cur))+'\n');
   if(s2.pays.length){t+='\n✅ החזרים ששולמו:\n';s2.pays.forEach(x=>t+='• '+x.from+' החזיר ל'+x.to+(x.what?' עבור '+x.what:'')+': '+multiTxt(x.ils)+'\n');}
   t+='\n🧮 סה״כ: '+multiTxt(tot)+'\n🙋 לכל אחד: '+multiTxt(tot/s2.people.length)+'\n';
   t+='\n⚖️ מי עוד חייב למי:\n'+(settle(bal).map(x=>'💸 '+x[0]+' משלם ל'+x[1]+':\n   '+multiTxt(x[2])).join('\n')||'🎉 הכל מאוזן');
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');};
- $('spClr').onclick=function(){if(this.dataset.armed==='1'){spSave({people:[],ex:[],pays:[],me:''});splitView();return;}this.dataset.armed='1';this.textContent='⚠️ בטוח? לחץ שוב למחיקה';
+ $('spClr').onclick=function(){if(this.dataset.armed==='1'){const s2=sp(),d=appData();const n=appRemove([...s2.ex.flatMap(e=>linkedEx(e,d)),...s2.pays.flatMap(x=>linkedPay(x,d))]);
+  spSave({people:[s2.me],ex:[],pays:[],me:s2.me,v2:1,v3:1,v4:1,v5:1});if(n)appReload('🗑️ החלוקה נמחקה – וגם הרישומים שלה בארנק ובהוצאות');else splitView();return;}this.dataset.armed='1';this.textContent='⚠️ בטוח? נמחק גם מהארנק ומההוצאות – לחץ שוב';
   setTimeout(()=>{if(this.isConnected){this.dataset.armed='';this.textContent='🗑️ התחל חלוקה חדשה (מחיקת הכול)';}},3000);};}
 function settle(bal){const d=[],c=[];Object.keys(bal).forEach(p=>{const v=Math.round(bal[p]*100)/100;if(v<-0.5)d.push([p,-v]);else if(v>0.5)c.push([p,v]);});
  d.sort((a,b)=>b[1]-a[1]);c.sort((a,b)=>b[1]-a[1]);const out=[];let i=0,j=0;
@@ -546,6 +564,19 @@ function settle(bal){const d=[],c=[];Object.keys(bal).forEach(p=>{const v=Math.r
   const nb=(d.br||[]).filter(y=>!((y.loan||(typeof y.n==='string'&&y.n.indexOf('👥 החזר מ')===0))&&pre(y.ts)));if(nb.length!==(d.br||[]).length){d.br=nb;ch=true;}
   if(ch){LS.set(k,d);s.pays.forEach(x=>{if(!x.where&&isoOfTs(x.t)<st)x.where='bank';});}}}
  spSave(s);if(ch){LS.set('tl-reopen',{v:'home',m:'✅ תיקנתי: מה ששולם בארץ עבר ל"הוצאות לפני הטיול" ולא יורד מהמזומן'});setTimeout(()=>location.reload(),300);}})();
+
+/* ===== סנכרון בפתיחה: מנקה רישומים שהמקור שלהם נמחק מהחלוקה, ולהפך ===== */
+(function(){const k=appKey();if(!k)return;const d=LS.get(k,null);if(!d)return;const s=sp();let chS=false;
+ const keep=new Set([...s.ex.flatMap(e=>linkedEx(e,d)),...s.pays.flatMap(x=>linkedPay(x,d))].map(z=>z[0]+':'+z[1]));
+ const tool=[...(d.br||[]).filter(y=>y.loan||SW(y.n,'👥 החזר מ')).map(y=>['br',y.id]),
+  ...(d.ex||[]).filter(y=>typeof y.n==='string'&&(/ – החלק שלנו| – שילמנו על /.test(y.n)||SW(y.n,'👥 החלק שלנו – החזרנו ל')||SW(y.n,'👥 החזרנו ל'))).map(y=>['ex',y.id])];
+ const orphans=tool.filter(z=>!keep.has(z[0]+':'+z[1]));
+ /* ולהפך: מה שנמחק בארנק/בהוצאות – מתעדכן בחלוקה */
+ const has=id=>(d.ex||[]).some(x=>x.id===id)||(d.br||[]).some(x=>x.id===id);
+ const np=s.pays.filter(x=>!(x.appIds&&x.appIds.length&&!x.appIds.some(has)));if(np.length!==s.pays.length){s.pays=np;chS=true;}
+ s.ex.forEach(e=>{if(e.inApp&&e.appIds&&e.appIds.length&&!e.appIds.some(has)){e.inApp=0;e.appIds=[];chS=true;}});
+ if(chS)spSave(s);
+ const n=appRemove(orphans);if(n){LS.set('tl-reopen',{v:'home',m:'🔄 סונכרן: נמחקו '+n+' שורות בארנק שכבר לא קיימות בחלוקת ההוצאות'});setTimeout(()=>location.reload(),300);}})();
 
 /* ===== שורות ברורות במסך ההוצאות של האפליקציה ===== */
 (function(){const PC=LS.get('tl-pcache',{});let busy=false;const q=[];
