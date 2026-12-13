@@ -353,7 +353,13 @@ function prCheck(){const el=$('prV'),a=+(($('prA')||{}).value||'').replace(/[^\d
 /* ================= 6. 👥 חלוקת הוצאות ================= */
 const CUR={ILS:'₪ שקל',USD:'$ דולר',VND:'₫ דונג',EUR:'€ יורו',THB:'฿ באט'};
 const SYM={ILS:'₪',USD:'$',VND:'₫',EUR:'€',THB:'฿'};
-function sp(){const s=LS.get('tl-split',{people:[],ex:[]});s.pays=s.pays||[];if(s.me&&!s.people.includes(s.me))s.me='';return s;}
+function sp(){const s=LS.get('tl-split',{people:[],ex:[]});s.pays=s.pays||[];if(s.me&&!s.people.includes(s.me))s.me='';
+ if(!s.v2){/* תיקון: "אני" תמיד חלק מהקבוצה */
+  if(!s.people.includes('אני')&&(!s.me||s.me===s.people[0])){const old=s.people.slice();s.people.unshift('אני');s.me='אני';
+   s.ex.forEach(e=>{if(old.length&&old.every(p=>e.for.includes(p))&&!e.for.includes('אני'))e.for.push('אני');});}
+  s.v2=1;LS.set('tl-split',s);}
+ if(!s.people.length){s.people=['אני'];s.me='אני';}
+ if(!s.me)s.me=s.people[0];return s;}
 function spSave(s){LS.set('tl-split',s);}
 /* סכום בשקלים ← בכל 4 המטבעות */
 function multi(ils){const r=rates(),usd=ils/r.ILS;
@@ -391,7 +397,8 @@ function askMyExpense(e){
   '<div class="pay" style="background:#eef3fb">הסכום ששילמת: <span style="direction:ltr;display:inline-block">'+fmt(e.amt,2)+' '+(SYM[e.cur]||e.cur)+'</span>'+multiHTML(toILS(e.amt,e.cur))+'</div>'+
   '<div class="note" style="margin-top:10px">📂 קטגוריה:</div>'+catChips(guessCat(e.what))+
   '<div class="note">💰 איך שילמת?</div><div class="chips" id="shP"><button class="chip on" data-p="cash">💵 מזומן</button><button class="chip" data-p="card">💳 אשראי</button></div>'+
-  '<div class="note">💡 כשהחברים יחזירו לך, מסמנים "✅ שולם" והכסף ייכנס לארנק שלך.</div>'+
+  (e.for.length>1&&e.for.includes(sp().me)?'<div class="pay" style="background:#e0f7ea">🙋 החלק שלך: '+fmt(e.amt/e.for.length,e.cur==='VND'?0:2)+' '+(SYM[e.cur]||e.cur)+' (1 מתוך '+e.for.length+')<br>💸 החברים צריכים להחזיר לך: '+fmt(e.amt*(e.for.length-1)/e.for.length,e.cur==='VND'?0:2)+' '+(SYM[e.cur]||e.cur)+'</div>':'')+
+  '<div class="note">💡 נרשם כל הסכום ששילמת. כשהחברים יחזירו, מסמנים "✅ שולם" והכסף נכנס לארנק – ובסוף נשאר בהוצאות רק החלק שלך.</div>'+
   '<button class="b w o" id="shOk" style="margin-top:6px">✅ כן, רשום בהוצאות</button><button class="b w s" id="shNo" style="margin-top:8px">לא עכשיו</button>',
  sh=>{pickOne(sh.querySelector('#shC'));pickOne(sh.querySelector('#shP'));sh.querySelector('#shNo').onclick=closeSheet;
   sh.querySelector('#shOk').onclick=()=>{const c=sh.querySelector('#shC .on').dataset.c,p=sh.querySelector('#shP .on').dataset.p;
@@ -419,7 +426,7 @@ function askPaid(from,to,ils){const s=sp(),me=s.me,def=LS.get('tl-spcur','VND');
 function splitView(){T.textContent='👥 חלוקת הוצאות';const s=sp();
  let h='<div class="card"><h3>🙋 מי בטיול?</h3><div class="ppl">'+s.people.map((p,i)=>'<span class="'+(p===s.me?'me':'')+'"><b data-me="'+esc(p)+'" style="cursor:pointer">'+(p===s.me?'⭐ ':'')+esc(p)+'</b> <button data-rp="'+i+'" aria-label="הסר">✕</button></span>').join('')+'</div>'+
   '<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input class="in" id="spN" placeholder="שם, למשל: אבידן / דני" maxlength="20"><button class="b" id="spAddP" style="flex:none">➕</button></div>'+
-  (s.people.length?'<div class="note">'+(s.me?'⭐ = אתה. ':'👆 ')+'לחץ על השם שלך כדי לסמן ⭐ "זה אני" – ככה האפליקציה יודעת מתי אתה משלם ומתי מחזירים לך.</div>':'')+'</div>';
+  '<div class="note">⭐ = אתה – תמיד חלק מהקבוצה ומשתתף בכל חלוקה. כאן מוסיפים רק את החברים.'+(s.me==='אני'?'<br>✏️ לחץ על "⭐ אני" כדי לכתוב את השם שלך (יפה יותר בסיכום שנשלח בוואטסאפ).':'')+'</div></div>';
  if(s.people.length>=2){const last=LS.get('tl-spcur','VND');
   h+='<div class="card"><h3>🧾 הוספת הוצאה</h3>'+
    '<input class="in" id="spW" placeholder="על מה? למשל: ארוחת ערב 🍜" maxlength="40">'+
@@ -427,10 +434,11 @@ function splitView(){T.textContent='👥 חלוקת הוצאות';const s=sp();
    Object.keys(CUR).map(c=>'<option value="'+c+'"'+(c===last?' selected':'')+'>'+CUR[c]+'</option>').join('')+'</select></div>'+
    '<div class="note" style="margin-top:8px">💳 מי שילם?</div><div class="chips" id="spWho">'+s.people.map(p=>'<button class="chip'+(p===(s.me||s.people[0])?' on':'')+'" data-p="'+esc(p)+'">'+(p===s.me?'⭐ ':'')+esc(p)+'</button>').join('')+'</div>'+
    '<div class="note">👥 בשביל מי? (מתחלק שווה בשווה)</div><div class="row" id="spFor">'+s.people.map(p=>'<label class="cb"><input type="checkbox" checked value="'+esc(p)+'"> '+esc(p)+'</label>').join('')+'</div>'+
+   '<div class="pay" id="spPrev" style="background:#eef3fb;display:none"></div>'+
    '<button class="b w o" id="spAdd" style="margin-top:10px">➕ הוסף הוצאה</button></div>';}
- else h+='<div class="note" style="text-align:center">👆 הוסף לפחות 2 אנשים (כולל אותך) כדי להתחיל</div>';
+ else h+='<div class="note" style="text-align:center">👆 הוסף את החברים שלך לטיול כדי להתחיל</div>';
  if(s.ex.length||s.pays.length){const {bal,tot}=balances(s),st=settle(bal);
-  h+='<div class="card"><h3>⚖️ מי חייב למי</h3>'+st.map(t=>'<div class="pay">💸 '+esc(t[0])+' משלם ל'+esc(t[1])+':'+multiHTML(t[2])+
+  h+='<div class="card"><h3>⚖️ מי חייב למי</h3>'+st.map(t=>'<div class="pay">💸 '+(t[0]===s.me?'אתה משלם ל'+esc(t[1]):t[1]===s.me?esc(t[0])+' משלם לך':esc(t[0])+' משלם ל'+esc(t[1]))+':'+multiHTML(t[2])+
     '<button class="b g" data-paid="'+esc(t[0])+'|'+esc(t[1])+'|'+t[2]+'" style="width:100%;margin-top:8px;min-height:46px;font-size:16px">✅ '+(t[1]===s.me?'החזירו לי – סמן ששולם':t[0]===s.me?'החזרתי – סמן ששולם':'סמן ששולם')+'</button></div>').join('')+
    (st.length?'':'<div class="pay">🎉 הכל מאוזן, אף אחד לא חייב כלום</div>')+
    '<div style="margin-top:10px">'+s.people.map(p=>'<div class="bal"><span>'+(p===s.me?'⭐ ':'')+esc(p)+' '+(bal[p]>0.5?'<small class="plus">(מגיע לו)</small>':bal[p]<-0.5?'<small class="minus">(חייב)</small>':'<small>(מאוזן)</small>')+'</span><b class="'+(bal[p]>=0?'plus':'minus')+'">'+(bal[p]>=0?'+':'−')+fmtILS(Math.abs(bal[p]))+'</b><div style="width:100%">'+multiHTML(Math.abs(bal[p]))+'</div></div>').join('')+'</div>'+
@@ -441,17 +449,24 @@ function splitView(){T.textContent='👥 חלוקת הוצאות';const s=sp();
    '<small>'+new Date(x.t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' '+tm(x.t)+'</small>'+multiHTML(x.ils)+'</div><div class="v">'+fmt(x.a,2)+' '+(SYM[x.k]||x.k)+'</div><button class="x" data-rpay="'+x.id+'">✕</button></div>').join('')+
    '<div class="note">מחיקה כאן לא מוחקת מהארנק – אם צריך, מוחקים שם ידנית.</div></div>';
   if(s.ex.length)h+='<div class="card"><h3>📜 ההוצאות</h3>'+s.ex.slice().reverse().map(e=>'<div class="pr" style="cursor:default"><span class="ic">🧾</span><div class="t">'+esc(e.what||'הוצאה')+(e.inApp?' <span class="lang" style="background:#e0f7ea;color:#0a7a45">✓ בהוצאות שלי</span>':'')+
-   '<small>'+(e.who===s.me?'⭐ ':'')+esc(e.who)+' שילם · בשביל: '+esc(e.for.length===s.people.length?'כולם':e.for.join(', '))+'</small>'+multiHTML(toILS(e.amt,e.cur))+
+   '<small>'+(e.who===s.me?'⭐ ':'')+esc(e.who)+' שילם · מתחלק ל-'+e.for.length+': '+esc(e.for.length===s.people.length?'כולם':e.for.join(', '))+'</small><small>לכל אחד: '+fmt(e.amt/e.for.length,e.cur==='VND'?0:2)+' '+(SYM[e.cur]||e.cur)+'</small>'+multiHTML(toILS(e.amt,e.cur))+
    (e.who===s.me&&!e.inApp?'<button class="chip" data-toapp="'+e.id+'" style="margin-top:6px">🧾 רשום בהוצאות שלי</button>':'')+'</div><div class="v">'+fmt(e.amt,2)+' '+(SYM[e.cur]||e.cur)+'</div>'+
    '<button class="x" data-rx="'+e.id+'">✕</button></div>').join('')+'</div>';}
  h+='<button class="b w s" id="spClr" style="margin-top:4px">🗑️ התחל חלוקה חדשה (מחיקת הכול)</button>';
  B.innerHTML=h;
- const addP=()=>{const n=$('spN').value.trim();if(!n)return;const s2=sp();if(s2.people.includes(n)){toast('השם כבר קיים');return;}s2.people.push(n);if(s2.people.length===1&&!s2.me)s2.me=n;spSave(s2);splitView();};
+ const addP=()=>{const n=$('spN').value.trim();if(!n)return;const s2=sp();if(s2.people.includes(n)){toast('השם כבר קיים');return;}s2.people.push(n);spSave(s2);splitView();};
  $('spAddP').onclick=addP;$('spN').onkeydown=e=>{if(e.key==='Enter')addP();};
- B.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{const s2=sp();s2.me=b.dataset.me;spSave(s2);toast('⭐ '+s2.me+' = אתה');splitView();});
- B.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const s2=sp(),n=s2.people[+b.dataset.rp];
+ B.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{const s2=sp(),n=b.dataset.me;
+  if(n===s2.me){const nn=(prompt('איך לקרוא לך בחלוקה?',n)||'').trim();if(!nn||nn===n)return;if(s2.people.includes(nn)){toast('השם כבר קיים');return;}
+   s2.people=s2.people.map(p=>p===n?nn:p);s2.ex.forEach(e=>{if(e.who===n)e.who=nn;e.for=e.for.map(p=>p===n?nn:p);});s2.pays.forEach(x=>{if(x.from===n)x.from=nn;if(x.to===n)x.to=nn;});s2.me=nn;spSave(s2);splitView();return;}
+  s2.me=n;spSave(s2);toast('⭐ '+n+' = אתה');splitView();});
+ B.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const s2=sp(),n=s2.people[+b.dataset.rp];if(n===s2.me){toast('⭐ אתה תמיד בקבוצה');return;}
   if(s2.ex.some(e=>e.who===n||e.for.includes(n))||s2.pays.some(x=>x.from===n||x.to===n)){toast('יש ל'+n+' הוצאות – מחק אותן קודם');return;}s2.people.splice(+b.dataset.rp,1);if(s2.me===n)s2.me='';spSave(s2);splitView();});
  if($('spWho'))pickOne($('spWho'));
+ const prev=()=>{const el=$('spPrev');if(!el)return;const a=parseFloat(($('spA').value||'').replace(/,/g,''));const fr=[...$('spFor').querySelectorAll('input:checked')].map(x=>x.value);
+  if(!(a>0)||!fr.length){el.style.display='none';return;}const c=$('spC').value,each=a/fr.length;el.style.display='block';
+  el.innerHTML='➗ '+fmt(a,2)+' '+(SYM[c]||c)+' ÷ '+fr.length+' אנשים'+(fr.includes(s.me)?' (כולל אותך)':'')+' = <span style="direction:ltr;display:inline-block">'+fmt(each,c==='VND'?0:2)+' '+(SYM[c]||c)+'</span> לכל אחד'+multiHTML(toILS(each,c));};
+ if($('spA')){$('spA').oninput=prev;$('spC').onchange=prev;$('spFor').onchange=prev;}
  if($('spAdd'))$('spAdd').onclick=()=>{const amt=parseFloat(($('spA').value||'').replace(/,/g,''));if(!(amt>0)){toast('הקלד סכום');return;}
   const fr=[...$('spFor').querySelectorAll('input:checked')].map(x=>x.value);if(!fr.length){toast('בחר בשביל מי');return;}
   const s2=sp();if(!s2.me){toast('👆 קודם לחץ על השם שלך למעלה (⭐ זה אני)');return;}
