@@ -99,7 +99,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-of
 <div class="hero"><small id="heroN">בשקלים</small><b id="heroV">₪0</b></div>
 <div class="subs" id="subs"></div>
 <button class="btn buy" id="buy" type="button">✓ קניתי – רשום הוצאה</button>
-<p class="src" id="src"></p>
+<div class="cup"><p class="src" id="src"></p><button class="cupB" id="cUp" type="button">🔄 עדכן שערי מטבע</button></div>
 </div>
 <details class="card qt" style="margin-top:10px;padding:4px 12px"><summary>📋 טבלה מהירה למחירים נפוצים</summary>
 <table><thead><tr><th id="th0">מקומי</th><th>שקל</th><th>דולר</th></tr></thead><tbody id="tbl"></tbody></table></details>
@@ -846,6 +846,8 @@ h3.h{font-size:16px;margin:0 0 8px}</style>
 .trd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.trd label{display:grid;gap:2px;font-size:13px;color:#6b6890;font-weight:700}
 .trd input{min-height:44px;border:2px solid #e4e0f5;border-radius:12px;padding:0 8px;font-size:15px;font-family:inherit;background:#fbfaff;color:#2b2350;width:100%;box-sizing:border-box}
 .mvT{display:block;width:100%;margin:0 0 10px;padding:12px;border-radius:14px;border:2px dashed var(--teal);background:#e8fbf7;color:#0b6b5c;font-weight:700;font-size:15px}.mvT.on{background:#fff4d6;border-color:#f0a500;color:#8a5a00}.mvC{background:#fff4d6;border:2px solid #f0a500;border-radius:14px;padding:12px;margin:0 0 10px;font-weight:600}.mvC p{margin:0 0 10px;line-height:1.5}.mvC .r{display:flex;gap:8px}.mvC .btn{flex:1}
+.cup{display:flex;align-items:center;gap:8px;margin-top:10px}.cup .src{flex:1;margin:0;text-align:right}
+.cupB{flex:none;border:0;border-radius:14px;min-height:46px;padding:0 14px;background:linear-gradient(135deg,#00b4d8,#7b5cff);color:#fff;font-weight:800;font-size:15px;font-family:inherit;box-shadow:0 4px 12px rgb(0 120 200/.25)}.cupB:disabled{opacity:.7}
 .hasd.trp{background:#7b5cff}
 .hasd{font-style:normal;font-size:12px;background:var(--teal);color:#fff;border-radius:99px;padding:1px 8px;margin-inline-start:4px;white-space:nowrap}
 .manual{border-top:1px solid var(--line);padding-top:10px;font-size:15px}
@@ -2528,7 +2530,12 @@ if(!G('tr-ctry'))setTimeout(openS,300);
 function fetchRates(force){const today=new Date().toLocaleDateString('he-IL');if(!force&&live&&live.date===today)return Promise.resolve(false);
  return fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{if(j&&j.rates){live={date:today+' '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}),rates:j.rates};live.day=today;S('tr-live',live);all();return true;}return false;});}
 if(!(live&&(live.day||live.date)===new Date().toLocaleDateString('he-IL')))fetchRates(true).catch(()=>{});
-$('rUp').onclick=()=>{const b=$('rUp');b.textContent='⏳ מעדכן…';fetchRates(true).then(okk=>toast(okk?'השערים עודכנו ✓':'לא הצלחתי לעדכן')).catch(()=>toast('אין חיבור – נשארים השערים הקודמים')).finally(()=>b.textContent='🔄 עדכן שערים');};
+function updRates(){const bs=[$('rUp'),$('cUp')],lab=bs.map(b=>b.textContent);bs.forEach(b=>{b.textContent='⏳ מעדכן…';b.disabled=true;});
+ return fetchRates(true).then(okk=>{if(!okk){toast('לא הצלחתי לעדכן – נשארים השערים הקודמים');return;}
+  try{const v=live.rates.VND,i=live.rates.ILS;if(v&&i)localStorage.setItem('rates',JSON.stringify({usd:Math.round(v),ils:Math.round(v/i)}));}catch(e){}
+  const man=Object.keys(manual);toast('✓ השערים עודכנו בכל האפליקציה'+(man.length?' (שער ידני נשאר ל: '+man.join(', ')+')':''));})
+ .catch(()=>toast('אין חיבור לאינטרנט – נשארים השערים הקודמים')).finally(()=>bs.forEach((b,j)=>{b.textContent=lab[j];b.disabled=false;}));}
+$('rUp').onclick=updRates;$('cUp').onclick=updRates;
 }
 </script>
 </body>
