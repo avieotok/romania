@@ -112,6 +112,8 @@ document.body.appendChild(fab);document.body.appendChild(box);document.body.appe
 const B=box.querySelector('#tlB'),T=box.querySelector('#tlT'),BK=box.querySelector('#tlBack');
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* startup fixes may reload once – never in a loop */
+function bootReload(){try{const n=+(sessionStorage.getItem('tl-rl-boot')||0);if(n>=1)return;sessionStorage.setItem('tl-rl-boot',n+1);}catch(e){return;}location.reload();}
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 function toast(m){let t=$('tlToast');if(!t){t=document.createElement('div');t.id='tlToast';
  t.style.cssText='position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10001;background:#1b2440;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:16px;max-width:90%;text-align:center;direction:rtl;box-shadow:0 6px 18px rgba(0,0,0,.25)';document.body.appendChild(t);}
@@ -555,7 +557,7 @@ function settle(bal){const d=[],c=[];Object.keys(bal).forEach(p=>{const v=Math.r
    if(lent>0.004&&(x.p||'cash')==='cash'){d.br=d.br||[];d.br.push({id:x.id+1,a:-Math.round(lent*100)/100,k:x.k,ts:(x.ts||Date.now())+1,loan:1,n:w+' – שילמנו בשביל '+others.join(', ')+' (יחזירו לנו)'});}
    ch=true;});
   if(ch)LS.set(k,d);}}
- s.v4=1;spSave(s);if(ch){LS.set('tl-reopen',{v:'home',m:'✅ תיקנתי את הרישומים: בהוצאות נשאר רק החלק שלכם'});setTimeout(()=>location.reload(),300);}})();
+ s.v4=1;spSave(s);if(ch){LS.set('tl-reopen',{v:'home',m:'✅ תיקנתי את הרישומים: בהוצאות נשאר רק החלק שלכם'});setTimeout(bootReload,300);}})();
 
 /* ===== תיקון 2: מה שנרשם לפני תחילת הטיול = שולם בארץ, לא מהמזומן של הטיול ===== */
 (function(){const s=sp();if(s.v5)return;s.v5=1;const k=appKey(),st=tripStart();let ch=false;
@@ -563,7 +565,7 @@ function settle(bal){const d=[],c=[];Object.keys(bal).forEach(p=>{const v=Math.r
   (d.ex||[]).forEach(x=>{if(!x.pre&&typeof x.n==='string'&&/ – החלק שלנו/.test(x.n)&&pre(x.ts)){x.pre=1;x.p='card';x.rs='day';delete x.pk;delete x.pa;delete x.lat;delete x.lon;delete x.place;ch=true;}});
   const nb=(d.br||[]).filter(y=>!((y.loan||(typeof y.n==='string'&&y.n.indexOf('👥 החזר מ')===0))&&pre(y.ts)));if(nb.length!==(d.br||[]).length){d.br=nb;ch=true;}
   if(ch){LS.set(k,d);s.pays.forEach(x=>{if(!x.where&&isoOfTs(x.t)<st)x.where='bank';});}}}
- spSave(s);if(ch){LS.set('tl-reopen',{v:'home',m:'✅ תיקנתי: מה ששולם בארץ עבר ל"הוצאות לפני הטיול" ולא יורד מהמזומן'});setTimeout(()=>location.reload(),300);}})();
+ spSave(s);if(ch){LS.set('tl-reopen',{v:'home',m:'✅ תיקנתי: מה ששולם בארץ עבר ל"הוצאות לפני הטיול" ולא יורד מהמזומן'});setTimeout(bootReload,300);}})();
 
 /* ===== סנכרון בפתיחה: מנקה רישומים שהמקור שלהם נמחק מהחלוקה, ולהפך ===== */
 (function(){const k=appKey();if(!k)return;const d=LS.get(k,null);if(!d)return;const s=sp();let chS=false;
@@ -576,7 +578,7 @@ function settle(bal){const d=[],c=[];Object.keys(bal).forEach(p=>{const v=Math.r
  const np=s.pays.filter(x=>!(x.appIds&&x.appIds.length&&!x.appIds.some(has)));if(np.length!==s.pays.length){s.pays=np;chS=true;}
  s.ex.forEach(e=>{if(e.inApp&&e.appIds&&e.appIds.length&&!e.appIds.some(has)){e.inApp=0;e.appIds=[];chS=true;}});
  if(chS)spSave(s);
- const n=appRemove(orphans);if(n){LS.set('tl-reopen',{v:'home',m:'🔄 סונכרן: נמחקו '+n+' שורות בארנק שכבר לא קיימות בחלוקת ההוצאות'});setTimeout(()=>location.reload(),300);}})();
+ const n=appRemove(orphans);if(n){LS.set('tl-reopen',{v:'home',m:'🔄 סונכרן: נמחקו '+n+' שורות בארנק שכבר לא קיימות בחלוקת ההוצאות'});setTimeout(bootReload,300);}})();
 
 /* ===== שורות ברורות במסך ההוצאות של האפליקציה ===== */
 (function(){const PC=LS.get('tl-pcache',{});let busy=false;const q=[];

@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<script>
+/* boot guard: detects a reload loop or a startup crash and switches to safe mode instead of a white screen */
+(function(){try{var now=Date.now(),L=JSON.parse(sessionStorage.getItem('tr-boot')||'[]').filter(function(t){return now-t<20000;});L.push(now);sessionStorage.setItem('tr-boot',JSON.stringify(L));
+ window.__SAFE=/[?&]safe/.test(location.search)?'manual':(L.length>=4?'loop':'');}catch(e){window.__SAFE='';}
+ window.__bootErrs=[];window.addEventListener('error',function(e){window.__bootErrs.push((e.message||'שגיאה')+(e.filename?' · '+String(e.filename).split('/').pop()+':'+(e.lineno||''):''));});})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>מחשבון מטבעות לטיולים</title>
@@ -2559,6 +2565,27 @@ function updRates(){const bs=[$('rUp'),$('cUp')],lab=bs.map(b=>b.textContent);bs
 $('rUp').onclick=updRates;$('cUp').onclick=updRates;
 }
 </script>
-<script src="gps.js"></script>  
+<div id="rescue" hidden style="position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:99999;background:#fff;border-radius:20px;padding:16px;box-shadow:0 10px 40px rgb(0 0 0/.3);border:3px solid #ff8f00;direction:rtl">
+<b id="rsT" style="font-size:18px;display:block;margin-bottom:6px"></b><p id="rsM" style="margin:0 0 10px;line-height:1.5;color:#444"></p><p id="rsE" style="margin:0 0 10px;font-size:12px;color:#c62828;direction:ltr;text-align:left;word-break:break-word"></p>
+<div style="display:grid;gap:8px">
+<button type="button" id="rsN" style="min-height:48px;border:0;border-radius:14px;background:#2e9d4f;color:#fff;font-weight:800;font-size:16px;font-family:inherit">🔄 פתח רגיל</button>
+<button type="button" id="rsS" style="min-height:48px;border:0;border-radius:14px;background:#ff8f00;color:#fff;font-weight:800;font-size:16px;font-family:inherit">🛟 פתח במצב בטוח</button>
+<button type="button" id="rsC" style="min-height:48px;border:0;border-radius:14px;background:#eceff4;color:#333;font-weight:800;font-size:15px;font-family:inherit">🧹 נקה זיכרון זמני (הנתונים נשארים)</button>
+<button type="button" id="rsX" style="min-height:40px;border:0;background:none;color:#777;font-size:14px;font-family:inherit">סגור</button></div></div>
+<script>
+(function(){
+ function show(t,m){var r=document.getElementById('rescue');document.getElementById('rsT').textContent=t;document.getElementById('rsM').textContent=m;document.getElementById('rsE').textContent=(window.__bootErrs||[]).slice(0,3).join(' | ');r.hidden=false;}
+ var base=location.pathname;
+ document.getElementById('rsN').onclick=function(){try{sessionStorage.removeItem('tr-boot');sessionStorage.removeItem('tl-rl-boot');}catch(e){}location.href=base;};
+ document.getElementById('rsS').onclick=function(){location.href=base+'?safe=1';};
+ document.getElementById('rsX').onclick=function(){document.getElementById('rescue').hidden=true;};
+ document.getElementById('rsC').onclick=function(){var p=[];try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));if(window.caches)p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));}catch(e){}
+  Promise.all(p).catch(function(){}).then(function(){try{sessionStorage.clear();}catch(e){}location.href=base+'?v='+Date.now();});};
+ if(window.__SAFE){show(window.__SAFE==='loop'?'🛟 האפליקציה נתקעה – עברתי למצב בטוח':'🛟 מצב בטוח',
+   (window.__SAFE==='loop'?'האפליקציה נטענה שוב ושוב, אז פתחתי אותה בלי התוספות (📍 GPS, חלוקת הוצאות, יומן). ':'')+'כל הנתונים שלך שמורים. הארנק, ההוצאות והמחברת עובדים כרגיל.');}
+ else{var s=document.createElement('script');s.src='gps.js';document.body.appendChild(s);
+  setTimeout(function(){if((window.__bootErrs||[]).length)show('⚠️ משהו לא נטען כמו שצריך','אפשר להמשיך לעבוד. אם משהו לא עובד – פתח במצב בטוח, ושלח לי צילום של השורה האדומה.');},2500);}
+})();
+</script>
 </body>
 </html>
